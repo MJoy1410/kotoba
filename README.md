@@ -2,7 +2,7 @@
 
 Nền tảng học tiếng Nhật theo bài học, kết hợp từ vựng, ngữ pháp, kanji, bài tập nghe, flashcard và AI hỗ trợ học tập.
 
-**Trạng thái:** đã có yêu cầu, thiết kế kiến trúc/database, hướng giao diện và backlog. Backend/frontend chính đang ở giai đoạn chuẩn bị triển khai; repository hiện chưa có ứng dụng Fullstack chạy được.
+**Trạng thái:** KOT-01 đã dựng skeleton .NET + React/TypeScript. Chưa có kết nối database, Identity hay luồng học; frontend hiện hiển thị trang khởi đầu.
 
 ## Công nghệ đã chọn
 
@@ -49,18 +49,65 @@ Theme đã chọn: **Playful Japanese**, màu coral–teal và mascot **Shiba**.
 
 Schema phần nghe đang cần cụ thể hóa nhóm câu hỏi và hình ảnh theo báo cáo nguồn trước khi tạo entity/migration tương ứng.
 
-## Tổ chức dự kiến
+## Tổ chức repository
 
 ```text
-frontend/            # React + TypeScript, sẽ tạo khi triển khai
-backend/             # Domain, Application, Infrastructure, API và tests
+frontend/            # React + TypeScript + Vite
+backend/Kotoba.slnx   # Solution .NET 10
+backend/src/         # Domain, Application, Infrastructure, API
 docs/                # Thiết kế, kế hoạch và các quyết định
 ```
 
-Hiện có thư mục docs; chưa có lệnh chạy backend/frontend chính. Hướng dẫn cài môi trường và chạy ứng dụng sẽ được bổ sung cùng các ticket đầu tiên.
+### Môi trường
+
+- .NET SDK 10.0.302 hoặc patch mới hơn trong nhánh 10.0.3xx (theo `global.json`).
+- Node.js 26.x và npm 11.x: đã kiểm tra với Node 26.14.0/npm 11.21.3.
+- Docker Desktop với Linux Engine và Docker Compose cho KOT-02. KOT-01 chưa cần database; PostgreSQL cài trực tiếp không thay thế bước kiểm chứng Compose/migration.
+
+Chạy các lệnh dưới đây từ thư mục gốc repository. Không cần secrets cho skeleton.
+
+### Build và kiểm tra
+
+```powershell
+dotnet build backend/Kotoba.slnx --configuration Release -m:1 --disable-build-servers
+npm --prefix frontend ci
+npm --prefix frontend run build
+npm --prefix frontend run lint
+```
+
+`-m:1 --disable-build-servers` giúp build ổn định trong môi trường Windows sandbox đã kiểm tra. Lần cài dependency đầu cần truy cập npm; `package-lock.json` cố định phiên bản dùng bởi `npm ci`. TypeScript bật strict mode; backend coi compiler warnings là lỗi.
+
+### Chạy local
+
+Terminal 1:
+
+```powershell
+dotnet run --project backend/src/Kotoba.Api --launch-profile http
+```
+
+API skeleton tại `http://localhost:5063/` chỉ trả `Hello World!` từ template ASP.NET Core. Chưa có endpoint nghiệp vụ hoặc kiểm tra database. HTTP này chỉ dành cho skeleton; HTTPS/cookie và xác thực sẽ được cấu hình, kiểm chứng trong KOT-02–05.
+
+Terminal 2:
+
+```powershell
+npm --prefix frontend run dev
+```
+
+Mở `http://localhost:5173/`. Vite dùng cổng cố định, báo lỗi nếu cổng đang bận. Frontend chưa gọi API; hai tiến trình hiện chạy độc lập. Dừng mỗi tiến trình bằng Ctrl+C.
+
+### Vì sao chia bốn project backend?
+
+- **Domain**: quy tắc nghiệp vụ, không tham chiếu EF Core/Identity/HTTP.
+- **Application → Domain**: use case và interface cần cho nghiệp vụ.
+- **Infrastructure → Application** (và Domain qua tham chiếu bắc cầu): triển khai lưu trữ, Identity, AI khi tới ticket tương ứng.
+- **API → Application + Infrastructure**: nhận HTTP request và đăng ký dependency injection.
+
+Ba thư viện hiện chưa có entity/use case; không thêm class rỗng chỉ để lấp cấu trúc. Chỉ tạo tests và migration khi có hành vi cần kiểm chứng.
+
+Buổi tiếp theo: mở Docker Desktop, chờ Linux Engine sẵn sàng (`docker info`), rồi làm KOT-02: PostgreSQL Compose + EF Core/Npgsql và migration Identity tùy chỉnh đầu tiên.
 
 ## Dữ liệu local và secrets
 
 PDF/audio nguồn, file upload, database data, API key và OAuth secrets không nằm trong repository. Đưa cấu hình bí mật vào environment hoặc .NET User Secrets khi triển khai; chỉ commit file mẫu không có giá trị thật.
 
-Prototype cũ, cấu hình hosting Sites, output sinh tự động và file tạm được loại khỏi Git. Chúng không phải ứng dụng chính của repository này.
+Prototype HTML/Sites cũ, các bản phác thảo AWS cũ, output và file tạm đã được dọn khỏi workspace. Các mẫu theme, mascot và landing page đã chọn được giữ trong `docs/design/`. `.gitignore` tiếp tục bỏ qua những thư mục tạm này nếu công cụ tạo lại sau này.

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Kotoba.Api/Kotoba.Api.csproj" />
+    <Project Path="src/Kotoba.Application/Kotoba.Application.csproj" />
+    <Project Path="src/Kotoba.Domain/Kotoba.Domain.csproj" />
+    <Project Path="src/Kotoba.Infrastructure/Kotoba.Infrastructure.csproj" />
+  </Folder>
+</Solution>

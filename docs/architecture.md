@@ -1,6 +1,6 @@
 # Kotoba — thiết kế module và kiến trúc
 
-Trạng thái: thiết kế v1 để review, chưa tạo entity, migration hoặc API. Các lựa chọn triển khai bên dưới là đề xuất kỹ thuật, có thể chỉnh trước khi code.
+Trạng thái: thiết kế v1. Ngày 2026-12-05 đã dựng skeleton bốn project .NET 10 + React/TypeScript (KOT-01); chưa tạo entity, migration hoặc API nghiệp vụ. Những phần chưa triển khai bên dưới vẫn là thiết kế.
 
 ## 1. Mục tiêu và giới hạn
 
@@ -11,7 +11,7 @@ Trạng thái: thiết kế v1 để review, chưa tạo entity, migration hoặ
 - Một repository chứa frontend, backend, tests và docs. Phát triển local, ưu tiên miễn phí.
 - AI: người dùng chọn Gemini 4 Hydrogen qua Gemini API free tier và Ollama local; tích hợp qua backend để đổi provider/model bằng cấu hình. Model Ollama cụ thể sẽ chọn sau theo phần cứng và chất lượng tiếng Nhật.
 - PDF/audio được lưu local ngoài webroot, database chỉ giữ metadata và storage key.
-- Prototype HTML ở `sites/kotoba` là tài liệu tham khảo giao diện, không phải backend/frontend chính.
+- Prototype HTML cũ ở `sites/kotoba` đã được dọn khỏi workspace; bản chính ở `backend/` và `frontend/`, ảnh tham chiếu được giữ trong `docs/design/`.
 
 Yêu cầu đã thống nhất: đăng nhập mới học; học tự do; lộ trình kanji riêng; bốn dạng bài tập; flashcard có lịch ôn; tiến độ, ghi chú, lịch sử cá nhân; ba chức năng AI; admin biên soạn và import Excel/CSV; kiểm tra bản nháp rồi xuất bản. Đề xuất chuẩn bị 5 lesson N5 hoàn chỉnh cho bản demo, cấu trúc hỗ trợ N5/N4.
 
@@ -87,7 +87,7 @@ kotoba/
   README.md
 ```
 
-Đây là cây dự kiến; chưa tạo các project code. Bên trong mỗi project backend tổ chức theo feature để tìm use case nhanh.
+KOT-01 đã tạo frontend và bốn project backend theo cây trên. Thư mục feature, tests, workflow và compose sẽ thêm khi có chức năng tương ứng; chưa có các phần đó ở thời điểm skeleton. Bên trong mỗi project backend tổ chức theo feature để tìm use case nhanh.
 
 ### Phụ thuộc giữa các project
 

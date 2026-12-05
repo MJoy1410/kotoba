@@ -37,6 +37,10 @@ Mẫu đã chọn: [Shiba — toàn thân và biểu tượng thu nhỏ](kotoba-
 - Không dùng tiêu đề như “Từng bước từ N5 đến N4” hoặc cặp course N5/N4 làm giới hạn toàn bộ sản phẩm trên landing page.
 - Có thể giới thiệu theo nhu cầu: bắt đầu học, củng cố nền tảng, nâng cao trình độ; chỉ hiển thị nội dung/khóa học thực sự khả dụng và không tự hứa hỗ trợ mọi cấp độ ngay khi chưa có dữ liệu.
 - Việc đổi thông điệp landing không tự mở rộng phạm vi dữ liệu demo, enum/check level hoặc toàn bộ schema hiện tại. Các thay đổi về số cấp độ sẽ được thiết kế riêng khi triển khai course.
-- Landing page mới vẫn dùng Shiba và theme Playful Japanese. Bố cục/ảnh landing đang ở bước phác thảo, chưa được chốt.
+- Landing page dùng Shiba và theme Playful Japanese. Ngày 2026-12-05, người dùng **tạm chọn bản cuộn dài theo section**, chưa coi là thiết kế cuối cùng. Mẫu tham chiếu: [Landing page cuộn dài — tạm chọn](kotoba-landing-scroll-provisional-2026-12-05.png).
+- Người dùng thích header/hero có Shiba của mẫu đầu; giữ hướng phần mở đầu đó khi thiết kế lại phần dưới.
+- Landing page được phép dài và chia thành các mục lớn để khám phá qua thao tác cuộn, không ép toàn bộ tính năng vào một trang nhìn ngắn. Định hướng: hero → học theo lesson → nghe hiểu kèm bài tập → kanji riêng → ôn tập → AI → đăng ký/footer.
+- Chuyển nhịp bằng khoảng trắng, nền section, minh họa và bố cục xen kẽ; khi triển khai có thể dùng motion nhẹ theo cuộn. Giữ cuộn tự nhiên, nội dung và thao tác dùng được bằng bàn phím, tôn trọng prefers-reduced-motion. Không áp dụng scroll-jacking hoặc bắt buộc full-screen snapping chỉ vì muốn hiệu ứng.
+- Ảnh tạm chọn thể hiện bố cục tĩnh; typography, nội dung minh họa, tỷ lệ trên mobile và motion cần kiểm tra trên web thật. Chưa triển khai landing page và chưa chốt riêng từng hiệu ứng cuộn.
 
 Đọc bốn skill frontend đã yêu cầu: frontend-design, ui-ux-pro-max, web-design-guidelines, vercel-react-best-practices theo phạm vi công việc. Dùng mẫu Shiba đã chọn làm tham chiếu khi phát triển asset; chưa tạo hàng loạt biểu cảm/animation ngoài phạm vi task được yêu cầu. Tạo asset được chọn với bản gốc và tên file rõ ràng; không để ảnh tham chiếu duy nhất trong thư mục Temp của máy.

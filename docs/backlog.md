@@ -1,6 +1,6 @@
 # Kotoba — backlog triển khai 8 tuần
 
-Trạng thái: kế hoạch v1, toàn bộ ticket bên dưới đang Todo. Chưa dựng solution hoặc viết chức năng của bản chính. Prototype HTML ở sites/kotoba không được tính là đã hoàn thành các ticket Fullstack.
+Trạng thái ngày 2026-12-05: KOT-01 Done (skeleton đã build/lint), KOT-02–34 Todo; tuần 1 InProgress. Theo dõi kết quả và giới hạn kiểm chứng trong [progress.md](progress.md). Prototype HTML cũ đã được dọn khỏi workspace, không được tính là kết quả các ticket Fullstack.
 
 Nguồn phạm vi: [architecture.md](architecture.md), [database-design.md](database-design.md), [kotoba.dbml](kotoba.dbml).
 
@@ -39,7 +39,7 @@ Các mã KOT-xx là mã nội bộ trong tài liệu, chưa phải GitHub Issue 
 
 | ID | Việc cần làm | Giờ | Phụ thuộc | Tiêu chí hoàn thành |
 | --- | --- | ---: | --- | --- |
-| KOT-01 | Dựng monorepo và solution .NET, React/TypeScript skeleton | 2 | — | Có Domain/Application/Infrastructure/API và frontend; build được; README hướng dẫn lệnh; .gitignore loại secrets, local media, build artifacts và database data |
+| KOT-01 | **Done** — Dựng monorepo và solution .NET, React/TypeScript skeleton | 2 | — | Có Domain/Application/Infrastructure/API và frontend; build được; README hướng dẫn lệnh; .gitignore loại secrets, local media, build artifacts và database data |
 | KOT-02 | PostgreSQL local, EF Core/Npgsql, migration Identity đầu tiên | 2 | 01 | Compose chạy PostgreSQL; migration tạo lại được từ DB trống; có 6 bảng Identity tùy chỉnh và refresh_tokens, không có user_claims; chưa tạo hàng loạt bảng chưa dùng |
 | KOT-03 | Role, permission claims và Identity store/principal factory | 3 | 02 | Seed idempotent Learner/Moderator/Admin, role_claims và policy; đăng nhập không đọc user_claims; JWT có định danh, roles và permissions đúng; Moderator có content.publish |
 | KOT-04 | Register/login, JWT, refresh rotation và logout | 3 | 03 | User mới chỉ nhận Learner; key từ cấu hình; refresh token hash trong DB; cookie/session đúng; rotation/logout thu hồi token; không gửi password/token vào log |

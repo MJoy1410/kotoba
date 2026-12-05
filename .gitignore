@@ -21,6 +21,8 @@
 !.env.template
 !.env.*.example
 appsettings.*.local.json
+appsettings.Local.json
+appsettings.*.Local.json
 secrets.json
 *.pfx
 *.p12
@@ -35,6 +37,9 @@ secrets.json
 /uploads/
 /data/
 /postgres-data/
+/pgdata/
+*.dump
+*.backup
 *.pdf
 *.mp3
 *.m4a
