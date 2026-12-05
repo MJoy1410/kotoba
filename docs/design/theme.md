@@ -1,0 +1,42 @@
+# Kotoba — hướng giao diện đã chọn
+
+Ngày chốt hướng: 2026-12-05.
+
+## Đã thống nhất
+
+Người dùng chọn **03 — Playful Japanese** từ ba ảnh phác thảo Dashboard.
+
+Ảnh tham chiếu được giữ trong repository documentation: [Playful Japanese](kotoba-playful-reference-2026-12-05.png).
+
+- Cảm giác thân thiện, vui và có bản sắc Nhật; phù hợp người học trưởng thành.
+- Hướng màu theo ảnh: coral, teal, nền sáng, chữ navy và điểm nhấn vàng nhẹ.
+- Góc bo mềm, minh họa vừa phải, tiến độ học dễ nhận ra và CTA rõ ràng.
+- Dùng nhất quán cho màn hình học; màn hình admin dùng cùng hệ màu nhưng giảm trang trí để thao tác dữ liệu dễ hơn.
+- Chữ Nhật và tiếng Việt phải dễ đọc, tương phản và focus đáp ứng accessibility; khoảng trống đủ cho đọc/học dài.
+- Ảnh là concept để định hướng, không phải yêu cầu sao chép mọi chi tiết, câu chữ hoặc số liệu mẫu. Design tokens/font/component và bố cục mobile sẽ được thiết kế khi làm FE.
+- Không dùng theme của prototype HTML xanh cũ làm theme chính.
+
+## Mascot đã chọn — Shiba
+
+Ngày 2026-12-05, người dùng chọn **03 · Shiba** trong ba mẫu cáo/mèo/Shiba. Đây là mascot của Kotoba, thay cho chú cáo trong ảnh Dashboard phác thảo.
+
+Mẫu đã chọn: [Shiba — toàn thân và biểu tượng thu nhỏ](kotoba-shiba-concept-2026-12-05.png).
+
+- Giữ đặc điểm nhận diện: đầu và má tròn, tai tam giác ngắn, lông cam/coral, mõm/bụng trắng kem, hai đốm lông mày sáng, đuôi cuộn, khăn teal và nét viền navy.
+- Bản toàn thân ôm sách tiếng Nhật; bản đầu đơn giản dùng để phát triển biểu tượng cạnh wordmark và favicon.
+- Phong cách vui vẻ, thân thiện và nhất quán với Playful Japanese. Giữ khả năng đọc/học là trọng tâm, không để mascot che nội dung hoặc nút thao tác.
+- Tên riêng chưa được người dùng chốt; không tự coi tên gợi ý Koto trước đó là đã được duyệt.
+- Ảnh hiện tại là concept được chọn, gồm nền và chữ trình bày. Khi làm asset UI cần xuất riêng bản toàn thân, icon và các biểu cảm với nền phù hợp/transparent; không dùng nguyên bảng concept làm favicon hoặc asset production.
+- Không đổi lại thành cáo/mèo hoặc tự phát triển một mascot khác trong các chat tuần sau.
+
+## Khi triển khai
+
+### Định hướng landing page
+
+- Người dùng yêu cầu landing page giới thiệu Kotoba là nền tảng **học tiếng Nhật**, không đóng khung thương hiệu/thông điệp tổng quan trong N5–N4 vì sẽ mở rộng trình độ về sau.
+- Không dùng tiêu đề như “Từng bước từ N5 đến N4” hoặc cặp course N5/N4 làm giới hạn toàn bộ sản phẩm trên landing page.
+- Có thể giới thiệu theo nhu cầu: bắt đầu học, củng cố nền tảng, nâng cao trình độ; chỉ hiển thị nội dung/khóa học thực sự khả dụng và không tự hứa hỗ trợ mọi cấp độ ngay khi chưa có dữ liệu.
+- Việc đổi thông điệp landing không tự mở rộng phạm vi dữ liệu demo, enum/check level hoặc toàn bộ schema hiện tại. Các thay đổi về số cấp độ sẽ được thiết kế riêng khi triển khai course.
+- Landing page mới vẫn dùng Shiba và theme Playful Japanese. Bố cục/ảnh landing đang ở bước phác thảo, chưa được chốt.
+
+Đọc bốn skill frontend đã yêu cầu: frontend-design, ui-ux-pro-max, web-design-guidelines, vercel-react-best-practices theo phạm vi công việc. Dùng mẫu Shiba đã chọn làm tham chiếu khi phát triển asset; chưa tạo hàng loạt biểu cảm/animation ngoài phạm vi task được yêu cầu. Tạo asset được chọn với bản gốc và tên file rõ ràng; không để ảnh tham chiếu duy nhất trong thư mục Temp của máy.

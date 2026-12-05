@@ -1,0 +1,53 @@
+# Local prototype and generated output, not the main Kotoba application
+/sites/
+/tmp/
+/output/
+*.log
+
+# Dependencies and build output
+**/node_modules/
+**/bin/
+**/obj/
+**/dist/
+**/build/
+**/coverage/
+**/TestResults/
+**/*.tsbuildinfo
+
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+!.env.template
+!.env.*.example
+appsettings.*.local.json
+secrets.json
+*.pfx
+*.p12
+*.pem
+*.key
+/.aws/
+/.azure/
+/.openai/
+
+# Local learning materials, uploaded media and database volumes
+/storage/
+/uploads/
+/data/
+/postgres-data/
+*.pdf
+*.mp3
+*.m4a
+*.wav
+*.mp4
+*.sqlite
+*.sqlite3
+*.db
+
+# Machine-specific editor and OS files
+.vs/
+.idea/
+*.user
+*.suo
+.DS_Store
+Thumbs.db

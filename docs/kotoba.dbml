@@ -1,0 +1,551 @@
+// Kotoba logical database design v1. Code First migrations will be generated later.
+// Nullable unless [not null] is specified. Entity PKs are UUID except Identity role_claims IDs; joins may use composite keys.
+// See database-design.md for checks, partial indexes and application invariants.
+
+Project Kotoba {
+  database_type: 'PostgreSQL'
+  Note: 'Design for review. 30 application tables + 6 customized ASP.NET Core Identity tables. No user_claims; permissions are assigned through role_claims. No SQL migration has been created.'
+}
+
+Table users {
+  id uuid [pk]
+  user_name varchar(256) [not null]
+  normalized_user_name varchar(256) [not null, unique]
+  email varchar(256) [not null]
+  normalized_email varchar(256) [not null, unique]
+  email_confirmed boolean [not null, default: false]
+  password_hash text
+  security_stamp text
+  concurrency_stamp text
+  phone_number text
+  phone_number_confirmed boolean [not null, default: false]
+  two_factor_enabled boolean [not null, default: false]
+  lockout_end timestamptz
+  lockout_enabled boolean [not null, default: true]
+  access_failed_count integer [not null, default: 0]
+  display_name varchar(100) [not null]
+  time_zone varchar(80) [not null, default: 'Asia/Bangkok']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  Note: 'ApplicationUser : IdentityUser<Guid>. Customized Identity model excludes IdentityUserClaim but retains IdentityRoleClaim; configure matching user store/principal factory and verify migrations. PasswordHash nullable for Google-only users.'
+}
+
+Table roles {
+  id uuid [pk]
+  name varchar(256)
+  normalized_name varchar(256) [unique]
+  concurrency_stamp text
+  Note: 'Seed Learner, Moderator, Admin. Moderator receives content.publish for direct lesson/kanji-lesson/quiz-version publication, without Admin approval. Role membership does not imply automatic hierarchy; permissions and resource policies apply.'
+}
+
+Table user_roles {
+  user_id uuid [not null, ref: > users.id]
+  role_id uuid [not null, ref: > roles.id]
+  indexes { (user_id, role_id) [pk] }
+}
+
+Table role_claims {
+  id integer [pk, increment]
+  role_id uuid [not null, ref: > roles.id]
+  claim_type varchar(100) [not null]
+  claim_value varchar(200) [not null]
+  indexes { (role_id, claim_type, claim_value) [unique] }
+  Note: 'IdentityRoleClaim<Guid>. Proposed permission representation: claim_type=permission, claim_value is an allowlisted code such as content.draft.write. No direct per-user permission overrides.'
+}
+
+Table user_logins {
+  login_provider varchar(128) [not null]
+  provider_key varchar(128) [not null]
+  provider_display_name text
+  user_id uuid [not null, ref: > users.id]
+  indexes { (login_provider, provider_key) [pk] }
+}
+
+Table user_tokens {
+  user_id uuid [not null, ref: > users.id]
+  login_provider varchar(128) [not null]
+  name varchar(128) [not null]
+  value text
+  indexes { (user_id, login_provider, name) [pk] }
+  Note: 'Identity infrastructure table. Application refresh sessions live in refresh_tokens. Do not persist Google access tokens unless a later feature requires them.'
+}
+
+Table refresh_tokens {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  token_hash char(64) [not null, unique]
+  family_id uuid [not null]
+  created_at timestamptz [not null]
+  expires_at timestamptz [not null]
+  used_at timestamptz
+  revoked_at timestamptz
+  revoked_reason varchar(80)
+  replaced_by_id uuid [unique, ref: > refresh_tokens.id]
+  version uuid [not null]
+  indexes {
+    (user_id, family_id)
+    expires_at
+  }
+}
+
+Table courses {
+  id uuid [pk]
+  slug varchar(100) [not null, unique]
+  title varchar(200) [not null]
+  description text
+  jlpt_level varchar(2) [not null, note: 'N5 or N4 in v1']
+  status varchar(20) [not null, default: 'Draft']
+  sort_order integer [not null, default: 0]
+  published_at timestamptz
+  archived_at timestamptz
+  created_by uuid [not null, ref: > users.id]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  version uuid [not null]
+}
+
+Table lessons {
+  id uuid [pk]
+  course_id uuid [not null, ref: > courses.id]
+  slug varchar(100) [not null]
+  title varchar(200) [not null]
+  summary text
+  sort_order integer [not null]
+  status varchar(20) [not null, default: 'Draft']
+  published_at timestamptz
+  archived_at timestamptz
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  version uuid [not null]
+  indexes {
+    (course_id, slug) [unique]
+    (course_id, status, sort_order)
+  }
+}
+
+Table media_assets {
+  id uuid [pk]
+  kind varchar(20) [not null, note: 'Audio, Pdf, ImportFile']
+  storage_key varchar(500) [not null, unique]
+  original_name varchar(255) [not null]
+  content_type varchar(120) [not null]
+  byte_size bigint [not null]
+  sha256 char(64) [not null]
+  duration_seconds numeric(10,3)
+  page_count integer
+  uploaded_by uuid [not null, ref: > users.id]
+  created_at timestamptz [not null]
+  archived_at timestamptz
+  Note: 'Storage keys are server generated, relative to a configured root outside wwwroot. Parent publication and user authorization control reads.'
+}
+
+Table vocabulary_entries {
+  id uuid [pk]
+  surface varchar(120) [not null]
+  reading varchar(200) [not null]
+  meaning_vi text [not null]
+  part_of_speech varchar(40) [not null]
+  jlpt_level varchar(2) [not null]
+  pronunciation_asset_id uuid [ref: > media_assets.id]
+  usage_note text
+  archived_at timestamptz
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  version uuid [not null]
+  indexes {
+    (surface, reading)
+    (jlpt_level, part_of_speech)
+  }
+  Note: 'A lexical sense/entry. No hard unique(surface, reading): homographs or different senses may be valid. Validate accidental duplicates in admin/import preview.'
+}
+
+Table vocabulary_examples {
+  id uuid [pk]
+  vocabulary_id uuid [not null, ref: > vocabulary_entries.id]
+  sentence_ja text [not null]
+  reading text [not null]
+  translation_vi text [not null]
+  sort_order integer [not null]
+  indexes { (vocabulary_id, sort_order) [unique] }
+}
+
+Table lesson_vocabulary {
+  lesson_id uuid [not null, ref: > lessons.id]
+  vocabulary_id uuid [not null, ref: > vocabulary_entries.id]
+  sort_order integer [not null]
+  category varchar(80)
+  indexes {
+    (lesson_id, vocabulary_id) [pk]
+    (lesson_id, sort_order) [unique]
+    vocabulary_id
+  }
+}
+
+Table grammar_points {
+  id uuid [pk]
+  lesson_id uuid [not null, ref: > lessons.id]
+  title varchar(200) [not null]
+  pattern text [not null]
+  explanation_vi text [not null]
+  sort_order integer [not null]
+  indexes { (lesson_id, sort_order) [unique] }
+  Note: 'Owned by lesson in v1; editing child grammar/examples also updates lesson.version. Render Markdown with sanitization.'
+}
+
+Table grammar_examples {
+  id uuid [pk]
+  grammar_point_id uuid [not null, ref: > grammar_points.id]
+  sentence_ja text [not null]
+  reading text [not null]
+  translation_vi text [not null]
+  sort_order integer [not null]
+  indexes { (grammar_point_id, sort_order) [unique] }
+}
+
+Table kanji_characters {
+  id uuid [pk]
+  character varchar(8) [not null, unique]
+  han_viet varchar(100) [not null]
+  meaning_vi text [not null]
+  on_readings "text[]" [not null]
+  kun_readings "text[]" [not null]
+  stroke_count integer
+  mnemonic text
+  jlpt_level varchar(2) [not null]
+  archived_at timestamptz
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  version uuid [not null]
+}
+
+Table vocabulary_kanji {
+  vocabulary_id uuid [not null, ref: > vocabulary_entries.id]
+  kanji_id uuid [not null, ref: > kanji_characters.id]
+  indexes {
+    (vocabulary_id, kanji_id) [pk]
+    kanji_id
+  }
+  Note: 'Explicitly verified membership. Kana-only words have no rows. This relation does not imply how each character is pronounced in the whole word.'
+}
+
+Table kanji_lessons {
+  id uuid [pk]
+  course_id uuid [not null, ref: > courses.id]
+  slug varchar(100) [not null]
+  title varchar(200) [not null]
+  description text
+  sort_order integer [not null]
+  status varchar(20) [not null, default: 'Draft']
+  published_at timestamptz
+  archived_at timestamptz
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  version uuid [not null]
+  indexes {
+    (course_id, slug) [unique]
+    (course_id, status, sort_order)
+  }
+}
+
+Table kanji_lesson_items {
+  kanji_lesson_id uuid [not null, ref: > kanji_lessons.id]
+  kanji_id uuid [not null, ref: > kanji_characters.id]
+  sort_order integer [not null]
+  indexes {
+    (kanji_lesson_id, kanji_id) [pk]
+    (kanji_lesson_id, sort_order) [unique]
+    kanji_id
+  }
+}
+
+Table document_attachments {
+  id uuid [pk]
+  lesson_id uuid [ref: > lessons.id]
+  kanji_lesson_id uuid [ref: > kanji_lessons.id]
+  asset_id uuid [not null, ref: > media_assets.id]
+  title varchar(200) [not null]
+  page_start integer
+  page_end integer
+  sort_order integer [not null]
+  Note: 'Exactly one owner: lesson or kanji_lesson. Asset must be PDF. Pages are physical PDF pages, 1-based; both null means whole file. Partial unique order indexes are in database-design.md.'
+}
+
+Table lesson_audio_tracks {
+  id uuid [pk]
+  lesson_id uuid [not null, ref: > lessons.id]
+  asset_id uuid [not null, ref: > media_assets.id]
+  title varchar(200) [not null]
+  transcript_ja text
+  translation_vi text
+  sort_order integer [not null]
+  indexes { (lesson_id, sort_order) [unique] }
+}
+
+Table quizzes {
+  id uuid [pk]
+  lesson_id uuid [not null, ref: > lessons.id]
+  title varchar(200) [not null]
+  sort_order integer [not null]
+  archived_at timestamptz
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  version uuid [not null]
+  indexes { (lesson_id, sort_order) [unique] }
+  Note: 'Stable identity across revisions. Each full attempt uses one immutable quiz_version. Title on quiz_version preserves historical display.'
+}
+
+Table quiz_versions {
+  id uuid [pk]
+  quiz_id uuid [not null, ref: > quizzes.id]
+  version_number integer [not null]
+  title varchar(200) [not null]
+  instructions text
+  status varchar(20) [not null, default: 'Draft', note: 'Draft, Published, Retired']
+  created_by uuid [not null, ref: > users.id]
+  created_at timestamptz [not null]
+  published_at timestamptz
+  retired_at timestamptz
+  version uuid [not null]
+  indexes { (quiz_id, version_number) [unique] }
+  Note: 'At most one Published and one Draft per quiz via partial unique indexes. Published/Retired content and questions cannot be edited.'
+}
+
+Table questions {
+  id uuid [pk]
+  quiz_version_id uuid [not null, ref: > quiz_versions.id]
+  type varchar(30) [not null, note: 'MeaningChoice, ReadingChoice, FillBlank, ListeningChoice']
+  prompt text [not null]
+  prompt_reading text
+  explanation_vi text [not null]
+  audio_asset_id uuid [ref: > media_assets.id]
+  vocabulary_id uuid [ref: > vocabulary_entries.id]
+  accepted_answers "text[]" [not null, note: 'Empty for choices; pre-normalized nonempty aliases for FillBlank']
+  points integer [not null, default: 1]
+  sort_order integer [not null]
+  indexes {
+    (quiz_version_id, sort_order) [unique]
+    (id, quiz_version_id) [unique]
+  }
+}
+
+Table question_options {
+  id uuid [pk]
+  question_id uuid [not null, ref: > questions.id]
+  text text [not null]
+  is_correct boolean [not null, default: false]
+  sort_order integer [not null]
+  indexes {
+    (question_id, sort_order) [unique]
+    (id, question_id) [unique]
+  }
+}
+
+Table quiz_attempts {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  quiz_version_id uuid [not null, ref: > quiz_versions.id]
+  client_request_id uuid [not null]
+  status varchar(20) [not null, default: 'InProgress', note: 'InProgress, Submitted, Abandoned']
+  started_at timestamptz [not null]
+  submitted_at timestamptz
+  last_activity_at timestamptz [not null]
+  earned_points integer
+  total_points integer [not null]
+  version uuid [not null]
+  indexes {
+    (user_id, client_request_id) [unique]
+    (user_id, started_at)
+    (user_id, quiz_version_id, submitted_at)
+    (id, quiz_version_id) [unique]
+  }
+}
+
+Table quiz_answers {
+  id uuid [pk]
+  attempt_id uuid [not null]
+  quiz_version_id uuid [not null]
+  question_id uuid [not null]
+  selected_option_id uuid
+  answer_text text
+  normalized_answer text
+  is_correct boolean
+  earned_points integer
+  answered_at timestamptz [not null]
+  indexes { (attempt_id, question_id) [unique] }
+  Note: 'Composite FKs bind answer to the exact attempt version, question and option. Unanswered questions need no row; incorrect and zero points at submission. Grades null until submission.'
+}
+
+Ref: quiz_answers.(attempt_id, quiz_version_id) > quiz_attempts.(id, quiz_version_id)
+Ref: quiz_answers.(question_id, quiz_version_id) > questions.(id, quiz_version_id)
+Ref: quiz_answers.(selected_option_id, question_id) > question_options.(id, question_id)
+
+Table user_lesson_progress {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  lesson_id uuid [not null, ref: > lessons.id]
+  started_at timestamptz [not null]
+  last_studied_at timestamptz [not null]
+  last_section varchar(30)
+  completed_at timestamptz
+  version uuid [not null]
+  indexes {
+    (user_id, lesson_id) [unique]
+    (user_id, last_studied_at)
+  }
+}
+
+Table user_kanji_lesson_progress {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  kanji_lesson_id uuid [not null, ref: > kanji_lessons.id]
+  started_at timestamptz [not null]
+  last_studied_at timestamptz [not null]
+  completed_at timestamptz
+  version uuid [not null]
+  indexes {
+    (user_id, kanji_lesson_id) [unique]
+    (user_id, last_studied_at)
+  }
+}
+
+Table user_lesson_notes {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  lesson_id uuid [not null, ref: > lessons.id]
+  body text [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  version uuid [not null]
+  indexes { (user_id, lesson_id) [unique] }
+}
+
+Table review_cards {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  vocabulary_id uuid [ref: > vocabulary_entries.id]
+  kanji_id uuid [ref: > kanji_characters.id]
+  state varchar(20) [not null, default: 'New', note: 'New, Learning, Review']
+  due_at timestamptz [not null]
+  interval_days integer [not null, default: 0]
+  repetitions integer [not null, default: 0]
+  lapses integer [not null, default: 0]
+  last_rating varchar(10)
+  last_reviewed_at timestamptz
+  is_suspended boolean [not null, default: false]
+  scheduler_version varchar(30) [not null, default: 'simple-v1']
+  created_at timestamptz [not null]
+  version uuid [not null]
+  indexes { (id, user_id) [unique] }
+  Note: 'Exactly one target; partial unique(user_id, vocabulary_id) and unique(user_id, kanji_id), plus partial due index. See database-design.md.'
+}
+
+Table review_logs {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  card_id uuid [not null]
+  client_event_id uuid [not null]
+  rating varchar(10) [not null, note: 'Again, Hard, Good, Easy']
+  reviewed_at timestamptz [not null]
+  previous_interval_days integer [not null]
+  next_interval_days integer [not null]
+  previous_due_at timestamptz [not null]
+  next_due_at timestamptz [not null]
+  scheduler_version varchar(30) [not null]
+  indexes {
+    (user_id, client_event_id) [unique]
+    (card_id, reviewed_at)
+    (user_id, reviewed_at)
+  }
+}
+
+Ref: review_logs.(card_id, user_id) > review_cards.(id, user_id)
+
+Table ai_sessions {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  type varchar(30) [not null, note: 'WritingCorrection, LessonQA, Conversation']
+  lesson_id uuid [ref: > lessons.id]
+  jlpt_level varchar(2) [not null]
+  topic varchar(200)
+  title varchar(200) [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  archived_at timestamptz
+  version uuid [not null]
+  indexes {
+    (user_id, updated_at)
+    (id, user_id) [unique]
+  }
+}
+
+Table ai_messages {
+  id uuid [pk]
+  session_id uuid [not null, ref: > ai_sessions.id]
+  sequence_number integer [not null]
+  role varchar(20) [not null, note: 'User or Assistant']
+  content text [not null]
+  structured_data jsonb
+  created_at timestamptz [not null]
+  indexes {
+    (session_id, sequence_number) [unique]
+    (id, session_id) [unique]
+  }
+  Note: 'Store user-visible content and validated correction/feedback payload, never model internal reasoning or API secrets.'
+}
+
+Table ai_requests {
+  id uuid [pk]
+  user_id uuid [not null]
+  session_id uuid [not null]
+  client_request_id uuid [not null]
+  user_message_id uuid [not null]
+  assistant_message_id uuid [unique]
+  target_message_id uuid
+  operation varchar(30) [not null, note: 'Reply, Feedback, ExplainMessage']
+  provider varchar(80) [not null, note: 'Selected providers: Gemini, Ollama. Actual provider used by this request; credentials remain outside DB.']
+  model varchar(120) [not null, note: 'Gemini: gemini-4-hydrogen. Ollama: configured local model, to be selected after hardware/quality evaluation.']
+  prompt_version varchar(40) [not null]
+  context_snapshot jsonb
+  status varchar(20) [not null, default: 'Pending']
+  input_tokens integer
+  output_tokens integer
+  error_code varchar(80)
+  created_at timestamptz [not null]
+  started_at timestamptz
+  completed_at timestamptz
+  version uuid [not null]
+  indexes {
+    (user_id, client_request_id) [unique]
+    (user_id, created_at)
+  }
+  Note: 'One Pending/Running request per session via partial unique index. Context snapshot is capped and records only selected lesson context/IDs; do not store provider credentials or complete PDFs.'
+}
+
+Ref: ai_requests.(session_id, user_id) > ai_sessions.(id, user_id)
+Ref: ai_requests.(user_message_id, session_id) > ai_messages.(id, session_id)
+Ref: ai_requests.(assistant_message_id, session_id) > ai_messages.(id, session_id)
+Ref: ai_requests.(target_message_id, session_id) > ai_messages.(id, session_id)
+
+Table import_jobs {
+  id uuid [pk]
+  created_by uuid [not null, ref: > users.id]
+  source_asset_id uuid [not null, ref: > media_assets.id]
+  kind varchar(30) [not null, note: 'Vocabulary, Kanji, Questions']
+  lesson_id uuid [ref: > lessons.id]
+  kanji_lesson_id uuid [ref: > kanji_lessons.id]
+  quiz_version_id uuid [ref: > quiz_versions.id]
+  status varchar(20) [not null, default: 'Uploaded']
+  total_rows integer [not null, default: 0]
+  valid_rows integer [not null, default: 0]
+  invalid_rows integer [not null, default: 0]
+  preview_json jsonb
+  result_json jsonb
+  error_code varchar(80)
+  created_at timestamptz [not null]
+  validated_at timestamptz
+  committed_at timestamptz
+  version uuid [not null]
+  indexes { (created_by, created_at) }
+  Note: 'One target matching kind. CreateOnly; capped preview rows/errors. Confirm is idempotent per job and all-or-nothing after revalidation.'
+}
