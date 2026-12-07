@@ -5,4 +5,7 @@
     <Project Path="src/Kotoba.Domain/Kotoba.Domain.csproj" />
     <Project Path="src/Kotoba.Infrastructure/Kotoba.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kotoba.IntegrationTests/Kotoba.IntegrationTests.csproj" />
+  </Folder>
 </Solution>
