@@ -2,7 +2,7 @@
 
 Nền tảng học tiếng Nhật theo bài học, kết hợp từ vựng, ngữ pháp, kanji, bài tập nghe, flashcard và AI hỗ trợ học tập.
 
-**Trạng thái:** KOT-01 đã dựng skeleton .NET + React/TypeScript. Chưa có kết nối database, Identity hay luồng học; frontend hiện hiển thị trang khởi đầu.
+**Trạng thái:** KOT-01–02 đã hoàn thành: skeleton .NET + React/TypeScript, PostgreSQL Compose, EF Core/Npgsql và migration Identity tùy chỉnh. KOT-03 đang triển khai; chưa có luồng đăng nhập/JWT hoặc học tích hợp. Frontend hiện hiển thị trang khởi đầu.
 
 ## Công nghệ đã chọn
 
@@ -60,11 +60,11 @@ docs/                # Thiết kế, kế hoạch và các quyết định
 
 ### Môi trường
 
-- .NET SDK 10.0.302 hoặc patch mới hơn trong nhánh 10.0.3xx (theo `global.json`).
+- .NET SDK 10.0.400 hoặc feature band mới hơn trong nhánh 10.0 (theo `global.json`).
 - Node.js 26.x và npm 11.x: đã kiểm tra với Node 26.14.0/npm 11.21.3.
-- Docker Desktop với Linux Engine và Docker Compose cho KOT-02. KOT-01 chưa cần database; PostgreSQL cài trực tiếp không thay thế bước kiểm chứng Compose/migration.
+- Docker Desktop với Linux Engine và Docker Compose; PostgreSQL 17 trong container, bind `127.0.0.1:5433`. PostgreSQL cài trực tiếp trên host không thay thế database Compose này.
 
-Chạy các lệnh dưới đây từ thư mục gốc repository. Không cần secrets cho skeleton.
+Chạy các lệnh dưới đây từ thư mục gốc repository. Build không cần connection string; chạy API và EF tooling cần cấu hình local bên dưới.
 
 ### Build và kiểm tra
 
@@ -79,13 +79,44 @@ npm --prefix frontend run lint
 
 ### Chạy local
 
+Tạo `.env` ở root, không commit file này:
+
+```dotenv
+POSTGRES_DB=kotoba_dev
+POSTGRES_USER=kotoba_dev
+POSTGRES_PASSWORD='THAY_BANG_MAT_KHAU_LOCAL'
+```
+
+Thay placeholder bằng mật khẩu local. Mở Docker Desktop, chờ Linux Engine sẵn sàng rồi chạy:
+
+```powershell
+docker compose up -d --wait postgres
+dotnet tool restore
+dotnet dev-certs https --trust
+```
+
+Đặt connection string trong .NET User Secrets của API; thay placeholder trên máy, không gửi giá trị thật vào chat/Git:
+
+```powershell
+dotnet user-secrets set 'ConnectionStrings:Kotoba' 'Host=127.0.0.1;Port=5433;Database=kotoba_dev;Username=kotoba_dev;Password=THAY_BANG_MAT_KHAU_LOCAL' --project backend/src/Kotoba.Api
+```
+
+Sau khi build Release, áp dụng migration:
+
+```powershell
+$env:DOTNET_ENVIRONMENT = "Development"
+dotnet tool run dotnet-ef database update --project backend/src/Kotoba.Infrastructure --startup-project backend/src/Kotoba.Api --context KotobaDbContext --configuration Release --no-build
+```
+
+User Secrets phục vụ development và không mã hóa dữ liệu. `.env` chỉ được Compose đọc; API đọc cấu hình từ .NET configuration/User Secrets/environment. Cảnh báo Model[10626] cho IdentityUserClaim là hệ quả của việc map mặc định rồi chủ động Ignore; migration đã được review và kiểm tra live không có user_claims/passkeys.
+
 Terminal 1:
 
 ```powershell
-dotnet run --project backend/src/Kotoba.Api --launch-profile http
+dotnet run --project backend/src/Kotoba.Api --launch-profile https
 ```
 
-API skeleton tại `http://localhost:5063/` chỉ trả `Hello World!` từ template ASP.NET Core. Chưa có endpoint nghiệp vụ hoặc kiểm tra database. HTTP này chỉ dành cho skeleton; HTTPS/cookie và xác thực sẽ được cấu hình, kiểm chứng trong KOT-02–05.
+API skeleton tại `https://localhost:7041/` chỉ trả `Hello World!`; profile cũng lắng nghe HTTP 5063. Endpoint này chưa truy vấn database. HTTPS backend đã được người dùng kiểm chứng, cookie/CORS/xác thực vẫn cần triển khai.
 
 Terminal 2:
 
@@ -102,9 +133,9 @@ Mở `http://localhost:5173/`. Vite dùng cổng cố định, báo lỗi nếu 
 - **Infrastructure → Application** (và Domain qua tham chiếu bắc cầu): triển khai lưu trữ, Identity, AI khi tới ticket tương ứng.
 - **API → Application + Infrastructure**: nhận HTTP request và đăng ký dependency injection.
 
-Ba thư viện hiện chưa có entity/use case; không thêm class rỗng chỉ để lấp cấu trúc. Chỉ tạo tests và migration khi có hành vi cần kiểm chứng.
+Infrastructure hiện có ApplicationUser/RefreshToken, KotobaDbContext, mapping và migration InitialIdentity. Domain/Application chưa có use case; không thêm class rỗng chỉ để lấp cấu trúc.
 
-Buổi tiếp theo: mở Docker Desktop, chờ Linux Engine sẵn sàng (`docker info`), rồi làm KOT-02: PostgreSQL Compose + EF Core/Npgsql và migration Identity tùy chỉnh đầu tiên.
+KOT-02 đã kiểm chứng cùng migration trên `kotoba_dev` và database trống riêng `kotoba_rebuild_check`, mỗi database có bảy bảng thiết kế + __EFMigrationsHistory. Tiếp theo là KOT-03: role/permissions, custom Identity store/principal factory, seed và policy. Phần BE được hướng dẫn theo từng bước để người dùng tự gõ code.
 
 ## Dữ liệu local và secrets
 

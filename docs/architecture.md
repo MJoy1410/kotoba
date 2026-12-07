@@ -1,6 +1,6 @@
 # Kotoba — thiết kế module và kiến trúc
 
-Trạng thái: thiết kế v1. Ngày 2026-12-05 đã dựng skeleton bốn project .NET 10 + React/TypeScript (KOT-01); chưa tạo entity, migration hoặc API nghiệp vụ. Những phần chưa triển khai bên dưới vẫn là thiết kế.
+Trạng thái: thiết kế v1. KOT-01–02 đã có skeleton bốn project .NET + React/TypeScript, entity/mapping và migration Identity tùy chỉnh chạy trên PostgreSQL thật, tái tạo thành công từ DB trống. KOT-03 đang bắt đầu; chưa có API nghiệp vụ/xác thực. Những phần chưa triển khai bên dưới vẫn là thiết kế.
 
 ## 1. Mục tiêu và giới hạn
 
