@@ -35,6 +35,14 @@ public sealed class AuthenticationSessions(KotobaDbContext context, UserManager<
         }
 
         EnsureSuccess(await users.ResetAccessFailedCountAsync(user!));
+        var result = await CreateForUserAsync(user!, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return result;
+    }
+
+    // Caller owns the transaction and holds the user row lock (or just inserted the user).
+    internal async Task<SessionResult> CreateForUserAsync(ApplicationUser user, CancellationToken cancellationToken)
+    {
         var familyId = Guid.NewGuid();
         var rawToken = NewToken();
         var refresh = NewRefresh(user!.Id, familyId, rawToken, DateTime.UtcNow.AddDays(options.Value.LifetimeDays));
@@ -46,7 +54,6 @@ public sealed class AuthenticationSessions(KotobaDbContext context, UserManager<
         });
         await context.SaveChangesAsync(cancellationToken);
         var response = await issuer.CreateAsync(user, familyId);
-        await transaction.CommitAsync(cancellationToken);
         return SessionResult.Success(response, rawToken, refresh.ExpiresAt);
     }
 
@@ -126,7 +133,7 @@ public sealed class AuthenticationSessions(KotobaDbContext context, UserManager<
             .ExecuteDeleteAsync(cancellationToken);
     }
 
-    private static bool CanAuthenticate(ApplicationUser? user) => user is { IsActive: true }
+    internal static bool CanAuthenticate(ApplicationUser? user) => user is { IsActive: true }
         && (!user.LockoutEnabled || user.LockoutEnd is null || user.LockoutEnd <= DateTimeOffset.UtcNow);
 
     private static string NewToken() => Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(32));

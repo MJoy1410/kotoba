@@ -29,7 +29,9 @@ public static class TokenConfiguration
             .BindConfiguration(RefreshSessionOptions.SectionName)
             .Validate(options => options.LifetimeDays is >= 1 and <= 30, "RefreshSession:LifetimeDays must be between 1 and 30.")
             .ValidateOnStart();
-        services.AddScoped<Kotoba.Application.Authentication.Interfaces.IAuthenticationSessions, AuthenticationSessions>();
+        services.AddScoped<AuthenticationSessions>();
+        services.AddScoped<Kotoba.Application.Authentication.Interfaces.IAuthenticationSessions>(provider => provider.GetRequiredService<AuthenticationSessions>());
+        services.AddScoped<Kotoba.Application.Authentication.Interfaces.IGoogleAuthentication, GoogleAuthentication>();
 
         return services;
     }

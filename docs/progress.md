@@ -6,12 +6,12 @@
 
 - Foundation/Identity: KOT-01–05 Done; tuần 1 Done theo gate backend. Đã có PostgreSQL/EF/custom Identity, role/permissions, JWT bearer và HTTP register/login/refresh/logout/me. Refresh lưu hash, rotation/replay/logout theo family; runtime kiểm account/stamp/session.
 - Kiểm chứng 2026-12-09: 26 unit + 85 integration passed, 0 failed/0 skipped; KOT-05 bổ sung 27 integration cases. Có PostgreSQL thật, HTTP errors/rollback/concurrency và Chrome thật qua Vite/Kestrel HTTPS để kiểm HttpOnly cookie/CORS/refresh/logout. Frontend build/lint đạt; chưa có UI auth hoặc luồng học tích hợp.
-- Tiếp theo KOT-06 khi người dùng chủ động bắt đầu tuần 2: Google OAuth và liên kết tài khoản. UI auth thuộc KOT-07; chưa có credentials OAuth hoặc UI. Bằng chứng gate tuần 1: docs/auth-verification.md.
+- Tuần 2 InProgress; **KOT-06 Done**. Sau sửa email_verified v3, người dùng đăng nhập Google thật thành công: role Learner và nhận phiên API. Read-only kotoba_dev xác nhận 1 Google link, 1 Google-only user active/email confirmed/Learner và 1 live hashed session. Regression 26 unit + 121 integration passed. UI auth chính thuộc KOT-07, hiện chỉ có harness dev. Chi tiết: docs/google-oauth.md.
 - Workspace hiện tại: `D:/Software Learning/personal-project`.
 - Repo GitHub chính đã được người dùng chỉ định: `https://github.com/MJoy1410/kotoba.git`; dùng workspace hiện tại làm checkout chính và branch `main`. Người dùng đã yêu cầu commit/push tài liệu và nội dung liên quan Kotoba. Không đẩy vào kho Site của prototype hoặc repo cũ khác.
 - Đã dọn `sites/kotoba` (prototype HTML cũ), `tmp/`, `output/` (gồm các file aws-fpt cũ) và `dbml-error.log` khỏi workspace theo yêu cầu người dùng ngày 2026-12-05. Giữ backend/frontend chính, cấu hình build và ảnh tham chiếu đã chọn trong `docs/design/`; không cần phục hồi prototype để tiếp tục ticket.
-- KOT-01–05 Done; KOT-06–34 Todo. Tuần 1 Done. Migration 20261206162924_InitialIdentity giữ nguyên; không migration mới trong KOT-04/KOT-05.
-- Chưa có API key/Google OAuth credentials được cung cấp cho bản chính; không ghi secrets vào tài liệu.
+- KOT-01–06 Done; KOT-07–34 Todo. Tuần 1 Done, tuần 2 InProgress. Migration 20261206162924_InitialIdentity giữ nguyên; không migration mới trong KOT-06.
+- Google ClientId/ClientSecret ở User Secrets local đã dùng đăng nhập Google live thành công. Chưa có API key AI được xác nhận; không ghi secrets vào tài liệu.
 - Gemini model đã chọn: `gemini-4-hydrogen`; Ollama local chưa chọn model/phần cứng.
 
 ## Quyết định phải giữ khi chuyển chat
@@ -39,7 +39,7 @@ Lưu ý nguồn ngày 2026-12-05: đã xác minh đủ 25 lesson có mục Nghe 
 | Tuần | Tickets | Trạng thái | Kết quả đã xác minh | Bàn giao tiếp theo |
 | --- | --- | --- | --- | --- |
 | 1 | KOT-01–05 | Done | 26 unit + 85 integration passed; PostgreSQL/HTTP/Chrome HTTPS; gate KOT-05 có ma trận bằng chứng | Chờ người dùng bắt đầu tuần 2/KOT-06; đọc auth-verification.md và auth-api.md |
-| 2 | KOT-06–09 | Todo | Chưa có | Đọc bàn giao tuần 1 trước khi làm |
+| 2 | KOT-06–09 | InProgress | KOT-06 Done: Google thật và DB link/Learner/live hashed session đã đối chiếu; 26 unit + 121 integration; FE build/lint đạt | KOT-07: UI auth chính, phiên/refresh đa tab và route guard |
 | 3 | KOT-10–13 | Todo | Chưa có | Đọc bàn giao tuần 2 trước khi làm |
 | 4 | KOT-14–17 | Todo | Chưa có | Đọc bàn giao tuần 3 trước khi làm |
 | 5 | KOT-18–21 | Todo | Chưa có | Đọc bàn giao tuần 4 trước khi làm |
@@ -61,6 +61,44 @@ Trạng thái dùng: Todo, InProgress, Blocked, Done. Một tuần chỉ Done kh
 8. Nếu người dùng mở hai chat cùng lúc, xác định chat nào đang thực hiện thay đổi và tránh ghi đè; không tự tạo worktree hoặc khởi động tuần sau chỉ vì chat đã tồn tại.
 
 ## Nhật ký bàn giao
+
+### KOT-06 — Google live thành công, ticket Done — 2026-12-09
+
+- Người dùng gửi ảnh sau thử lại: harness hiển thị đã đăng nhập, role Learner và đã nhận phiên Kotoba từ API. Đây là bằng chứng Google thật sau sửa userinfo v3; không ghi tên/email vào tài liệu.
+- Đối chiếu PostgreSQL chỉ đọc qua compose/psql: current_database=kotoba_dev; google_links=1; active_google_only=1 (password_hash null, email_confirmed=true, is_active=true); learner_accounts=1; live_hashed_sessions=1 (leaf chưa used/revoked, chưa hết hạn, token_hash dài 64). Không xuất provider key/user ID/email/raw token hoặc ghi dữ liệu DB.
+- Gate KOT-06 đạt: một tài khoản Google thật đăng nhập local với redirect đúng, lưu user_logins; không auto-merge email và explicit link được kiểm qua test provider. Bộ kiểm thử gần nhất giữ nguyên **26 unit + 121 integration passed**, gồm Chrome OAuth v3 và email-cookie smoke; FE build/lint đạt. Lượt này chỉ đối chiếu DB/cập nhật docs, không chạy lại tests hoặc sửa code.
+- KOT-06 Done; KOT-07–09 vẫn Todo, tuần 2 InProgress. Chưa commit/push. API/Vite vẫn chạy local. Bước tiếp KOT-07: đọc google-oauth/auth-api, thay harness dev callback bằng route React, auth memory state và điều phối refresh đa tab trước route guard. Không tự coi harness là UI auth chính.
+
+### KOT-06 — sửa field userinfo v3 sau lượt Google thật — 2026-12-09
+
+- Người dùng gửi ảnh harness báo invalid_external. Tìm thấy lỗi agent đọc verified_email (v2) trong OnCreatingTicket, trong khi GoogleDefaults.UserInformationEndpoint của .NET 10 mặc định /oauth2/v3/userinfo dùng sub/email_verified. Mock cũ trả v2 nên tests trước đó không bắt lỗi. Không cần đổi credentials hoặc migration.
+- Sửa: ưu tiên email_verified là JSON boolean true; chỉ fallback verified_email nếu field v3 không có, không fallback khi v3 false/sai kiểu. Provider giả chuyển v3 mặc định, thêm v2 legacy scenario. Test mới bao phủ v3/v2 success và missing/string/conflicting verification; Chrome smoke nay dùng v3. Tách status invalid_google_identity khỏi invalid_external (ticket/flow hết hạn/lặp), sửa thông báo harness.
+- Verification: build Release đạt; full solution --no-build --no-restore cuối đạt **121 integration (40 giây) + 26 unit (89 ms), 0 failed/0 skipped**. FE build/lint và Node syntax check mock đạt; git diff --check đạt. Lượt đầu 119 pass/2 browser fail vì Vite 8 command-lock chặn dev process thứ hai cùng project (không phải lỗi OAuth); đã tăng log startup tests, dừng Vite live của agent và chạy lại toàn bộ đạt.
+- Next: API đã restart dùng bản sửa; Vite sẽ được mở lại để người dùng tải /__oauth-check và bắt đầu lượt Google mới. KOT-06 vẫn InProgress, còn kết quả live sau sửa; không lưu thông tin Google thật vào docs.
+
+### KOT-06 — làm giúp theo yêu cầu, implementation và kiểm thử đạt — 2026-12-09
+
+- Người dùng yêu cầu agent làm trọn KOT-06. Ngoại lệ tự code BE cho ticket này; các ticket sau vẫn giữ hướng dẫn tự gõ trừ khi có yêu cầu khác. Giữ checkout main, thay đổi docs có sẵn; chưa commit/push/migration.
+- Done: Google handler/PKCE/correlation/external cookie 5 phút, POST start/login và password-confirmed link start, callback consume flow một lần. Tạo Learner Google-only + user_logins; email collision không merge; provider key là định danh. Link recheck user/family/stamp, không chiếm login của user khác, đổi stamp/thu hồi phiên cũ/cấp family mới nguyên tử. JWT/refresh không vào URL; FE refresh nhận JWT sau redirect cố định. Cấu hình Google đọc qua DI; tests ép credentials giả, không gọi Google thật.
+- Verification: toàn solution Release đạt **117 integration (59 giây) + 26 unit (308 ms), 0 failed/0 skipped**; build trong test đạt. 32 cases mới: 29 Google HTTP/service + 2 flow expiry/concurrency + 1 Chrome OAuth. Có PostgreSQL guard, rollback cả tạo user/link, first-login race, protocol/PKCE/correlation/state/denied, provider malformed/503/timeout, account/lockout/session/stamp, email collision/conflict, replay. Chrome HTTPS thật chạy cả email cookie smoke cũ và OAuth redirect/callback/refresh/reload/logout với test provider. FE build/lint đạt; dist không chứa harness. git diff --check đạt.
+- Harness dev: frontend/tests/google-oauth-check.html, Vite phục vụ /__oauth-check và /auth/callback chỉ khi dev; default API 7041. Không phải UI KOT-07, chưa refresh đa tab. Thiết kế theo palette đã chọn, label/focus/status/mobile; công cụ tìm UX không chạy được vì python launcher local không khả dụng, áp dụng hướng dẫn accessibility đã đọc làm fallback.
+- Postman simulation 1.73.0 Windows crash dataset daemon 0xc0000008 trước listening; đã giữ mock/simulation/context, tests chạy cùng JS handler qua Node HTTP local. Không có successful Postman simulation, không cloud init/push/deploy. Không dùng tests giả để tuyên bố Google live đã đạt.
+- Remaining/Next: API HTTPS 7041 và Vite 5173 đã khởi động để người dùng mở /__oauth-check, chọn tài khoản Google thật; chờ xác nhận callback về và phiên hoạt động rồi mới đánh dấu KOT-06 Done. Không ghi email/tokens thật vào docs. Hướng dẫn/test matrix/giới hạn: docs/google-oauth.md. KOT-07–09 vẫn Todo.
+- Live preparation: Chrome không có browser connector; đã dùng Edge native mở đúng harness và quan sát trang Sẵn sàng kiểm tra. Vite ban đầu chạy trong sandbox nên Edge timeout; đã dừng instance đó và khởi động lại ngoài sandbox. HTTPS API/page đều kiểm 200 với request local NoProxy, Edge tải trang thành công và không bypass certificate. Giữ API/Vite chạy chờ người dùng tự bấm đăng nhập/chọn Google; chưa tự thực hiện màn hình xác thực.
+
+### KOT-06 — hướng dẫn Google handler và cookie tạm — 2026-12-09
+
+- Người dùng báo đã cấu hình Google client. Kiểm tra đúng UserSecretsId của API: Authentication:Google:ClientId và ClientSecret đều có giá trị; chỉ xuất boolean, không xuất secrets. Redirect URI trên Console chưa được kiểm trực tiếp, chưa gọi Google live.
+- Hướng dẫn tự thêm package Microsoft.AspNetCore.Authentication.Google 10.0.15, GoogleAuthenticationConfiguration và một lời gọi trong Program. Giữ JWT bearer làm default; cookie Kotoba.External riêng, HttpOnly/Secure/Lax, ticket 5 phút, không sliding; Google SignInScheme trỏ cookie tạm, callback /signin-google, PKCE bật, SaveTokens=false. Khi thiếu cả hai key thì không đăng ký Google; thiếu một key báo lỗi cấu hình, không chứa giá trị.
+- Chưa sửa BE, chưa build/test phiên bản hướng dẫn. Chờ người dùng tự gõ/báo xong để review/build trước bước challenge/callback và liên kết user_logins. Cookie tạm chỉ giữ external ticket, không tạo phiên Kotoba; bước callback sẽ phải tiêu thụ/xóa ticket và kiểm account/link trước cấp phiên.
+
+### KOT-06 — bắt đầu tuần 2, chuẩn bị OAuth local — 2026-12-09
+
+- Done: đọc progress/session-guide/backlog/architecture/database-design/DBML và auth-api/auth-verification; xác minh checkout main, origin MJoy1410/kotoba, working tree sạch trước buổi. API dùng JWT bearer, chưa có Google handler; user_logins đã tồn tại, không cần tạo bảng chỉ để lưu liên kết Google.
+- Verification: chạy lại `dotnet test backend/Kotoba.slnx -c Release --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false`: 85 integration (28 giây) + 26 unit (101 ms) passed, 0 failed/0 skipped; gồm browser HTTPS. Lượt đầu sandbox chặn .NET sentinel; chạy lại ngoài sandbox thành công. Frontend PEM/key tồn tại; không đọc giá trị secrets. Không chạy riêng build/lint frontend trong buổi này.
+- Remaining: Google client/credentials chưa xác nhận; chưa code OAuth, chưa test liên kết hoặc đăng nhập Google thật. Giữ cách học BE tự gõ, không tự sửa BE/chạy migration. KOT-06 InProgress, KOT-07–09 Todo.
+- Next: hướng dẫn người dùng tạo Google Auth Platform Web application client, callback dự kiến `https://localhost:7041/signin-google` theo launch profile thật, lưu ClientId/ClientSecret vào User Secrets của API; chỉ báo đã cấu hình, không gửi giá trị. Sau đó review cấu hình theo tên key, hướng dẫn Google handler/external cookie và flow liên kết từng bước; không tự gộp theo email, không đưa JWT/refresh vào URL.
+- Tham chiếu: Microsoft Google external login ASP.NET Core 10 và Google OAuth web-server docs. Postman CLI `status` không hỗ trợ; Orbit discovery không phân giải được DNS, dùng tài liệu chính thức để đối chiếu. Chưa init/publish Postman workspace, chưa commit/push.
 
 ### KOT-05 — hoàn thành và bàn giao tuần 1 — 2026-12-09
 

@@ -118,7 +118,7 @@ Terminal 1:
 dotnet run --project backend/src/Kotoba.Api --launch-profile https
 ```
 
-API tại `https://localhost:7041/`; root vẫn trả `Hello World!`, nhóm `/api/auth` có register/login/refresh/logout/me. Profile cũng có HTTP 5063 nhưng login/refresh/logout từ chối HTTP. CORS và Origin mặc định chỉ chấp nhận `https://localhost:5173`. Xem [hợp đồng auth](docs/auth-api.md).
+API tại `https://localhost:7041/`; root vẫn trả `Hello World!`, nhóm `/api/auth` có register/login/refresh/logout/me và Google start/link/callback. Profile cũng có HTTP 5063 nhưng cookie endpoints từ chối HTTP. CORS và Origin mặc định chỉ chấp nhận `https://localhost:5173`. Xem [hợp đồng auth](docs/auth-api.md).
 
 Terminal 2:
 
@@ -126,7 +126,9 @@ Terminal 2:
 npm --prefix frontend run dev
 ```
 
-Mở `https://localhost:5173/`. Vite dùng cổng cố định và chứng chỉ vừa export, báo lỗi nếu cổng bận. PEM/key chỉ ở local và được gitignore; production build không cần chứng chỉ. Trang khởi đầu chưa có UI auth. Dừng mỗi tiến trình bằng Ctrl+C.
+Mở `https://localhost:5173/`. Vite dùng cổng cố định và chứng chỉ vừa export, báo lỗi nếu cổng bận. PEM/key chỉ ở local và được gitignore; production build không cần chứng chỉ. Trang khởi đầu chưa có UI auth chính. Dừng mỗi tiến trình bằng Ctrl+C.
+
+KOT-06 có harness chỉ trong Vite dev tại `https://localhost:5173/__oauth-check` để đăng nhập Google hoặc liên kết tài khoản đã có. Cấu hình Google Web client redirect `https://localhost:7041/signin-google`, lưu `Authentication:Google:ClientId`/`ClientSecret` trong User Secrets của API. Harness không được đưa vào production build; UI auth chính và refresh đa tab thuộc KOT-07. Hướng dẫn, ma trận tests và giới hạn: [Google OAuth](docs/google-oauth.md).
 
 ### Prerequisite auth và kiểm thử
 

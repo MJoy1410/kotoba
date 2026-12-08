@@ -1,0 +1,9 @@
+simulation: kotoba-google-oauth
+routing: path
+mocks:
+  - name: google-oauth-test-provider
+    routeKey: google
+    origin:
+      - oauth2.googleapis.com
+      - www.googleapis.com
+    path: postman/mocks/google-oauth/config.yaml

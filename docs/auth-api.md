@@ -1,8 +1,18 @@
 # Kotoba — hợp đồng API xác thực
 
-Trạng thái 2026-12-09: KOT-03–05 Done; gate tuần 1 Done. Backend email/password đã triển khai và kiểm chứng với PostgreSQL thật; cookie được kiểm bằng Chrome qua Vite/Kestrel HTTPS. Google OAuth thuộc KOT-06, UI auth và điều phối refresh thuộc KOT-07. KOT-05 đã rà soát và bổ sung các ca còn thiếu; xem [ma trận kiểm chứng](auth-verification.md).
+Trạng thái 2026-12-09: KOT-03–06 Done; Google live login đã thành công, user_logins/Learner/phiên hash đã đối chiếu trong dev DB; link/error logic được kiểm với provider giả. Tổng regression 26 unit + 121 integration passed. UI auth và điều phối refresh đa tab thuộc KOT-07. Xem [Google OAuth](google-oauth.md) và [ma trận tuần 1](auth-verification.md).
 
 ## Endpoints
+
+### KOT-06 — hợp đồng Google OAuth (Done)
+
+- `POST /api/auth/google/start`: HTTPS + exact Origin, không cần đăng nhập; trả 200 `{ authorizationUrl }` và correlation cookie. Frontend điều hướng top-level đến URL này. Không nhận returnUrl từ client.
+- `POST /api/auth/google/link/start`: cùng HTTPS/Origin, JWT hợp lệ và JSON `{ password }` để xác thực lại tài khoản hiện tại; trả authorizationUrl như trên. UserId/family/stamp được lấy từ JWT đã kiểm và gắn trong state được bảo vệ, không lấy từ payload.
+- `/signin-google`: callback middleware, đúng redirect URI `https://localhost:7041/signin-google`. Google code/state chỉ dùng cho protocol, không phải JWT/refresh Kotoba. PKCE/correlation/state do handler quản lý; không lưu Google tokens vào cookie/DB.
+- `GET /api/auth/google/callback`: tiêu thụ external ticket/flow một lần, kiểm định danh Google và verified email, tạo hoặc tìm user theo provider+key. User mới chỉ Learner, không password; email trùng tài khoản khác trả trạng thái `account_link_required`, không tự gộp. Liên kết chỉ khi password đã xác thực lúc bắt đầu và phiên/stamp/account vẫn hợp lệ lúc callback; không thay role. Một user chỉ liên kết một Google identity; identity đang thuộc user khác bị từ chối.
+- Thành công ghi refresh cookie theo quy ước hiện có; không trả JWT qua redirect. Redirect cố định tới origin đầu trong Web:AllowedOrigins + `/auth/callback?status=...`. Status là mã allowlist, không email/code/provider token. FE gọi POST /refresh rồi /me. Các mã: signed_in, linked, account_link_required, link_conflict, invalid_account, invalid_external, invalid_google_identity, oauth_failed.
+- Liên kết thành công đổi security stamp, thu hồi các phiên cũ và cấp family mới trong cùng transaction. Callback replay/flow hết hạn không tạo thêm user/link/session. Flow store trong memory cho local một process; restart làm flow đang chờ thất bại, cần bắt đầu lại. Scale nhiều instance cần store dùng chung có consume nguyên tử.
+- Khi không có cả ClientId/ClientSecret: email auth vẫn chạy, start trả 503 google_unavailable. Cấu hình thiếu một key là lỗi startup. CI dùng provider/test credentials riêng, không gọi Google thật.
 
 | Method/path | Input | Thành công |
 | --- | --- | --- |
@@ -68,7 +78,7 @@ Errors nghiệp vụ/binding dùng application/problem+json với status/title/c
 
 ## Bằng chứng và chạy lại
 
-- Toàn solution: 26 unit + 85 integration passed, 0 failed/0 skipped. Integration dùng database kotoba_rebuild_check, guard tên DB trước ghi/cleanup; không migrate/seed kotoba_dev trong tests.
+- Toàn solution sau KOT-06: 26 unit + 121 integration passed, 0 failed/0 skipped (85 cases nền tuần 1 + 36 Google/flow/browser cases mới). Integration dùng database kotoba_rebuild_check, guard tên DB trước ghi/cleanup; không migrate/seed kotoba_dev trong tests. Chi tiết mới ở google-oauth.md.
 - 18 Identity/issuer; 24 HTTP /me; 4 registration service; 4 HTTP register; 6 HTTP errors; 28 session cases; 1 browser HTTPS.
 - Session checks: login Learner/Moderator/Admin, permissions; hash/cookie/DTO; rotation liên kết parent-child và giữ expiry; replay; account inactive/lockout/stamp/family expiry; 5 lần sai; logout idempotent; refresh/refresh và logout/refresh concurrency; rollback khi cấp JWT lỗi; invalidator khiến JWT cũ và refresh bị từ chối; exact Origin/CORS/HTTPS.
 - Chrome headless thật, Vite HTTPS 5174 riêng và Kestrel HTTPS cổng động: register/login/me; HttpOnly/Secure/Strict, JS không thấy cookie; reload rồi refresh bằng cookie browser; cookie đổi, logout xóa cookie và JWT cũ 401; không lưu token vào Web Storage. Test không bỏ qua lỗi chứng chỉ bằng ignoreHTTPSErrors.

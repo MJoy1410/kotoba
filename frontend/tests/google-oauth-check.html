@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Kiểm tra đăng nhập Google · Kotoba</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", system-ui, sans-serif; color: #182c44; background: #fff9f3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 20px; }
+    main { max-width: 680px; margin: auto; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.5rem); line-height: 1.2; text-wrap: balance; }
+    h2 { font-size: 1.2rem; margin-top: 32px; }
+    p { line-height: 1.6; max-width: 65ch; }
+    form { display: grid; gap: 10px; max-width: 440px; }
+    label { font-weight: 600; }
+    input, button { font: inherit; border-radius: 10px; min-height: 46px; padding: 10px 14px; }
+    input { width: 100%; border: 1px solid #708296; color: #182c44; background: white; }
+    button { border: 2px solid #086d68; color: white; background: #086d68; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+    button:hover { background: #07534f; }
+    button:disabled { opacity: .6; cursor: wait; }
+    :focus-visible { outline: 3px solid #b84a38; outline-offset: 3px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    #status { background: white; border-left: 5px solid #e5755e; padding: 16px; min-height: 60px; overflow-wrap: anywhere; white-space: pre-line; }
+    small { display: block; margin-top: 28px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Kiểm tra Google với Kotoba</h1>
+  <p>Đăng nhập Google, hoặc đăng nhập tài khoản Kotoba có sẵn rồi liên kết Google của bạn.</p>
+  <p id="status" role="status" aria-live="polite">Sẵn sàng kiểm tra.</p>
+  <button id="google" type="button">Đăng nhập bằng Google</button>
+  <h2>Đăng nhập tài khoản có sẵn</h2>
+  <form id="login">
+    <label for="email">Email Kotoba</label>
+    <input id="email" name="email" type="email" autocomplete="username" required maxlength="256">
+    <label for="password">Mật khẩu Kotoba</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+    <button type="submit">Đăng nhập Kotoba</button>
+  </form>
+  <h2>Liên kết Google</h2>
+  <form id="link">
+    <label for="confirm-password">Xác nhận lại mật khẩu Kotoba</label>
+    <input id="confirm-password" name="confirm-password" type="password" autocomplete="current-password" required maxlength="128" aria-describedby="link-help">
+    <p id="link-help">Đăng nhập Kotoba trước, nhập lại mật khẩu rồi chọn tài khoản Google muốn liên kết.</p>
+    <button type="submit">Liên kết tài khoản Google</button>
+  </form>
+  <h2>Kiểm tra phiên</h2>
+  <div class="actions">
+    <button id="refresh" type="button">Khôi phục phiên</button>
+    <button id="logout" type="button">Đăng xuất</button>
+  </div>
+  <small>Trang kiểm tra KOT-06 chỉ phục vụ trong Vite dev. Token chỉ giữ trong bộ nhớ; trang không hiển thị hoặc lưu token vào Web Storage.</small>
+</main>
+<script type="module">
+  const api = 'https://localhost:7041';
+  const status = document.querySelector('#status');
+  let accessToken = null;
+  let busy = false;
+  const messages = {
+    signed_in: 'Google đã xác thực. Đang khôi phục phiên Kotoba…',
+    linked: 'Đã liên kết Google. Đang khôi phục phiên mới…',
+    account_link_required: 'Email này đã có tài khoản Kotoba. Hãy đăng nhập Kotoba rồi dùng phần Liên kết Google.',
+    link_conflict: 'Google này đã liên kết với tài khoản khác, hoặc tài khoản Kotoba đã liên kết Google khác.',
+    invalid_account: 'Tài khoản hoặc phiên đã thay đổi. Hãy đăng nhập Kotoba lại rồi thử liên kết.',
+    invalid_external: 'Lượt đăng nhập đã hết hạn hoặc đã được dùng. Hãy bắt đầu lại.',
+    invalid_google_identity: 'Google chưa cung cấp đủ thông tin định danh và email đã xác minh. Hãy thử lại với tài khoản Google có email đã xác minh.',
+    oauth_failed: 'Không hoàn tất xác thực Google. Hãy thử lại và kiểm tra cấu hình callback nếu lỗi lặp lại.'
+  };
+  const errors = {
+    'auth.invalid_credentials': 'Email/mật khẩu không đúng hoặc tài khoản đang bị khóa. Hãy kiểm tra rồi thử lại.',
+    'auth.invalid_session': 'Không còn phiên hợp lệ. Hãy đăng nhập lại.',
+    google_unavailable: 'Chưa cấu hình Google client trên API local.',
+    origin_not_allowed: 'Origin chưa được API cho phép. Mở trang tại https://localhost:5173/__oauth-check.'
+  };
+  async function request(path, body, bearer) {
+    const response = await fetch(api + '/api/auth/' + path, {
+      method: 'POST', credentials: 'include',
+      headers: { ...(body ? { 'Content-Type': 'application/json' } : {}), ...(bearer ? { Authorization: 'Bearer ' + bearer } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {})
+    });
+    if (!response.ok) {
+      const problem = await response.json().catch(() => ({}));
+      throw new Error(errors[problem.code] || 'Thao tác thất bại. Hãy thử lại hoặc kiểm tra API đang chạy.');
+    }
+    return response.status === 204 ? null : response.json();
+  }
+  function showSession(auth) {
+    accessToken = auth.accessToken;
+    status.textContent = 'Đã đăng nhập: ' + auth.user.displayName + '\nVai trò: ' + auth.user.roles.join(', ') + '\nĐã nhận phiên Kotoba từ API.';
+  }
+  async function run(action) {
+    if (busy) return;
+    busy = true;
+    document.querySelectorAll('button').forEach(button => { button.disabled = true; });
+    try { await action(); }
+    catch (error) { status.textContent = error instanceof TypeError ? 'Không kết nối được API. Hãy kiểm tra HTTPS local và khởi động API.' : error.message; }
+    finally { busy = false; document.querySelectorAll('button').forEach(button => { button.disabled = false; }); }
+  }
+  async function start(path, body, bearer) {
+    const result = await request(path, body, bearer);
+    const url = new URL(result.authorizationUrl);
+    if (url.origin !== 'https://accounts.google.com') throw new Error('API trả địa chỉ Google không hợp lệ.');
+    status.textContent = 'Đang chuyển tới Google…';
+    window.location.assign(url.href);
+  }
+  document.querySelector('#google').addEventListener('click', () => run(() => start('google/start')));
+  document.querySelector('#login').addEventListener('submit', event => {
+    event.preventDefault();
+    run(async () => {
+      const input = document.querySelector('#password');
+      const password = input.value;
+      input.value = '';
+      showSession(await request('login', { email: document.querySelector('#email').value, password }));
+    });
+  });
+  document.querySelector('#link').addEventListener('submit', event => {
+    event.preventDefault();
+    run(async () => {
+      if (!accessToken) throw new Error('Hãy đăng nhập Kotoba hoặc khôi phục phiên trước khi liên kết.');
+      const input = document.querySelector('#confirm-password');
+      const password = input.value;
+      input.value = '';
+      await start('google/link/start', { password }, accessToken);
+    });
+  });
+  document.querySelector('#refresh').addEventListener('click', () => run(async () => { showSession(await request('refresh')); }));
+  document.querySelector('#logout').addEventListener('click', () => run(async () => {
+    await request('logout'); accessToken = null; status.textContent = 'Đã đăng xuất. Bạn có thể bắt đầu lượt kiểm tra khác.';
+  }));
+  const result = new URLSearchParams(window.location.search).get('status');
+  if (result) {
+    history.replaceState(null, '', '/__oauth-check');
+    status.textContent = messages[result] || 'Trạng thái callback không hợp lệ. Hãy bắt đầu lại.';
+    if (result === 'signed_in' || result === 'linked') run(async () => { showSession(await request('refresh')); });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+purpose:
+  stands_in_for: Google OAuth token endpoint and Google v3 userinfo, with an explicit v2 legacy scenario, using synthetic local-only identities.
+  unblocks: Repeatable Kotoba KOT-06 login/link/error tests without real Google credentials or network calls to Google.
+assumptions:
+  - id: token-and-userinfo-contract
+    status: contradicted
+    claim: The ASP.NET Core Google handler exchanges an authorization code with PKCE and retrieves id, email, name and verified_email from Google v2 userinfo.
+    reason: The initial stand-in assumed v2, but GoogleDefaults in ASP.NET Core 10 uses /oauth2/v3/userinfo. The real attempt failed because the application only read verified_email while v3 sends email_verified.
+    verification: The earlier passing tests established only the v2 shape and missed the production default. On 2026-12-09 the user's live callback returned invalid_external; inspection of GoogleDefaults/GoogleOptions identified the schema mismatch. Keep this contradicted assumption as evidence of the original coverage gap.
+    source: https://github.com/dotnet/aspnetcore/blob/v10.0.0/src/Security/Authentication/Google/src/GoogleHandler.cs; https://developers.google.com/identity/protocols/oauth2/web-server; backend/tests/Kotoba.IntegrationTests/Authentication/GoogleAuthTests.cs
+    updated_at: "2026-12-09"
+  - id: default-v3-verification-field
+    status: supported
+    claim: The default ASP.NET Core Google userinfo endpoint uses sub and email_verified; only a JSON boolean true establishes verified email.
+    reason: GoogleDefaults targets userinfo v3 and GoogleOptions maps sub as the stable identifier. The application now reads email_verified first, falling back to verified_email only when the v3 field is absent.
+    verification: Provider fixtures now use v3 by default, including the Chrome smoke. Regression cases cover v3 success, explicit v2 success, false/missing/string verification and contradictory v3 false with v2 true. Synthetic evidence still does not establish live Google login success.
+    source: https://github.com/dotnet/aspnetcore/blob/v10.0.0/src/Security/Authentication/Google/src/GoogleDefaults.cs; https://github.com/dotnet/aspnetcore/blob/v10.0.0/src/Security/Authentication/Google/src/GoogleOptions.cs; backend/tests/Kotoba.IntegrationTests/Authentication/GoogleAuthTests.cs
+    updated_at: "2026-12-09"
+  - id: postman-simulation-runtime
+    status: contradicted
+    claim: Postman CLI 1.73.0 can run this local simulation on the current Windows host.
+    reason: After validating the manifest shape, the CLI dataset daemon crashed with Windows exception 0xc0000008 while opening secret pipes. No successful Postman simulation request was observed.
+    verification: Tried simulation run with --no-history --output ndjson; it failed before listening. Tests instead launch the exact same default.js handler with Node on an ephemeral loopback port and exercise actual HTTP. No cloud mock search, init, push or deployment was performed.
+    source: postman/mocks/google-oauth/default.js; backend/tests/Kotoba.IntegrationTests/Fixtures/GoogleProviderFixture.cs
+    updated_at: "2026-12-09"
+  - id: live-google-signin
+    status: supported
+    claim: The configured local Google client can authenticate a real account with callback https://localhost:7041/signin-google.
+    reason: After the v3 verification-field fix, the user completed interactive Google sign-in and the harness received a Kotoba API session with Learner role. Evidence covers this one local Google-only account, not every link/error branch against live Google.
+    verification: On 2026-12-09 the user supplied a successful sign-in screenshot. A read-only dev DB query confirmed one Google login link, one active email-confirmed Google-only Learner and one unexpired unused/unrevoked session with a 64-character hash. No personal identifiers or raw tokens were printed or persisted. KOT-06 marked Done; link/error branches remain covered by synthetic-provider tests.
+    source: docs/progress.md; frontend/tests/google-oauth-check.html
+    updated_at: "2026-12-09"
+fingerprints:
+  - id: kotoba-kot06
+    date: "2026-12-09"
+    commit: null
+    cli: "1.73.0"

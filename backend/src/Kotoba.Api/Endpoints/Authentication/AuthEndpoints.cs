@@ -19,6 +19,7 @@ public static class AuthEndpoints
     {
         var group = endpoints.MapGroup("/api/auth");
         group.MapSessionEndpoints();
+        group.MapGoogleEndpoints();
 
         group.MapPost("/register", RegisterAsync)
             .AllowAnonymous();

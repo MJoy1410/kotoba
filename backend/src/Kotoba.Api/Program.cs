@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddKotobaAuthentication();
+builder.Services.AddKotobaGoogleAuthentication();
 builder.Services.AddKotobaAuthorization();
 builder.Services.AddKotobaErrorHandling();
 builder.Services.AddKotobaWeb();

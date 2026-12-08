@@ -4,6 +4,8 @@ Trạng thái: thiết kế v1 để review. Nguồn sơ đồ đầy đủ: `ko
 
 Checkpoint 2026-12-09: InitialIdentity đã triển khai 6 bảng Identity + refresh_tokens trên dev và database kiểm chứng. KOT-04 giữ nguyên schema: user_tokens lưu metadata snapshot SecurityStamp với provider Kotoba.SessionStamp, name=familyId dạng N, value=stamp; refresh_tokens chỉ giữ hash SHA-256 và rotation/revocation metadata, không raw token. Login/rotation/logout khóa hàng user trong transaction, family tuyệt đối 7 ngày. Các bảng nghiệp vụ còn lại bên dưới vẫn là thiết kế, chưa migrate.
 
+KOT-06 dùng user_logins đã có cho Google provider/key; Google-only user có PasswordHash null. Liên kết dùng password-confirmed context, đổi stamp/thu hồi phiên và cấp family mới nguyên tử; không migration mới hoặc lưu Google tokens vào DB. Tests đạt với PostgreSQL/provider giả; Google live đã đăng nhập thành công và DB dev có link/Learner/live hashed session đúng. Xem google-oauth.md.
+
 ## 1. Quy ước
 
 - Một PostgreSQL database. 36 bảng dự kiến: 6 bảng Identity đã tùy chỉnh và 30 bảng nghiệp vụ. Bỏ user_claims, giữ role_claims để gán quyền theo role.

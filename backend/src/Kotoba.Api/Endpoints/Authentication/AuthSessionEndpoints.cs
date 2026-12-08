@@ -43,7 +43,7 @@ public static class AuthSessionEndpoints
         {
             if (result.Response is null || result.RefreshToken is null)
                 throw new InvalidOperationException("Session succeeded without tokens.");
-            context.Response.Cookies.Append(RefreshCookieName, result.RefreshToken, CookieOptions(result.RefreshExpiresAt));
+            AppendCookie(context, result);
             return TypedResults.Ok(result.Response);
         }
         if (result.Status == SessionStatus.ValidationFailed)
@@ -64,6 +64,13 @@ public static class AuthSessionEndpoints
         HttpOnly = true, Secure = true, SameSite = SameSiteMode.Strict, Path = "/",
         Expires = expiresAt is { } value ? new DateTimeOffset(value) : null
     };
+
+    internal static void AppendCookie(HttpContext context, SessionResult result)
+    {
+        if (result.Status != SessionStatus.Succeeded || result.RefreshToken is null)
+            throw new InvalidOperationException("Cannot set cookie without a successful session.");
+        context.Response.Cookies.Append(RefreshCookieName, result.RefreshToken, CookieOptions(result.RefreshExpiresAt));
+    }
 
     private static void DeleteCookie(HttpContext context) => context.Response.Cookies.Delete(RefreshCookieName, CookieOptions());
 }

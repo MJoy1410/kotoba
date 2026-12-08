@@ -8,6 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 using System.Security.Cryptography;
+using Microsoft.AspNetCore.Authentication.Google;
 
 namespace Kotoba.IntegrationTests.Fixtures;
 
@@ -25,6 +26,8 @@ public class KotobaApiFactory : WebApplicationFactory<Program>
                 new Dictionary<string, string?>
                 {
                     ["SeedIdentity"] = "false",
+                    ["Authentication:Google:ClientId"] = "kotoba-test-client",
+                    ["Authentication:Google:ClientSecret"] = "kotoba-test-secret",
                     ["Jwt:Issuer"] = "Kotoba.IntegrationTests",
                     ["Jwt:Audience"] = "Kotoba.TestClient",
                     ["Jwt:AccessTokenMinutes"] = "15",
@@ -35,6 +38,11 @@ public class KotobaApiFactory : WebApplicationFactory<Program>
 
         builder.ConfigureServices(services =>
         {
+            services.PostConfigure<GoogleOptions>(GoogleDefaults.AuthenticationScheme, options =>
+            {
+                options.ClientId = "kotoba-test-client";
+                options.ClientSecret = "kotoba-test-secret";
+            });
             services.RemoveAll<IDbContextOptionsConfiguration<KotobaDbContext>>();
             services.RemoveAll<DbContextOptions<KotobaDbContext>>();
 

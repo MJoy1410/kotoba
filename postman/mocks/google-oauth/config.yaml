@@ -1,0 +1,5 @@
+version: 1
+name: google-oauth-test-provider
+mockSrc: default.js
+port: 4516
+interceptRequests: true
