@@ -7,6 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
+using System.Security.Cryptography;
 
 namespace Kotoba.IntegrationTests.Fixtures;
 
@@ -23,7 +24,12 @@ public class KotobaApiFactory : WebApplicationFactory<Program>
             configuration.AddInMemoryCollection(
                 new Dictionary<string, string?>
                 {
-                    ["SeedIdentity"] = "false"
+                    ["SeedIdentity"] = "false",
+                    ["Jwt:Issuer"] = "Kotoba.IntegrationTests",
+                    ["Jwt:Audience"] = "Kotoba.TestClient",
+                    ["Jwt:AccessTokenMinutes"] = "15",
+                    ["Jwt:SigningKeyBase64"] = Convert.ToBase64String(
+        RandomNumberGenerator.GetBytes(32))
                 });
         });
 

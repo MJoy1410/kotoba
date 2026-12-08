@@ -10,6 +10,7 @@ using System.Security.Claims;
 
 namespace Kotoba.IntegrationTests.Identity;
 
+[Collection("Identity database")]
 public class IdentityPrincipalTests : IClassFixture<KotobaApiFactory>
 {
     private readonly KotobaApiFactory _factory;

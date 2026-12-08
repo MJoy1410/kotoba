@@ -2,7 +2,7 @@
 
 Nền tảng học tiếng Nhật theo bài học, kết hợp từ vựng, ngữ pháp, kanji, bài tập nghe, flashcard và AI hỗ trợ học tập.
 
-**Trạng thái:** KOT-01–02 đã hoàn thành: skeleton .NET + React/TypeScript, PostgreSQL Compose, EF Core/Npgsql và migration Identity tùy chỉnh. KOT-03 đang triển khai; chưa có luồng đăng nhập/JWT hoặc học tích hợp. Frontend hiện hiển thị trang khởi đầu.
+**Trạng thái:** KOT-01–04 Done: PostgreSQL/EF/custom Identity, role/permissions, HTTP register/login/refresh/logout/me, JWT và cookie HTTPS. Đã kiểm 26 unit + 58 integration tests, gồm Chrome thật. Tiếp theo rà soát KOT-05; frontend hiện là trang khởi đầu, UI auth thuộc KOT-07.
 
 ## Công nghệ đã chọn
 
@@ -93,6 +93,8 @@ Thay placeholder bằng mật khẩu local. Mở Docker Desktop, chờ Linux Eng
 docker compose up -d --wait postgres
 dotnet tool restore
 dotnet dev-certs https --trust
+New-Item -ItemType Directory -Force frontend/.certs | Out-Null
+dotnet dev-certs https --export-path frontend/.certs/localhost.pem --format Pem --no-password
 ```
 
 Đặt connection string trong .NET User Secrets của API; thay placeholder trên máy, không gửi giá trị thật vào chat/Git:
@@ -116,7 +118,7 @@ Terminal 1:
 dotnet run --project backend/src/Kotoba.Api --launch-profile https
 ```
 
-API skeleton tại `https://localhost:7041/` chỉ trả `Hello World!`; profile cũng lắng nghe HTTP 5063. Endpoint này chưa truy vấn database. HTTPS backend đã được người dùng kiểm chứng, cookie/CORS/xác thực vẫn cần triển khai.
+API tại `https://localhost:7041/`; root vẫn trả `Hello World!`, nhóm `/api/auth` có register/login/refresh/logout/me. Profile cũng có HTTP 5063 nhưng login/refresh/logout từ chối HTTP. CORS và Origin mặc định chỉ chấp nhận `https://localhost:5173`. Xem [hợp đồng auth](docs/auth-api.md).
 
 Terminal 2:
 
@@ -124,7 +126,29 @@ Terminal 2:
 npm --prefix frontend run dev
 ```
 
-Mở `http://localhost:5173/`. Vite dùng cổng cố định, báo lỗi nếu cổng đang bận. Frontend chưa gọi API; hai tiến trình hiện chạy độc lập. Dừng mỗi tiến trình bằng Ctrl+C.
+Mở `https://localhost:5173/`. Vite dùng cổng cố định và chứng chỉ vừa export, báo lỗi nếu cổng bận. PEM/key chỉ ở local và được gitignore; production build không cần chứng chỉ. Trang khởi đầu chưa có UI auth. Dừng mỗi tiến trình bằng Ctrl+C.
+
+### Prerequisite auth và kiểm thử
+
+API cần `Jwt:SigningKeyBase64` trong User Secrets (ít nhất 32 byte ngẫu nhiên). Nếu chưa cấu hình, tạo trên máy bằng lệnh dưới; không thay key đã có chỉ để chạy lại ứng dụng:
+
+```powershell
+dotnet user-secrets set 'Jwt:SigningKeyBase64' ([Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))) --project backend/src/Kotoba.Api
+```
+
+Seed roles/permissions có chủ đích, ứng dụng thoát sau seed; không tự seed trong request:
+
+```powershell
+dotnet run --project backend/src/Kotoba.Api --launch-profile https -- --SeedIdentity=true
+```
+
+Integration tests đổi database trong cấu hình sang `kotoba_rebuild_check`, guard tên DB trước ghi và cleanup dữ liệu riêng. Database này phải tồn tại và đã áp dụng `InitialIdentity`; test không tự migrate, không ghi `kotoba_dev`. Browser test cần Node, `npm --prefix frontend ci`, Chrome đã cài, certificate đã trust/export theo trên và cổng 5174 trống. Test tự khởi động/dừng Vite 5174 và Kestrel HTTPS cổng động; không cần chạy API/Vite riêng.
+
+```powershell
+dotnet test backend/Kotoba.slnx -c Release --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false
+```
+
+Chỉ chạy browser: thêm `--filter 'Category=Browser'`. Bỏ browser có chủ đích: thêm `--filter 'Category!=Browser'` và ghi rõ phạm vi khi báo kết quả. Test browser không bỏ kiểm lỗi TLS. Kiểm chứng hiện tại: 26 unit + 58 integration passed, 0 failed/0 skipped; frontend build/lint đạt.
 
 ### Vì sao chia bốn project backend?
 
@@ -133,9 +157,9 @@ Mở `http://localhost:5173/`. Vite dùng cổng cố định, báo lỗi nếu 
 - **Infrastructure → Application** (và Domain qua tham chiếu bắc cầu): triển khai lưu trữ, Identity, AI khi tới ticket tương ứng.
 - **API → Application + Infrastructure**: nhận HTTP request và đăng ký dependency injection.
 
-Infrastructure hiện có ApplicationUser/RefreshToken, KotobaDbContext, mapping và migration InitialIdentity. Domain/Application chưa có use case; không thêm class rỗng chỉ để lấp cấu trúc.
+Infrastructure có Identity/EF/JWT/session implementations. Application có DTO, validation và use cases register/login, interfaces cho persistence; không phụ thuộc Identity/EF/HTTP. API giữ HTTP binding/status/cookie/CORS; Program chỉ ghép cấu hình và middleware.
 
-KOT-02 đã kiểm chứng cùng migration trên `kotoba_dev` và database trống riêng `kotoba_rebuild_check`, mỗi database có bảy bảng thiết kế + __EFMigrationsHistory. Tiếp theo là KOT-03: role/permissions, custom Identity store/principal factory, seed và policy. Phần BE được hướng dẫn theo từng bước để người dùng tự gõ code.
+KOT-02 đã kiểm chứng cùng migration trên `kotoba_dev` và database trống riêng `kotoba_rebuild_check`, mỗi database có bảy bảng thiết kế + __EFMigrationsHistory. KOT-04 dùng lại schema, lưu snapshot stamp theo family trong user_tokens; không có migration mới. Mặc định BE vẫn hướng dẫn người dùng tự gõ; phần KOT-04 còn lại được agent code theo yêu cầu cụ thể.
 
 ## Dữ liệu local và secrets
 

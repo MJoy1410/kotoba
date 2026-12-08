@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Kotoba.IntegrationTests/Kotoba.IntegrationTests.csproj" />
+    <Project Path="tests/Kotoba.UnitTests/Kotoba.UnitTests.csproj" />
   </Folder>
 </Solution>

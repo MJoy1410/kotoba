@@ -1,10 +1,10 @@
-// Kotoba logical database design v1. Code First migrations will be generated later.
+// Kotoba logical database design v1. InitialIdentity exists for Identity + refresh_tokens; business tables remain planned.
 // Nullable unless [not null] is specified. Entity PKs are UUID except Identity role_claims IDs; joins may use composite keys.
 // See database-design.md for checks, partial indexes and application invariants.
 
 Project Kotoba {
   database_type: 'PostgreSQL'
-  Note: 'Design for review. 30 application tables + 6 customized ASP.NET Core Identity tables. No user_claims; permissions are assigned through role_claims. No SQL migration has been created.'
+  Note: 'Logical design: 30 application tables + 6 customized Identity tables. InitialIdentity implements 6 Identity tables + refresh_tokens; other business tables remain planned. No user_claims; permissions through role_claims.'
 }
 
 Table users {
@@ -68,7 +68,7 @@ Table user_tokens {
   name varchar(128) [not null]
   value text
   indexes { (user_id, login_provider, name) [pk] }
-  Note: 'Identity infrastructure table. Application refresh sessions live in refresh_tokens. Do not persist Google access tokens unless a later feature requires them.'
+  Note: 'Identity infrastructure metadata. Session stamp snapshot: provider Kotoba.SessionStamp, name family UUID in N format, value SecurityStamp. Raw refresh tokens are never stored; hashes/rotation live in refresh_tokens. Do not persist Google access tokens unless required later.'
 }
 
 Table refresh_tokens {

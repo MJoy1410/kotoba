@@ -1,6 +1,6 @@
 # Kotoba — backlog triển khai 8 tuần
 
-Trạng thái ngày 2026-12-07: KOT-01–02 Done, KOT-03 InProgress, KOT-04–34 Todo; tuần 1 InProgress. Theo dõi kết quả và giới hạn kiểm chứng trong [progress.md](progress.md). Prototype HTML cũ đã được dọn khỏi workspace, không được tính là kết quả các ticket Fullstack.
+Trạng thái ngày 2026-12-09: KOT-01–04 Done; KOT-05–34 Todo; tuần 1 InProgress, còn rà soát KOT-05. Có 26 unit + 58 integration passed, gồm HTTP auth/PostgreSQL và Chrome HTTPS/cookie. Theo dõi bằng chứng/giới hạn tại [progress.md](progress.md). Prototype cũ không tính là kết quả Fullstack.
 
 Nguồn phạm vi: [architecture.md](architecture.md), [database-design.md](database-design.md), [kotoba.dbml](kotoba.dbml).
 
@@ -41,8 +41,8 @@ Các mã KOT-xx là mã nội bộ trong tài liệu, chưa phải GitHub Issue 
 | --- | --- | ---: | --- | --- |
 | KOT-01 | **Done** — Dựng monorepo và solution .NET, React/TypeScript skeleton | 2 | — | Có Domain/Application/Infrastructure/API và frontend; build được; README hướng dẫn lệnh; .gitignore loại secrets, local media, build artifacts và database data |
 | KOT-02 | **Done** — PostgreSQL local, EF Core/Npgsql, migration Identity đầu tiên | 2 | 01 | Compose chạy PostgreSQL; migration tạo lại được từ DB trống; có 6 bảng Identity tùy chỉnh và refresh_tokens, không có user_claims; chưa tạo hàng loạt bảng chưa dùng |
-| KOT-03 | **InProgress** — Role, permission claims và Identity store/principal factory | 3 | 02 | Seed idempotent Learner/Moderator/Admin, role_claims và policy; đăng nhập không đọc user_claims; JWT có định danh, roles và permissions đúng; Moderator có content.publish |
-| KOT-04 | Register/login, JWT, refresh rotation và logout | 3 | 03 | User mới chỉ nhận Learner; key từ cấu hình; refresh token hash trong DB; cookie/session đúng; rotation/logout thu hồi token; không gửi password/token vào log |
+| KOT-03 | **Done** — Role, permission claims và Identity store/principal factory | 3 | 02 | Seed idempotent Learner/Moderator/Admin, role_claims và policy; đăng nhập không đọc user_claims; JWT có định danh, roles và permissions đúng; Moderator có content.publish |
+| KOT-04 | **Done** — Register/login, JWT, refresh rotation và logout | 3 | 03 | User mới chỉ nhận Learner; key từ cấu hình; refresh token hash trong DB; cookie/session đúng; rotation/logout thu hồi token; không gửi password/token vào log |
 | KOT-05 | Kiểm chứng xác thực và lỗi nền | 2 | 04 | Integration checks với PostgreSQL thật cho login, token hết hạn/thu hồi, gửi refresh lặp; validation và lỗi thống nhất; kiểm tra user bị khóa và quyền JWT cũ sau khi đổi role |
 
 **Gate tuần 1:** phải giải quyết được cấu hình Identity không có user_claims. Không hoãn lỗi này tới khi xây xong các module khác. Bảng mới được thêm dần bằng migration theo feature; schema thiết kế không có nghĩa tất cả entity phải code ngay ngày đầu.

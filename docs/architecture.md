@@ -1,6 +1,6 @@
 # Kotoba — thiết kế module và kiến trúc
 
-Trạng thái: thiết kế v1. KOT-01–02 đã có skeleton bốn project .NET + React/TypeScript, entity/mapping và migration Identity tùy chỉnh chạy trên PostgreSQL thật, tái tạo thành công từ DB trống. KOT-03 đang bắt đầu; chưa có API nghiệp vụ/xác thực. Những phần chưa triển khai bên dưới vẫn là thiết kế.
+Trạng thái 2026-12-09: KOT-01–04 Done; có PostgreSQL/EF/custom Identity, role/permissions và HTTP register/login/refresh/logout/me, JWT/session validation. Kiểm chứng 26 unit + 58 integration cases, gồm Chrome HTTPS/cookie. Các module nghiệp vụ/Google OAuth/UI auth bên dưới vẫn là thiết kế; xem auth-api.md cho hợp đồng hiện tại.
 
 ## 1. Mục tiêu và giới hạn
 
@@ -89,12 +89,18 @@ kotoba/
 
 KOT-01 đã tạo frontend và bốn project backend theo cây trên. Thư mục feature, tests, workflow và compose sẽ thêm khi có chức năng tương ứng; chưa có các phần đó ở thời điểm skeleton. Bên trong mỗi project backend tổ chức theo feature để tìm use case nhanh.
 
+Application hiện chia `Authentication/` thành `Interfaces/` (IUserRegistration), `Register/` (request, validator, use case, result, status), `Login/` (LoginRequest) và `Shared/` (AuthInputLimits, AuthResponse, AuthUserResponse); namespace khớp thư mục. Các feature mới như Lessons/Kanji/Reviews dùng cùng hướng chia theo use case khi có code thực tế. Interface riêng feature nằm trong Interfaces của feature; chỉ đưa contract dùng chung nhiều feature vào Common/Interfaces khi phát sinh nhu cầu, không gom mọi interface toàn Application vào một thư mục hoặc tạo folder rỗng trước.
+
 ### Phụ thuộc giữa các project
 
 - Domain: entity, enum, quy tắc có thể kiểm tra độc lập; không phụ thuộc EF Core/Identity/HTTP.
 - Application → Domain: use case, DTO, validation, interfaces `ICurrentUser`, `IFileStorage`, `IAiTutor`, persistence abstractions cần thiết.
 - Infrastructure → Application, Domain: DbContext/mappings/migrations, Identity, file storage, AI provider adapter.
 - API → Application, Infrastructure: endpoint/controller, middleware, auth configuration và dependency injection.
+- Infrastructure tự đăng ký implementation qua `DependencyInjection.AddInfrastructure(configuration)`: `Configuration/DatabaseConfiguration` quản lý PostgreSQL/DbContext; `IdentityConfiguration` quản lý Identity/password/store/principal/seeder/invalidator; `TokenConfiguration` quản lý JwtOptions validation và issuer/session validator. Đây là đăng ký dịch vụ, khác với EF entity mappings trong `Persistence/Configurations/`.
+- API giữ phần HTTP và host trong `Configuration/`: AuthenticationConfiguration cấu hình JWT bearer/OnTokenValidated; AuthorizationConfiguration đăng ký permission policies; IdentitySeedingConfiguration quyết định có chạy seed theo flag/Development hay không rồi gọi seeder Infrastructure. `Program.cs` gọi AddInfrastructure, đăng ký HTTP authentication/authorization và điều phối startup/middleware/routes. Infrastructure không tham chiếu API/WebApplication hoặc JWT bearer.
+- ErrorHandlingConfiguration đăng ký ApiExceptionHandler/ProblemDetails, bật ThrowOnBadRequest; middleware bù empty 415. Program ghép cấu hình/middleware, exception handler trước auth/endpoints. HTTP tests đã kiểm malformed JSON/empty/null/415/fault500 generic, không leak input/exception.
+- Application chứa DTO, giới hạn/annotations, role/permission rules và RegisterUseCase điều phối normalize/validate trước khi gọi IUserRegistration. `DependencyInjection.AddApplication()` đăng ký scoped RegisterUseCase, sử dụng Microsoft.Extensions.DependencyInjection.Abstractions 10.0.15. API gọi AddApplication và AddInfrastructure khi startup; Infrastructure map scoped IUserRegistration sang UserRegistration. Bốn registration integration cases đã resolve use case qua DI (kể cả child host fault/race). Application không phụ thuộc Identity/EF/HTTP.
 - Application không nhận `HttpContext` hoặc trả `IActionResult`.
 - Không bắt buộc MediatR, generic repository hoặc một interface cho mọi class. Chỉ trừu tượng hóa phần có lý do như AI và file storage.
 - ApplicationUser ở Infrastructure kế thừa `IdentityUser<Guid>`; entity nghiệp vụ giữ `UserId` kiểu Guid, không kéo Identity vào Domain. Infrastructure cấu hình FK tới ApplicationUser.
@@ -108,7 +114,7 @@ KOT-01 đã tạo frontend và bốn project backend theo cây trên. Thư mục
 - Liên kết Google dựa trên `(login_provider, provider_key)` trong Identity. Không tự gộp hai tài khoản chỉ vì email trùng; yêu cầu người dùng xác thực tài khoản hiện có để liên kết.
 - Access token sống ngắn; frontend giữ trong memory. Refresh token ngẫu nhiên lưu trong HttpOnly cookie; database chỉ lưu SHA-256 hash và metadata thu hồi/rotation.
 - Refresh một lần tạo token mới và thu hồi token cũ trong cùng transaction. Tái sử dụng token đã rotation sẽ thu hồi cả token family.
-- Cấu hình HTTPS local, CORS đúng origin, cookie và bảo vệ CSRF/Origin cho thao tác dùng cookie khi triển khai.
+- Đã có HTTPS local frontend/backend, exact credentialed CORS và kiểm HTTPS + Origin cho login/refresh/logout. Cookie __Host-kotoba-refresh HttpOnly/Secure/Strict, family tuyệt đối 7 ngày; JWT 15 phút. Session mutations khóa hàng user trong transaction; snapshot stamp family trong user_tokens, không thêm schema. Frontend phải điều phối refresh vì replay thu hồi cả family. Xem auth-api.md cho chi tiết.
 - Tài khoản bị khóa không được tiếp tục refresh hoặc truy cập học liệu. Với một API local, kiểm tra trạng thái active/security stamp cho authenticated requests; không chỉ dựa vào role có trong JWT cũ.
 - Role: Learner, Moderator, Admin. Đăng ký mới luôn nhận Learner; client không được chọn/gửi role để tự nâng quyền. Seed ba role; tạo admin bằng công cụ/config local, không commit mật khẩu.
 - Giữ role_claims, bỏ user_claims. Quyền được gán cho role, người dùng nhận hợp quyền từ các role của mình; v1 không có ghi đè quyền trực tiếp cho từng user. user_logins/user_tokens vẫn giữ cho chức năng Identity tương ứng.
