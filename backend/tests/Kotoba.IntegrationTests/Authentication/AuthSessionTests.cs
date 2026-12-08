@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Security.Claims;
 using Kotoba.Application.Authorization;
+using Microsoft.Extensions.Logging;
 
 namespace Kotoba.IntegrationTests.Authentication;
 
@@ -101,6 +102,7 @@ public sealed class AuthSessionTests(KotobaApiFactory factory) : IClassFixture<K
     [InlineData("lockout")]
     [InlineData("stamp")]
     [InlineData("expired")]
+    [InlineData("missing-snapshot")]
     public async Task RefreshRejectsInvalidAccountOrSession(string scenario)
     {
         using var client = Client();
@@ -114,6 +116,9 @@ public sealed class AuthSessionTests(KotobaApiFactory factory) : IClassFixture<K
                 case "inactive": user.IsActive = false; break;
                 case "lockout": user.LockoutEnd = DateTimeOffset.UtcNow.AddMinutes(5); break;
                 case "stamp": user.SecurityStamp = Guid.NewGuid().ToString(); break;
+                case "missing-snapshot":
+                    await context.UserTokens.Where(row => row.UserId == user.Id).ExecuteDeleteAsync();
+                    break;
                 case "expired":
                     var row = await context.RefreshTokens.SingleAsync(row => row.UserId == user.Id);
                     row.CreatedAt = DateTime.UtcNow.AddDays(-8);
@@ -253,6 +258,156 @@ public sealed class AuthSessionTests(KotobaApiFactory factory) : IClassFixture<K
         finally { foreach (var response in responses) response.Dispose(); }
     }
 
+    [Fact]
+    public async Task LogoutOnlyRevokesItsFamilyAndRotationKeepsExistingAccessTokenValid()
+    {
+        using var client = Client();
+        var (first, firstCookie) = await LoginAsync(client);
+        var (second, secondCookie) = await LoginAsync(client);
+        using var rotation = await SendAsync(client, "refresh", firstCookie);
+        Assert.Equal(HttpStatusCode.OK, rotation.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, await MeAsync(client, first.AccessToken));
+        // Logout with the old cookie must also find/revoke the rotated leaf.
+        using var logout = await SendAsync(client, "logout", firstCookie);
+        Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, await MeAsync(client, first.AccessToken));
+        Assert.Equal(HttpStatusCode.OK, await MeAsync(client, second.AccessToken));
+        using var refreshSecond = await SendAsync(client, "refresh", secondCookie);
+        Assert.Equal(HttpStatusCode.OK, refreshSecond.StatusCode);
+        using var refreshFirst = await SendAsync(client, "refresh", Cookie(rotation));
+        Assert.Equal(HttpStatusCode.Unauthorized, refreshFirst.StatusCode);
+    }
+
+    [Fact]
+    public async Task ChangingRolePermissionsRejectsOldJwtAndNewLoginUsesCurrentPermissions()
+    {
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            _ = Context(scope.ServiceProvider);
+            var manager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = (await manager.FindByEmailAsync(_email))!;
+            Assert.True((await manager.AddToRoleAsync(user, RoleNames.Moderator)).Succeeded);
+        }
+        using var client = Client();
+        var (before, cookie) = await LoginAsync(client, RoleNames.Moderator);
+        Assert.Contains(Permissions.ContentPublish, before.User.Permissions);
+        try
+        {
+            await using (var scope = factory.Services.CreateAsyncScope())
+            {
+                var context = Context(scope.ServiceProvider);
+                await using var transaction = await context.Database.BeginTransactionAsync();
+                var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+                var moderator = (await roles.FindByNameAsync(RoleNames.Moderator))!;
+                Assert.True((await roles.RemoveClaimAsync(moderator, new Claim(Permissions.ClaimType, Permissions.ContentPublish))).Succeeded);
+                await scope.ServiceProvider.GetRequiredService<RoleSessionInvalidator>().InvalidateAsync(RoleNames.Moderator);
+                await transaction.CommitAsync();
+            }
+            Assert.True(before.ExpiresAt > DateTime.UtcNow);
+            Assert.Equal(HttpStatusCode.Unauthorized, await MeAsync(client, before.AccessToken));
+            using var oldRefresh = await SendAsync(client, "refresh", cookie);
+            Assert.Equal(HttpStatusCode.Unauthorized, oldRefresh.StatusCode);
+            var (after, _) = await LoginAsync(client, RoleNames.Moderator);
+            Assert.DoesNotContain(Permissions.ContentPublish, after.User.Permissions);
+            Assert.Equal(HttpStatusCode.OK, await MeAsync(client, after.AccessToken));
+        }
+        finally
+        {
+            await using var scope = factory.Services.CreateAsyncScope();
+            _ = Context(scope.ServiceProvider);
+            await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync();
+        }
+    }
+
+    [Fact]
+    public async Task RemovingModeratorWithStampChangeRejectsOldJwtAndNewLoginIsLearner()
+    {
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            _ = Context(scope.ServiceProvider);
+            var manager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            Assert.True((await manager.AddToRoleAsync((await manager.FindByEmailAsync(_email))!, RoleNames.Moderator)).Succeeded);
+        }
+        using var client = Client();
+        var (before, cookie) = await LoginAsync(client, RoleNames.Moderator);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var context = Context(scope.ServiceProvider);
+            await using var transaction = await context.Database.BeginTransactionAsync();
+            var manager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+            var user = (await manager.FindByEmailAsync(_email))!;
+            Assert.True((await manager.RemoveFromRoleAsync(user, RoleNames.Moderator)).Succeeded);
+            Assert.True((await manager.UpdateSecurityStampAsync(user)).Succeeded);
+            var now = DateTime.UtcNow;
+            var version = Guid.NewGuid();
+            await context.RefreshTokens.Where(row => row.UserId == user.Id && row.RevokedAt == null)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(row => row.RevokedAt, now)
+                    .SetProperty(row => row.RevokedReason, "user_roles_changed").SetProperty(row => row.Version, version));
+            await transaction.CommitAsync();
+        }
+        Assert.True(before.ExpiresAt > DateTime.UtcNow);
+        Assert.Equal(HttpStatusCode.Unauthorized, await MeAsync(client, before.AccessToken));
+        using var rejected = await SendAsync(client, "refresh", cookie);
+        Assert.Equal(HttpStatusCode.Unauthorized, rejected.StatusCode);
+        var (after, _) = await LoginAsync(client);
+        Assert.Equal(RoleNames.Learner, Assert.Single(after.User.Roles));
+        Assert.DoesNotContain(Permissions.ContentPublish, after.User.Permissions);
+    }
+
+    [Fact]
+    public async Task InactiveLoginDoesNotCreateSessionOrIncrementFailureCounter()
+    {
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var context = Context(scope.ServiceProvider);
+            var user = await context.Users.SingleAsync(user => user.Email == _email);
+            user.IsActive = false;
+            await context.SaveChangesAsync();
+        }
+        using var client = Client();
+        using var response = await client.PostAsJsonAsync("/api/auth/login", new { email = _email, password = _password });
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+        await using var checkScope = factory.Services.CreateAsyncScope();
+        var checkContext = Context(checkScope.ServiceProvider);
+        var account = await checkContext.Users.SingleAsync(user => user.Email == _email);
+        Assert.Equal(0, account.AccessFailedCount);
+        Assert.False(await checkContext.RefreshTokens.AnyAsync(row => row.UserId == account.Id));
+    }
+
+    [Fact]
+    public async Task SuccessfulLoginResetsFailuresAndExpiredLockoutCanRecover()
+    {
+        using var client = Client();
+        for (var index = 0; index < 4; index++)
+        {
+            using var failure = await client.PostAsJsonAsync("/api/auth/login", new { email = _email, password = "incorrect" });
+            Assert.Equal(HttpStatusCode.Unauthorized, failure.StatusCode);
+        }
+        _ = await LoginAsync(client);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var context = Context(scope.ServiceProvider);
+            var user = await context.Users.SingleAsync(user => user.Email == _email);
+            Assert.Equal(0, user.AccessFailedCount);
+            user.LockoutEnd = DateTimeOffset.UtcNow.AddSeconds(-5);
+            await context.SaveChangesAsync();
+        }
+        _ = await LoginAsync(client);
+    }
+
+    [Fact]
+    public async Task RefreshRequiresCookieAndIgnoresTokenInJson()
+    {
+        using var client = Client();
+        var (auth, cookie) = await LoginAsync(client);
+        using var response = await client.PostAsJsonAsync("/api/auth/refresh", new { refreshToken = cookie[(cookie.IndexOf('=') + 1)..] });
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, await MeAsync(client, auth.AccessToken));
+        using var valid = await SendAsync(client, "refresh", cookie);
+        Assert.Equal(HttpStatusCode.OK, valid.StatusCode);
+    }
+
     [Theory]
     [InlineData("", 403)]
     [InlineData("https://evil.example", 403)]
@@ -288,6 +443,70 @@ public sealed class AuthSessionTests(KotobaApiFactory factory) : IClassFixture<K
         Assert.Equal("true", Assert.Single(response.Headers.GetValues("Access-Control-Allow-Credentials")));
         using var missing = await SendAsync(client, "refresh", null);
         Assert.Equal(HttpStatusCode.Unauthorized, missing.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("email")]
+    [InlineData("password-null")]
+    [InlineData("password-length")]
+    public async Task InvalidLoginReturnsFieldErrorsBeforeCreatingSessions(string invalidField)
+    {
+        using var client = Client();
+        var password = invalidField == "password-null" ? null : invalidField == "password-length" ? new string('x', 129) : _password;
+        using var response = await client.PostAsJsonAsync("/api/auth/login", new { email = invalidField == "email" ? "invalid" : _email, password });
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        Assert.False(response.Headers.Contains("Set-Cookie"));
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Equal("validation_failed", json.RootElement.GetProperty("code").GetString());
+        Assert.False(string.IsNullOrWhiteSpace(json.RootElement.GetProperty("traceId").GetString()));
+        Assert.True(json.RootElement.GetProperty("errors").TryGetProperty(invalidField == "email" ? "email" : "password", out _));
+        await using var scope = factory.Services.CreateAsyncScope();
+        var context = Context(scope.ServiceProvider);
+        var user = await context.Users.SingleAsync(user => user.Email == _email);
+        Assert.Equal(0, user.AccessFailedCount);
+        Assert.False(await context.RefreshTokens.AnyAsync(row => row.UserId == user.Id));
+    }
+
+    [Fact]
+    public async Task DuplicateOriginRejectsRefreshWithoutMutatingItsFamily()
+    {
+        using var client = Client();
+        var (auth, cookie) = await LoginAsync(client);
+        client.DefaultRequestHeaders.Remove("Origin");
+        client.DefaultRequestHeaders.TryAddWithoutValidation("Origin", new[] { "https://localhost:5173", "https://localhost:5173" });
+        using var rejected = await SendAsync(client, "refresh", cookie);
+        Assert.Equal(HttpStatusCode.Forbidden, rejected.StatusCode);
+        Assert.False(rejected.Headers.Contains("Set-Cookie"));
+        client.DefaultRequestHeaders.Remove("Origin");
+        client.DefaultRequestHeaders.Add("Origin", "https://localhost:5173");
+        Assert.Equal(HttpStatusCode.OK, await MeAsync(client, auth.AccessToken));
+        using var accepted = await SendAsync(client, "refresh", cookie);
+        Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+    }
+
+    [Fact]
+    public async Task AuthLifecycleDoesNotWritePasswordsOrTokensToApplicationLogs()
+    {
+        using var logs = new CapturedLogs();
+        using var captured = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services => services.AddSingleton<ILoggerProvider>(logs)));
+        using var client = captured.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost:7041"), HandleCookies = false
+        });
+        client.DefaultRequestHeaders.Add("Origin", "https://localhost:5173");
+        var (auth, cookie) = await LoginAsync(client);
+        using var rotated = await SendAsync(client, "refresh", cookie);
+        Assert.Equal(HttpStatusCode.OK, rotated.StatusCode);
+        var nextAuth = (await rotated.Content.ReadFromJsonAsync<AuthResponse>())!;
+        var nextCookie = Cookie(rotated);
+        using var logout = await SendAsync(client, "logout", nextCookie);
+        Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
+        var secrets = new[] { _password, auth.AccessToken, nextAuth.AccessToken, cookie.Split('=')[1], nextCookie.Split('=')[1] };
+        Assert.NotEmpty(logs.Messages);
+        Assert.False(logs.Messages.Any(message => secrets.Any(secret => message.Contains(secret, StringComparison.Ordinal))),
+            "Auth logs must not contain password, access token or raw refresh token values.");
     }
 
     private HttpClient Client(bool https = true, string origin = "https://localhost:5173")

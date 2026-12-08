@@ -57,6 +57,20 @@ public class AuthMeTests : IClassFixture<KotobaApiFactory>
     [InlineData("wrong-issuer")]
     [InlineData("wrong-audience")]
     [InlineData("expired")]
+    [InlineData("missing-sub")]
+    [InlineData("invalid-sub")]
+    [InlineData("empty-sub")]
+    [InlineData("unknown-user")]
+    [InlineData("missing-sid")]
+    [InlineData("empty-sid")]
+    [InlineData("duplicate-sid")]
+    [InlineData("unknown-family")]
+    [InlineData("missing-stamp")]
+    [InlineData("wrong-stamp")]
+    [InlineData("duplicate-stamp")]
+    [InlineData("missing-exp")]
+    [InlineData("future-nbf")]
+    [InlineData("unsigned")]
     public async Task ValidatesBearerTokenAndCurrentUser(string scenario)
     {
         await using var scope = _factory.Services.CreateAsyncScope();
@@ -223,6 +237,20 @@ public class AuthMeTests : IClassFixture<KotobaApiFactory>
                 case "wrong-issuer":
                 case "wrong-audience":
                 case "expired":
+                case "missing-sub":
+                case "invalid-sub":
+                case "empty-sub":
+                case "unknown-user":
+                case "missing-sid":
+                case "empty-sid":
+                case "duplicate-sid":
+                case "unknown-family":
+                case "missing-stamp":
+                case "wrong-stamp":
+                case "duplicate-stamp":
+                case "missing-exp":
+                case "future-nbf":
+                case "unsigned":
                     var jwtOptions = services
                         .GetRequiredService<IOptions<JwtOptions>>()
                         .Value;
@@ -305,6 +333,20 @@ public class AuthMeTests : IClassFixture<KotobaApiFactory>
 
         switch (scenario)
         {
+            case "missing-sub": payload.Remove(JwtRegisteredClaimNames.Sub); break;
+            case "invalid-sub": payload[JwtRegisteredClaimNames.Sub] = "invalid-guid"; break;
+            case "empty-sub": payload[JwtRegisteredClaimNames.Sub] = Guid.Empty.ToString(); break;
+            case "unknown-user": payload[JwtRegisteredClaimNames.Sub] = Guid.NewGuid().ToString(); break;
+            case "missing-sid": payload.Remove(JwtClaimNames.SessionId); break;
+            case "empty-sid": payload[JwtClaimNames.SessionId] = Guid.Empty.ToString(); break;
+            case "duplicate-sid": payload[JwtClaimNames.SessionId] = new[] { original.Payload[JwtClaimNames.SessionId].ToString()!, Guid.NewGuid().ToString() }; break;
+            case "unknown-family": payload[JwtClaimNames.SessionId] = Guid.NewGuid().ToString(); break;
+            case "missing-stamp": payload.Remove(JwtClaimNames.SecurityStamp); break;
+            case "wrong-stamp": payload[JwtClaimNames.SecurityStamp] = Guid.NewGuid().ToString(); break;
+            case "duplicate-stamp": payload[JwtClaimNames.SecurityStamp] = new[] { original.Payload[JwtClaimNames.SecurityStamp].ToString()!, "other-stamp" }; break;
+            case "missing-exp": payload.Remove(JwtRegisteredClaimNames.Exp); break;
+            case "future-nbf": payload[JwtRegisteredClaimNames.Nbf] = DateTimeOffset.UtcNow.AddMinutes(5).ToUnixTimeSeconds(); break;
+            case "unsigned": return handler.WriteToken(new JwtSecurityToken(new JwtHeader(), payload));
             case "wrong-key":
                 keyBytes = RandomNumberGenerator.GetBytes(keyBytes.Length);
                 break;

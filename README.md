@@ -2,7 +2,7 @@
 
 Nền tảng học tiếng Nhật theo bài học, kết hợp từ vựng, ngữ pháp, kanji, bài tập nghe, flashcard và AI hỗ trợ học tập.
 
-**Trạng thái:** KOT-01–04 Done: PostgreSQL/EF/custom Identity, role/permissions, HTTP register/login/refresh/logout/me, JWT và cookie HTTPS. Đã kiểm 26 unit + 58 integration tests, gồm Chrome thật. Tiếp theo rà soát KOT-05; frontend hiện là trang khởi đầu, UI auth thuộc KOT-07.
+**Trạng thái:** KOT-01–05 Done, hoàn thành gate tuần 1: PostgreSQL/EF/custom Identity, role/permissions, HTTP register/login/refresh/logout/me, JWT và cookie HTTPS. Đã kiểm 26 unit + 85 integration tests, gồm Chrome thật. Có [ma trận kiểm chứng KOT-05](docs/auth-verification.md); tiếp theo KOT-06 khi bắt đầu tuần 2; frontend hiện là trang khởi đầu, UI auth thuộc KOT-07.
 
 ## Công nghệ đã chọn
 
@@ -148,7 +148,7 @@ Integration tests đổi database trong cấu hình sang `kotoba_rebuild_check`,
 dotnet test backend/Kotoba.slnx -c Release --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false
 ```
 
-Chỉ chạy browser: thêm `--filter 'Category=Browser'`. Bỏ browser có chủ đích: thêm `--filter 'Category!=Browser'` và ghi rõ phạm vi khi báo kết quả. Test browser không bỏ kiểm lỗi TLS. Kiểm chứng hiện tại: 26 unit + 58 integration passed, 0 failed/0 skipped; frontend build/lint đạt.
+Chỉ chạy browser: thêm `--filter 'Category=Browser'`. Bỏ browser có chủ đích: thêm `--filter 'Category!=Browser'` và ghi rõ phạm vi khi báo kết quả. Test browser không bỏ kiểm lỗi TLS. Kiểm chứng hiện tại: 26 unit + 85 integration passed, 0 failed/0 skipped; frontend build/lint đạt.
 
 ### Vì sao chia bốn project backend?
 

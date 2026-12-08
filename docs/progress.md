@@ -4,13 +4,13 @@
 
 ## Trạng thái hiện tại
 
-- Foundation/Identity: KOT-01–04 Done. Đã có PostgreSQL/EF/custom Identity, role/permissions, JWT bearer và HTTP register/login/refresh/logout/me. Refresh lưu hash, rotation/replay/logout theo family; runtime kiểm account/stamp/session.
-- Kiểm chứng 2026-12-09: 26 unit + 58 integration passed, 0 failed/0 skipped. Có PostgreSQL thật, HTTP errors/rollback/concurrency và Chrome thật qua Vite/Kestrel HTTPS để kiểm HttpOnly cookie/CORS/refresh/logout. Frontend build/lint đạt; chưa có UI auth hoặc luồng học tích hợp.
-- Tiếp theo KOT-05: rà soát bộ kiểm chứng auth/lỗi nền, bổ sung khoảng thiếu có ý nghĩa; không triển khai lại KOT-04. Google OAuth KOT-06 và UI auth KOT-07 chưa bắt đầu.
+- Foundation/Identity: KOT-01–05 Done; tuần 1 Done theo gate backend. Đã có PostgreSQL/EF/custom Identity, role/permissions, JWT bearer và HTTP register/login/refresh/logout/me. Refresh lưu hash, rotation/replay/logout theo family; runtime kiểm account/stamp/session.
+- Kiểm chứng 2026-12-09: 26 unit + 85 integration passed, 0 failed/0 skipped; KOT-05 bổ sung 27 integration cases. Có PostgreSQL thật, HTTP errors/rollback/concurrency và Chrome thật qua Vite/Kestrel HTTPS để kiểm HttpOnly cookie/CORS/refresh/logout. Frontend build/lint đạt; chưa có UI auth hoặc luồng học tích hợp.
+- Tiếp theo KOT-06 khi người dùng chủ động bắt đầu tuần 2: Google OAuth và liên kết tài khoản. UI auth thuộc KOT-07; chưa có credentials OAuth hoặc UI. Bằng chứng gate tuần 1: docs/auth-verification.md.
 - Workspace hiện tại: `D:/Software Learning/personal-project`.
 - Repo GitHub chính đã được người dùng chỉ định: `https://github.com/MJoy1410/kotoba.git`; dùng workspace hiện tại làm checkout chính và branch `main`. Người dùng đã yêu cầu commit/push tài liệu và nội dung liên quan Kotoba. Không đẩy vào kho Site của prototype hoặc repo cũ khác.
 - Đã dọn `sites/kotoba` (prototype HTML cũ), `tmp/`, `output/` (gồm các file aws-fpt cũ) và `dbml-error.log` khỏi workspace theo yêu cầu người dùng ngày 2026-12-05. Giữ backend/frontend chính, cấu hình build và ảnh tham chiếu đã chọn trong `docs/design/`; không cần phục hồi prototype để tiếp tục ticket.
-- KOT-01–04 Done; KOT-05–34 Todo. Tuần 1 InProgress, còn lượt rà soát KOT-05. Migration 20261206162924_InitialIdentity giữ nguyên; không migration mới trong KOT-04.
+- KOT-01–05 Done; KOT-06–34 Todo. Tuần 1 Done. Migration 20261206162924_InitialIdentity giữ nguyên; không migration mới trong KOT-04/KOT-05.
 - Chưa có API key/Google OAuth credentials được cung cấp cho bản chính; không ghi secrets vào tài liệu.
 - Gemini model đã chọn: `gemini-4-hydrogen`; Ollama local chưa chọn model/phần cứng.
 
@@ -38,7 +38,7 @@ Lưu ý nguồn ngày 2026-12-05: đã xác minh đủ 25 lesson có mục Nghe 
 
 | Tuần | Tickets | Trạng thái | Kết quả đã xác minh | Bàn giao tiếp theo |
 | --- | --- | --- | --- | --- |
-| 1 | KOT-01–05 | InProgress | KOT-01–04 Done; 26 unit + 58 integration passed, có Chrome HTTPS/cookie; KOT-05 Todo | Rà soát auth/lỗi nền theo KOT-05, bổ sung khoảng thiếu có ý nghĩa |
+| 1 | KOT-01–05 | Done | 26 unit + 85 integration passed; PostgreSQL/HTTP/Chrome HTTPS; gate KOT-05 có ma trận bằng chứng | Chờ người dùng bắt đầu tuần 2/KOT-06; đọc auth-verification.md và auth-api.md |
 | 2 | KOT-06–09 | Todo | Chưa có | Đọc bàn giao tuần 1 trước khi làm |
 | 3 | KOT-10–13 | Todo | Chưa có | Đọc bàn giao tuần 2 trước khi làm |
 | 4 | KOT-14–17 | Todo | Chưa có | Đọc bàn giao tuần 3 trước khi làm |
@@ -61,6 +61,15 @@ Trạng thái dùng: Todo, InProgress, Blocked, Done. Một tuần chỉ Done kh
 8. Nếu người dùng mở hai chat cùng lúc, xác định chat nào đang thực hiện thay đổi và tránh ghi đè; không tự tạo worktree hoặc khởi động tuần sau chỉ vì chat đã tồn tại.
 
 ## Nhật ký bàn giao
+
+### KOT-05 — hoàn thành và bàn giao tuần 1 — 2026-12-09
+
+- Người dùng yêu cầu commit/push KOT-04, làm giúp KOT-05 rồi commit/push. KOT-04 đã commit **0cf4513** và push origin/main thành công trước khi sửa KOT-05. Cùng checkout main; không worktree/branch mới.
+- KOT-05 bổ sung 27 integration cases: 14 JWT negatives (sub/sid/stamp thiếu/sai/trùng, user/family lạ, thiếu exp, future nbf, unsigned); HTTP 413 qua Kestrel thật; 12 session cases cho đổi role/permission thực sự, family isolation/logout cookie parent, login inactive/reset counter/expired lockout, thiếu stamp snapshot, token JSON bị bỏ qua, validation HTTP, duplicate Origin và capture log không lộ password/access/raw refresh. Fault500 cũng kiểm log không chứa raw exception/input marker.
+- Gate cuối: dotnet test backend/Kotoba.slnx -c Release --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false: **85 integration passed (25 giây) + 26 unit passed (105 ms), 0 failed/0 skipped**. Build trong test đạt; gồm Chrome HTTPS/cookie và PostgreSQL kotoba_rebuild_check thật. Frontend không đổi trong KOT-05; build/lint đã đạt ở checkpoint KOT-04.
+- KOT-05 chỉ thêm tests/log capture và tài liệu; không cần sửa implementation API hoặc migration. User-role test thao tác Identity + stamp/revocation trong transaction, chưa có endpoint quản trị role để kiểm HTTP. Role-claim test thực sự xóa quyền, gọi production invalidator, kiểm token cũ/new login rồi finally seed khôi phục quyền. Các ghi/cleanup chỉ trên DB kiểm thử có guard.
+- Ma trận tiêu chí, đường dẫn tests, lệnh chạy, giới hạn và bàn giao: **docs/auth-verification.md**. KOT-01–05 Done; tuần 1 Done. Không tuyên bố UI auth/Google hoặc module học đã xong.
+- Việc đầu tiên của tuần 2 khi người dùng yêu cầu: đọc handoff + auth-api/architecture/database-design, kiểm prerequisite thực tế; bắt đầu KOT-06 Google OAuth/link account, chốt redirect URI và secret config local. Không tự gộp user theo email, không tự triển khai tuần 2 trong chat tuần 1.
 
 ### KOT-04 — hoàn thiện theo yêu cầu làm giúp — 2026-12-09
 

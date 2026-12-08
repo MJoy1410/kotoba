@@ -1,6 +1,6 @@
 # Kotoba — hợp đồng API xác thực
 
-Trạng thái 2026-12-09: KOT-03–04 Done. Backend email/password đã triển khai và kiểm chứng với PostgreSQL thật; cookie được kiểm bằng Chrome qua Vite/Kestrel HTTPS. Google OAuth thuộc KOT-06, UI auth và điều phối refresh thuộc KOT-07. KOT-05 vẫn là lượt rà soát xác thực riêng.
+Trạng thái 2026-12-09: KOT-03–05 Done; gate tuần 1 Done. Backend email/password đã triển khai và kiểm chứng với PostgreSQL thật; cookie được kiểm bằng Chrome qua Vite/Kestrel HTTPS. Google OAuth thuộc KOT-06, UI auth và điều phối refresh thuộc KOT-07. KOT-05 đã rà soát và bổ sung các ca còn thiếu; xem [ma trận kiểm chứng](auth-verification.md).
 
 ## Endpoints
 
@@ -64,12 +64,12 @@ AuthUserResponse gồm id (Guid), email, displayName, roles và permissions (m�
 | 415 | unsupported_media_type | Sai Content-Type |
 | 500 | server_error | Lỗi bất ngờ, response generic |
 
-Errors nghiệp vụ/binding dùng application/problem+json với status/title/code/traceId; validation thêm errors. Không trả input/password, SQL, exception.Message hoặc stack trace. Handler log 500 chỉ exception type và traceId; không bật sensitive-data logging. Empty 415 của Minimal API được middleware chuyển thành ProblemDetails. JWT challenge /me trả 401 WWW-Authenticate: Bearer; không hứa mọi 401/403/404 đều có ProblemDetails. Login/refresh 401 cũng có challenge Bearer. 413 mapping có code nhưng chưa có case HTTP riêng.
+Errors nghiệp vụ/binding dùng application/problem+json với status/title/code/traceId; validation thêm errors. Không trả input/password, SQL, exception.Message hoặc stack trace. Handler log 500 chỉ exception type và traceId; không bật sensitive-data logging. Empty 415 của Minimal API được middleware chuyển thành ProblemDetails. JWT challenge /me trả 401 WWW-Authenticate: Bearer; không hứa mọi 401/403/404 đều có ProblemDetails. Login/refresh 401 cũng có challenge Bearer. 413 đã kiểm qua Kestrel thật với giới hạn body dành riêng test.
 
 ## Bằng chứng và chạy lại
 
-- Toàn solution: 26 unit + 58 integration passed, 0 failed/0 skipped. Integration dùng database kotoba_rebuild_check, guard tên DB trước ghi/cleanup; không migrate/seed kotoba_dev trong tests.
-- 18 Identity/issuer; 10 HTTP /me; 4 registration service; 4 HTTP register; 5 HTTP binding/fault500; 16 session cases; 1 browser HTTPS.
+- Toàn solution: 26 unit + 85 integration passed, 0 failed/0 skipped. Integration dùng database kotoba_rebuild_check, guard tên DB trước ghi/cleanup; không migrate/seed kotoba_dev trong tests.
+- 18 Identity/issuer; 24 HTTP /me; 4 registration service; 4 HTTP register; 6 HTTP errors; 28 session cases; 1 browser HTTPS.
 - Session checks: login Learner/Moderator/Admin, permissions; hash/cookie/DTO; rotation liên kết parent-child và giữ expiry; replay; account inactive/lockout/stamp/family expiry; 5 lần sai; logout idempotent; refresh/refresh và logout/refresh concurrency; rollback khi cấp JWT lỗi; invalidator khiến JWT cũ và refresh bị từ chối; exact Origin/CORS/HTTPS.
 - Chrome headless thật, Vite HTTPS 5174 riêng và Kestrel HTTPS cổng động: register/login/me; HttpOnly/Secure/Strict, JS không thấy cookie; reload rồi refresh bằng cookie browser; cookie đổi, logout xóa cookie và JWT cũ 401; không lưu token vào Web Storage. Test không bỏ qua lỗi chứng chỉ bằng ignoreHTTPSErrors.
 - Test browser cần Chrome, Node/npm dependencies, chứng chỉ dev được trust/export và port 5174 trống. Mỗi test cleanup user/session riêng và dừng tiến trình do nó tạo. Đây là browser smoke cho cookie, chưa phải UI auth KOT-07.

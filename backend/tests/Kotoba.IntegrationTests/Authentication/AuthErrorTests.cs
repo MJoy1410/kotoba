@@ -7,6 +7,7 @@ using Kotoba.IntegrationTests.Fixtures;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
 
 namespace Kotoba.IntegrationTests.Authentication;
 
@@ -28,8 +29,10 @@ public sealed class AuthErrorTests(KotobaApiFactory factory) : IClassFixture<Kot
     [Fact]
     public async Task UnexpectedFailureDoesNotExposeExceptionOrInput()
     {
+        using var logs = new CapturedLogs();
         using var broken = factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(services =>
         {
+            services.AddSingleton<ILoggerProvider>(logs);
             services.RemoveAll<IUserRegistration>();
             services.AddScoped<IUserRegistration, BrokenRegistration>();
         }));
@@ -43,6 +46,9 @@ public sealed class AuthErrorTests(KotobaApiFactory factory) : IClassFixture<Kot
         Assert.DoesNotContain("private-exception-marker", body);
         Assert.DoesNotContain("error@example.test", body);
         Assert.DoesNotContain("stackTrace", body, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(logs.Messages, message => message.Contains("API request failed.", StringComparison.Ordinal));
+        Assert.False(logs.Messages.Any(message => message.Contains("private-password-marker", StringComparison.Ordinal)
+            || message.Contains("private-exception-marker", StringComparison.Ordinal)), "Handled errors must not log input or raw exception details.");
     }
 
     private static async Task AssertProblemAsync(HttpResponseMessage response, string code)
@@ -51,6 +57,23 @@ public sealed class AuthErrorTests(KotobaApiFactory factory) : IClassFixture<Kot
         using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal(code, json.RootElement.GetProperty("code").GetString());
         Assert.False(string.IsNullOrWhiteSpace(json.RootElement.GetProperty("traceId").GetString()));
+    }
+
+    [Fact]
+    public async Task KestrelRejectsOversizedBodyWithSafe413Problem()
+    {
+        using var limited = factory.WithWebHostBuilder(_ => { });
+        limited.UseKestrel(options =>
+        {
+            options.Limits.MaxRequestBodySize = 512;
+            options.Listen(IPAddress.Loopback, 0);
+        });
+        using var client = limited.CreateClient();
+        using var content = new StringContent("{\"displayName\":\"" + new string('x', 1024) + "\"}", Encoding.UTF8, "application/json");
+        using var response = await client.PostAsync("/api/auth/register", content);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        await AssertProblemAsync(response, "payload_too_large");
+        Assert.DoesNotContain(new string('x', 50), await response.Content.ReadAsStringAsync());
     }
 
     private sealed class BrokenRegistration : IUserRegistration
