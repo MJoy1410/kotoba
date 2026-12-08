@@ -2,7 +2,7 @@
 
 Nền tảng học tiếng Nhật theo bài học, kết hợp từ vựng, ngữ pháp, kanji, bài tập nghe, flashcard và AI hỗ trợ học tập.
 
-**Trạng thái:** KOT-01–05 Done, hoàn thành gate tuần 1: PostgreSQL/EF/custom Identity, role/permissions, HTTP register/login/refresh/logout/me, JWT và cookie HTTPS. Đã kiểm 26 unit + 85 integration tests, gồm Chrome thật. Có [ma trận kiểm chứng KOT-05](docs/auth-verification.md); tiếp theo KOT-06 khi bắt đầu tuần 2; frontend hiện là trang khởi đầu, UI auth thuộc KOT-07.
+**Trạng thái:** KOT-01–07 Done: PostgreSQL/EF/custom Identity/JWT/role claims, Google OAuth/link và React UI register/login/logout/phiên/route guard. Google live backend đã đạt; regression 26 unit + 122 integration tests, gồm Chrome HTTPS và UI nhiều tab; frontend build/lint sạch. Xem [UI auth KOT-07](docs/frontend-auth.md), [Google KOT-06](docs/google-oauth.md) và [progress](docs/progress.md). Tiếp theo KOT-08; tuần 2 chưa hoàn thành.
 
 ## Công nghệ đã chọn
 
@@ -126,9 +126,9 @@ Terminal 2:
 npm --prefix frontend run dev
 ```
 
-Mở `https://localhost:5173/`. Vite dùng cổng cố định và chứng chỉ vừa export, báo lỗi nếu cổng bận. PEM/key chỉ ở local và được gitignore; production build không cần chứng chỉ. Trang khởi đầu chưa có UI auth chính. Dừng mỗi tiến trình bằng Ctrl+C.
+Mở `https://localhost:5173/` hoặc `/login`, `/register`; có phiên sẽ tự về `/learn`. Vite dùng cổng cố định và chứng chỉ vừa export, báo lỗi nếu cổng bận. PEM/key chỉ ở local và được gitignore; production build không cần chứng chỉ. VITE_API_ORIGIN mặc định dev HTTPS API 7041, production mặc định cùng origin; xem frontend/.env.example. Dừng mỗi tiến trình bằng Ctrl+C.
 
-KOT-06 có harness chỉ trong Vite dev tại `https://localhost:5173/__oauth-check` để đăng nhập Google hoặc liên kết tài khoản đã có. Cấu hình Google Web client redirect `https://localhost:7041/signin-google`, lưu `Authentication:Google:ClientId`/`ClientSecret` trong User Secrets của API. Harness không được đưa vào production build; UI auth chính và refresh đa tab thuộc KOT-07. Hướng dẫn, ma trận tests và giới hạn: [Google OAuth](docs/google-oauth.md).
+Google Web client redirect `https://localhost:7041/signin-google`, lưu `Authentication:Google:ClientId`/`ClientSecret` trong User Secrets của API. UI chính có nút Google và liên kết ở `/account`; callback thuộc React. Harness KOT-06 tại `/__oauth-check` chỉ là công cụ dev, không điều phối cùng app. Hướng dẫn, tests và giới hạn: [Google OAuth](docs/google-oauth.md), [phiên frontend](docs/frontend-auth.md).
 
 ### Prerequisite auth và kiểm thử
 
@@ -144,13 +144,13 @@ Seed roles/permissions có chủ đích, ứng dụng thoát sau seed; không t�
 dotnet run --project backend/src/Kotoba.Api --launch-profile https -- --SeedIdentity=true
 ```
 
-Integration tests đổi database trong cấu hình sang `kotoba_rebuild_check`, guard tên DB trước ghi và cleanup dữ liệu riêng. Database này phải tồn tại và đã áp dụng `InitialIdentity`; test không tự migrate, không ghi `kotoba_dev`. Browser test cần Node, `npm --prefix frontend ci`, Chrome đã cài, certificate đã trust/export theo trên và cổng 5174 trống. Test tự khởi động/dừng Vite 5174 và Kestrel HTTPS cổng động; không cần chạy API/Vite riêng.
+Integration tests đổi database trong cấu hình sang `kotoba_rebuild_check`, guard tên DB trước ghi và cleanup dữ liệu riêng. Database này phải tồn tại và đã áp dụng `InitialIdentity`; test không tự migrate, không ghi `kotoba_dev`. Browser test cần Node, `npm --prefix frontend ci`, Chrome đã cài, certificate đã trust/export và cổng 5174 trống. Dừng API dev trước build (DLL lock Windows) và dừng Vite dev (command-lock Vite 8). Tests tự khởi động/dừng Vite 5174 và Kestrel HTTPS cổng động.
 
 ```powershell
 dotnet test backend/Kotoba.slnx -c Release --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false
 ```
 
-Chỉ chạy browser: thêm `--filter 'Category=Browser'`. Bỏ browser có chủ đích: thêm `--filter 'Category!=Browser'` và ghi rõ phạm vi khi báo kết quả. Test browser không bỏ kiểm lỗi TLS. Kiểm chứng hiện tại: 26 unit + 85 integration passed, 0 failed/0 skipped; frontend build/lint đạt.
+Chỉ chạy browser: thêm `--filter 'Category=Browser'`. Bỏ browser có chủ đích: thêm `--filter 'Category!=Browser'` và ghi rõ phạm vi khi báo kết quả. Test browser không bỏ kiểm lỗi TLS. Kiểm chứng hiện tại: 26 unit + 122 integration passed, 0 failed/0 skipped; frontend build/lint đạt.
 
 ### Vì sao chia bốn project backend?
 

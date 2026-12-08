@@ -29,7 +29,7 @@ Session writer được dùng chung với email login, giữ nguyên hash refres
 3. Thành công: trình duyệt quay về trang kiểm tra, hiện tên và Learner cùng thông báo đã nhận phiên từ API. Query status được bỏ bằng history.replaceState; không hiển thị token. Reload rồi chọn **Khôi phục phiên**; cuối cùng có thể **Đăng xuất** để kiểm thu hồi.
 4. Nếu hiện email đã có tài khoản, dùng form đăng nhập Kotoba rồi nhập lại password ở phần liên kết và chọn Google của bạn. Không gửi password/secret/token vào chat.
 
-Trang này chỉ là harness KOT-06, được phục vụ bởi Vite configureServer tại `/__oauth-check` và `/auth/callback`, không nằm trong production dist. Khi triển khai KOT-07 cần thay nhánh `/auth/callback` dev bằng route React thực tế. `KOTOBA_OAUTH_TEST_API` chỉ dành cho browser tests, giới hạn HTTPS localhost có port; mặc định API 7041. Harness chỉ điều phối thao tác trong một trang, chưa giải quyết refresh đa tab của KOT-07.
+Từ KOT-07, dùng UI chính tại `/login`, `/register` và `/account`; `/auth/callback` là route React. Harness cũ chỉ còn ở `/__oauth-check` trong Vite dev, không nằm trong production dist và không tham gia điều phối đa tab; không chạy đồng thời harness và app với cùng cookie. `KOTOBA_OAUTH_TEST_API` chỉ dành cho harness tests, giới hạn HTTPS localhost có port, mặc định API 7041. React app dùng VITE_API_ORIGIN; xem frontend-auth.md.
 
 ## Bằng chứng tự động
 

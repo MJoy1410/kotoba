@@ -1,21 +1,77 @@
 :root {
-  font-family: "Segoe UI", "Yu Gothic UI", "Meiryo", sans-serif;
+  font-family:
+    'Nunito Variable', 'Segoe UI', 'Yu Gothic UI', 'Meiryo', sans-serif;
   color: #20334d;
-  background: #fffdf9;
+  background: #fffaf4;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color-scheme: light;
   --color-ink: #20334d;
-  --color-teal: #146b68;
-  --color-coral: #d55745;
+  --color-teal: #155e59;
+  --color-coral: #c64d3d;
   --color-tint: #edf7f4;
+  --color-paper: #fffaf4;
+  --color-muted: #536576;
+  --color-border: #c2cbc7;
+  --color-error: #a43028;
 }
-* { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; font-size: 1rem; line-height: 1.65; }
-a { color: var(--color-teal); touch-action: manipulation; }
-a:hover { text-decoration-thickness: 3px; }
-:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 5px; }
-h1, h2 { line-height: 1.2; text-wrap: balance; }
-p { max-width: 65ch; }
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+a {
+  color: var(--color-teal);
+  touch-action: manipulation;
+}
+a:hover {
+  text-decoration-thickness: 3px;
+}
+:focus-visible {
+  outline: 3px solid var(--color-coral);
+  outline-offset: 4px;
+}
+h1,
+h2 {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+p {
+  max-width: 65ch;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: wait;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+input {
+  min-width: 0;
+}
+p {
+  text-wrap: pretty;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

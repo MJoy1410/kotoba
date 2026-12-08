@@ -1,6 +1,6 @@
 # Kotoba — thiết kế module và kiến trúc
 
-Trạng thái 2026-12-09: KOT-01–06 Done; Google OAuth/login/link và dev harness đã có, một tài khoản Google live đăng nhập local thành công và được đối chiếu DB. Regression đạt 26 unit + 121 integration cases, gồm Chrome HTTPS/cookie/OAuth test provider. Các module nghiệp vụ/UI auth chính bên dưới vẫn là thiết kế; xem auth-api.md và google-oauth.md cho implementation hiện tại.
+Trạng thái 2026-12-09: KOT-01–07 Done; Google OAuth/login/link và dev harness đã có, một tài khoản Google live đăng nhập local thành công và được đối chiếu DB. Regression đạt 26 unit + 122 integration cases, gồm Chrome HTTPS/cookie/OAuth test provider. KOT-07 đã có React auth UI và phiên đa tab; các module học/quản trị bên dưới vẫn là thiết kế; xem auth-api.md và google-oauth.md cho implementation hiện tại.
 
 ## 1. Mục tiêu và giới hạn
 

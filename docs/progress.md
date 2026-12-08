@@ -6,11 +6,12 @@
 
 - Foundation/Identity: KOT-01–05 Done; tuần 1 Done theo gate backend. Đã có PostgreSQL/EF/custom Identity, role/permissions, JWT bearer và HTTP register/login/refresh/logout/me. Refresh lưu hash, rotation/replay/logout theo family; runtime kiểm account/stamp/session.
 - Kiểm chứng 2026-12-09: 26 unit + 85 integration passed, 0 failed/0 skipped; KOT-05 bổ sung 27 integration cases. Có PostgreSQL thật, HTTP errors/rollback/concurrency và Chrome thật qua Vite/Kestrel HTTPS để kiểm HttpOnly cookie/CORS/refresh/logout. Frontend build/lint đạt; chưa có UI auth hoặc luồng học tích hợp.
-- Tuần 2 InProgress; **KOT-06 Done**. Sau sửa email_verified v3, người dùng đăng nhập Google thật thành công: role Learner và nhận phiên API. Read-only kotoba_dev xác nhận 1 Google link, 1 Google-only user active/email confirmed/Learner và 1 live hashed session. Regression 26 unit + 121 integration passed. UI auth chính thuộc KOT-07, hiện chỉ có harness dev. Chi tiết: docs/google-oauth.md.
+- Tuần 2 InProgress; **KOT-06 Done**, đã commit/push **2a70095** lên origin/main theo yêu cầu trước khi làm KOT-07. Google thật đã đăng nhập thành công, DB dev có link/Learner/live hashed session đúng. Chi tiết: docs/google-oauth.md.
+- **KOT-07 Done**: UI React register/login/logout/Google/link, route guard /learn và /account, JWT chỉ trong memory; Web Locks + metadata không chứa credentials phối hợp các tab, uncertain refresh không tự retry. Regression 26 unit + 122 integration passed, gồm 3 Chrome browser cases; FE build/lint sạch. Chi tiết/bằng chứng/giới hạn: docs/frontend-auth.md. Người dùng đã yêu cầu commit/push KOT-07; xem commit KOT-07 trong Git log.
 - Workspace hiện tại: `D:/Software Learning/personal-project`.
 - Repo GitHub chính đã được người dùng chỉ định: `https://github.com/MJoy1410/kotoba.git`; dùng workspace hiện tại làm checkout chính và branch `main`. Người dùng đã yêu cầu commit/push tài liệu và nội dung liên quan Kotoba. Không đẩy vào kho Site của prototype hoặc repo cũ khác.
 - Đã dọn `sites/kotoba` (prototype HTML cũ), `tmp/`, `output/` (gồm các file aws-fpt cũ) và `dbml-error.log` khỏi workspace theo yêu cầu người dùng ngày 2026-12-05. Giữ backend/frontend chính, cấu hình build và ảnh tham chiếu đã chọn trong `docs/design/`; không cần phục hồi prototype để tiếp tục ticket.
-- KOT-01–06 Done; KOT-07–34 Todo. Tuần 1 Done, tuần 2 InProgress. Migration 20261206162924_InitialIdentity giữ nguyên; không migration mới trong KOT-06.
+- KOT-01–07 Done; KOT-08–34 Todo. Tuần 1 Done, tuần 2 InProgress. Migration 20261206162924_InitialIdentity giữ nguyên; không migration mới trong KOT-06/KOT-07.
 - Google ClientId/ClientSecret ở User Secrets local đã dùng đăng nhập Google live thành công. Chưa có API key AI được xác nhận; không ghi secrets vào tài liệu.
 - Gemini model đã chọn: `gemini-4-hydrogen`; Ollama local chưa chọn model/phần cứng.
 
@@ -39,7 +40,7 @@ Lưu ý nguồn ngày 2026-12-05: đã xác minh đủ 25 lesson có mục Nghe 
 | Tuần | Tickets | Trạng thái | Kết quả đã xác minh | Bàn giao tiếp theo |
 | --- | --- | --- | --- | --- |
 | 1 | KOT-01–05 | Done | 26 unit + 85 integration passed; PostgreSQL/HTTP/Chrome HTTPS; gate KOT-05 có ma trận bằng chứng | Chờ người dùng bắt đầu tuần 2/KOT-06; đọc auth-verification.md và auth-api.md |
-| 2 | KOT-06–09 | InProgress | KOT-06 Done: Google thật và DB link/Learner/live hashed session đã đối chiếu; 26 unit + 121 integration; FE build/lint đạt | KOT-07: UI auth chính, phiên/refresh đa tab và route guard |
+| 2 | KOT-06–09 | InProgress | KOT-06–07 Done: Google thật + React auth/route guard/refresh đa tab; 26 unit + 122 integration; FE build/lint đạt | KOT-08: quản lý tài khoản/quyền; KOT-09: design system/layout/CI nền |
 | 3 | KOT-10–13 | Todo | Chưa có | Đọc bàn giao tuần 2 trước khi làm |
 | 4 | KOT-14–17 | Todo | Chưa có | Đọc bàn giao tuần 3 trước khi làm |
 | 5 | KOT-18–21 | Todo | Chưa có | Đọc bàn giao tuần 4 trước khi làm |
@@ -61,6 +62,18 @@ Trạng thái dùng: Todo, InProgress, Blocked, Done. Một tuần chỉ Done kh
 8. Nếu người dùng mở hai chat cùng lúc, xác định chat nào đang thực hiện thay đổi và tránh ghi đè; không tự tạo worktree hoặc khởi động tuần sau chỉ vì chat đã tồn tại.
 
 ## Nhật ký bàn giao
+
+### KOT-07 — làm giúp UI auth, phiên đa tab và route guard — 2026-12-09
+
+- Người dùng yêu cầu commit/push KOT-06 rồi làm giúp KOT-07. KOT-06 commit **2a70095**, push origin/main thành công (1a15512..2a70095); xác minh HEAD và origin/main cùng SHA trước triển khai. Không worktree/branch mới. Thay đổi Người dùng đã yêu cầu commit/push KOT-07; xem commit KOT-07 trong Git log.
+- Done: React Router 7.18.7, Nunito self-host, auth pages theo Playful Japanese/coral/teal/navy, form labels/autocomplete/password toggle/inline errors/focusable error summary, Google callback React, account/read-me/link và learning empty state thật. ReturnTo allowlist /learn,/account; không fake lesson/dashboard hoặc làm admin KOT-08. Harness cũ chỉ còn /__oauth-check dev.
+- AuthSession singleton + useSyncExternalStore: memory-only JWT, init một lần kể cả StrictMode; exclusive Web Lock serialize login/refresh/logout/Google start; localStorage chỉ revision/kind/at/returnTo, không token/user/password. Storage event đồng bộ invalidation/login/logout. 401 refresh tối đa một lần rồi xác nhận /me, 403 không refresh; lost response chuyển uncertain, reload/query callback giả không được retry cookie cũ. Google pending ngăn mutation ở tab khác khi callback có thể ghi cookie; recovery có chủ đích sau hạn 5 phút. Logout bỏ memory ngay và tab gửi chờ API xóa cookie trước báo hoàn tất.
+- Verification: full solution Release đạt **122 integration (61 giây) + 26 unit (92 ms), 0 failed/0 skipped**; build trong test đạt. FE build/lint sạch; review Web Interface Guidelines và ảnh desktop/mobile. Bổ sung 1 xUnit browser fact chứa các UI scenarios, không gọi số scenario là số xUnit cases. Ba Chrome cases: email-cookie cũ, Google protocol cũ chuyển callback React và UI mới qua Kestrel/PostgreSQL thật + test Google provider.
+- UI script đã chạy register/duplicate/validation/input giữ nguyên/password toggle; email login; route guard/returnTo ngoài/Back; 3 tab refresh/reload tuần tự, login/logout propagation, 401 song song một refresh, 401 lặp dừng, 403 không refresh; refresh/logout race; backend refresh thật rồi bỏ response và reload không replay; không Web Locks; OAuth pending/uncertain/callback giả; Google login/collision/explicit link. Storage không chứa credentials; 375/768/1024/1440 không tràn ngang. Ảnh với dữ liệu tổng hợp ở output/kot07-auth (gitignored).
+- Môi trường: dừng API dev để build tránh DLL lock Windows, dừng Vite live vì Vite 8 command-lock. Node route.fetch trong test lost-response cần NODE_EXTRA_CA_CERTS trỏ PEM public đã trust; không ignore TLS. Test failure output lọc credential headers. Tests guard/cleanup kotoba_rebuild_check, không ghi kotoba_dev. Sau full regression, bổ sung main landmark, trạng thái trước khi rời sang Google và handler pageshow.persisted; FE build/lint đạt, chạy lại BrowserAuthUiTests đạt 1 passed (28 giây), gồm Back từ provider giả và persisted pageshow event. Lượt chạy trong môi trường hạn chế bị timeout kết nối testhost trước khi thực thi; chạy lại với quyền local đạt, không phải lỗi assertion.
+- Chạy local sau kiểm chứng (lịch sử): API HTTPS 7041 và Vite HTTPS 5173 đã khởi động lại, kiểm HTTP 200 cả API root và /login, không bỏ TLS validation. Frontend build/lint cuối cùng đạt. Mở https://localhost:5173/login để dùng UI React; nếu đã có phiên, app về /learn.
+- Kết thúc phiên theo yêu cầu người dùng: đã dừng Vite 5173 và Kotoba API 7041/5063, xác minh không còn listener trên ba cổng; chuẩn bị commit/push KOT-07 lên main. Không chạy lại tests vì chỉ cập nhật trạng thái/dừng process sau bộ kiểm chứng đã đạt.
+- Remaining/Next: KOT-07 Done; KOT-08–09 Todo, tuần 2 chưa Done. Không đổi API implementation/schema/migration. Web Locks/storage chỉ phối hợp cùng frontend origin; không hỗ trợ nhiều SPA origins đồng thời dùng cùng cookie. Admin UI/API và design system/CI đầy đủ còn thuộc ticket sau. docs/frontend-auth.md có giải thích 3 lớp để phỏng vấn, routes, chạy lại và giới hạn. Google live backend đã đạt KOT-06; UI mới kiểm với provider giả, không tuyên bố đã chạy mọi nhánh với Google live.
 
 ### KOT-06 — Google live thành công, ticket Done — 2026-12-09
 

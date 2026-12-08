@@ -45,7 +45,7 @@ public sealed class BrowserSessionTests(GoogleProviderFixture googleProvider) : 
             _ = Context(scope.ServiceProvider);
             await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync();
         }
-        using var vite = StartNodeWithEnvironment(frontend, new Dictionary<string, string> { ["KOTOBA_OAUTH_TEST_API"] = api }, "node_modules/vite/bin/vite.js", "--port", "5174");
+        using var vite = StartNodeWithEnvironment(frontend, new Dictionary<string, string> { ["KOTOBA_OAUTH_TEST_API"] = api, ["VITE_API_ORIGIN"] = api }, "node_modules/vite/bin/vite.js", "--port", "5174");
         var viteOutput = vite.StandardOutput.ReadToEndAsync();
         var viteError = vite.StandardError.ReadToEndAsync();
         try
@@ -133,10 +133,10 @@ public sealed class BrowserSessionTests(GoogleProviderFixture googleProvider) : 
         }
     }
 
-    private static Process StartNode(string directory, params string[] arguments)
+    internal static Process StartNode(string directory, params string[] arguments)
         => StartNodeWithEnvironment(directory, new Dictionary<string, string>(), arguments);
 
-    private static Process StartNodeWithEnvironment(string directory, IReadOnlyDictionary<string, string> environment, params string[] arguments)
+    internal static Process StartNodeWithEnvironment(string directory, IReadOnlyDictionary<string, string> environment, params string[] arguments)
     {
         var info = new ProcessStartInfo("node")
         {
@@ -148,7 +148,7 @@ public sealed class BrowserSessionTests(GoogleProviderFixture googleProvider) : 
         return Process.Start(info) ?? throw new InvalidOperationException("Unable to start browser test process.");
     }
 
-    private static async Task WaitForFrontendAsync(Process vite, Task<string> startupErrors)
+    internal static async Task WaitForFrontendAsync(Process vite, Task<string> startupErrors)
     {
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
         for (var attempt = 0; attempt < 40; attempt++)
@@ -166,7 +166,7 @@ public sealed class BrowserSessionTests(GoogleProviderFixture googleProvider) : 
         throw new InvalidOperationException("HTTPS frontend did not start. See README HTTPS prerequisites.");
     }
 
-    private static KotobaDbContext Context(IServiceProvider services)
+    internal static KotobaDbContext Context(IServiceProvider services)
     {
         var context = services.GetRequiredService<KotobaDbContext>();
         Assert.Equal(KotobaApiFactory.TestDatabaseName, context.Database.GetDbConnection().Database);

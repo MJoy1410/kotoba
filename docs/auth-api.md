@@ -1,6 +1,6 @@
 # Kotoba — hợp đồng API xác thực
 
-Trạng thái 2026-12-09: KOT-03–06 Done; Google live login đã thành công, user_logins/Learner/phiên hash đã đối chiếu trong dev DB; link/error logic được kiểm với provider giả. Tổng regression 26 unit + 121 integration passed. UI auth và điều phối refresh đa tab thuộc KOT-07. Xem [Google OAuth](google-oauth.md) và [ma trận tuần 1](auth-verification.md).
+Trạng thái 2026-12-09: KOT-03–07 Done; Google live login đã thành công, user_logins/Learner/phiên hash đã đối chiếu trong dev DB; link/error logic được kiểm với provider giả. Tổng regression 26 unit + 122 integration passed. KOT-07 đã có React UI auth, route guard và refresh đa tab; xem frontend-auth.md. Xem [Google OAuth](google-oauth.md) và [ma trận tuần 1](auth-verification.md).
 
 ## Endpoints
 
@@ -78,11 +78,11 @@ Errors nghiệp vụ/binding dùng application/problem+json với status/title/c
 
 ## Bằng chứng và chạy lại
 
-- Toàn solution sau KOT-06: 26 unit + 121 integration passed, 0 failed/0 skipped (85 cases nền tuần 1 + 36 Google/flow/browser cases mới). Integration dùng database kotoba_rebuild_check, guard tên DB trước ghi/cleanup; không migrate/seed kotoba_dev trong tests. Chi tiết mới ở google-oauth.md.
+- Toàn solution sau KOT-07: 26 unit + 122 integration passed, 0 failed/0 skipped (85 cases nền tuần 1 + 36 Google/flow/browser KOT-06 + 1 browser UI KOT-07). Integration dùng database kotoba_rebuild_check, guard tên DB trước ghi/cleanup; không migrate/seed kotoba_dev trong tests. Chi tiết mới ở google-oauth.md.
 - 18 Identity/issuer; 24 HTTP /me; 4 registration service; 4 HTTP register; 6 HTTP errors; 28 session cases; 1 browser HTTPS.
 - Session checks: login Learner/Moderator/Admin, permissions; hash/cookie/DTO; rotation liên kết parent-child và giữ expiry; replay; account inactive/lockout/stamp/family expiry; 5 lần sai; logout idempotent; refresh/refresh và logout/refresh concurrency; rollback khi cấp JWT lỗi; invalidator khiến JWT cũ và refresh bị từ chối; exact Origin/CORS/HTTPS.
 - Chrome headless thật, Vite HTTPS 5174 riêng và Kestrel HTTPS cổng động: register/login/me; HttpOnly/Secure/Strict, JS không thấy cookie; reload rồi refresh bằng cookie browser; cookie đổi, logout xóa cookie và JWT cũ 401; không lưu token vào Web Storage. Test không bỏ qua lỗi chứng chỉ bằng ignoreHTTPSErrors.
-- Test browser cần Chrome, Node/npm dependencies, chứng chỉ dev được trust/export và port 5174 trống. Mỗi test cleanup user/session riêng và dừng tiến trình do nó tạo. Đây là browser smoke cho cookie, chưa phải UI auth KOT-07.
+- Test browser cần Chrome, Node/npm dependencies, chứng chỉ dev được trust/export và port 5174 trống. Mỗi test cleanup user/session riêng và dừng tiến trình do nó tạo. Có ba browser cases: cookie nền, Google protocol/callback React và UI auth đa tab KOT-07; xem frontend-auth.md.
 - Lệnh: dotnet test backend/Kotoba.slnx -c Release --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false. Có thể chỉ chạy browser với --filter Category=Browser; bỏ browser có chủ đích với --filter Category!=Browser, phải ghi rõ phạm vi khi báo kết quả.
 - Không xuất bản collection/artifact lên dịch vụ ngoài. Postman CLI local hiện không hỗ trợ lệnh status; các request/assertions chạy lại nằm trong tests ở Git.
 - Nguồn đối chiếu: [ASP.NET integration testing](https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0), [PostgreSQL row locks](https://www.postgresql.org/docs/17/explicit-locking.html), [OWASP Origin/CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html).

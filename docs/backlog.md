@@ -1,6 +1,6 @@
 # Kotoba — backlog triển khai 8 tuần
 
-Trạng thái ngày 2026-12-09: KOT-01–06 Done; KOT-07–34 Todo; tuần 1 Done, tuần 2 InProgress. Google live đăng nhập thành công và DB dev có link/Learner/live hashed session đúng. Regression đạt 26 unit + 121 integration passed. Xem [KOT-06](google-oauth.md), [ma trận KOT-05](auth-verification.md) và [progress.md](progress.md).
+Trạng thái ngày 2026-12-09: KOT-01–07 Done; KOT-08–34 Todo; tuần 1 Done, tuần 2 InProgress. Google live backend và React auth/phiên/route guard đã có; regression 26 unit + 122 integration passed, FE build/lint sạch. Xem [KOT-07](frontend-auth.md), [KOT-06](google-oauth.md) và [progress.md](progress.md).
 
 Nguồn phạm vi: [architecture.md](architecture.md), [database-design.md](database-design.md), [kotoba.dbml](kotoba.dbml).
 
@@ -52,7 +52,7 @@ Các mã KOT-xx là mã nội bộ trong tài liệu, chưa phải GitHub Issue 
 | ID | Việc cần làm | Giờ | Phụ thuộc | Tiêu chí hoàn thành |
 | --- | --- | ---: | --- | --- |
 | KOT-06 | **Done** — Google OAuth và liên kết tài khoản | 3 | 05 | Một tài khoản thật đăng nhập Google local thành công với redirect URI đúng; lưu user_logins; không tự gộp tài khoản chỉ vì trùng email; test logic liên kết bằng test provider, không phụ thuộc Google live trong CI |
-| KOT-07 | FE register/login/logout, phiên và route guard | 3 | 04 | Đăng nhập email hoặc Google trên web; route học yêu cầu login; refresh không tạo vòng lặp; access token không lưu localStorage; lỗi form rõ ràng |
+| KOT-07 | **Done** — FE register/login/logout, phiên và route guard | 3 | 04 | Đăng nhập email hoặc Google trên web; route học yêu cầu login; refresh không tạo vòng lặp; access token không lưu localStorage; lỗi form rõ ràng |
 | KOT-08 | Quản lý tài khoản và kiểm chứng quyền | 3 | 03, 07 | Admin xem danh sách, đổi role và khóa/mở tài khoản; Learner/Moderator không dùng được thao tác quản trị; không làm mất Admin hoạt động cuối cùng; dữ liệu cá nhân luôn scope theo user hiện tại |
 | KOT-09 | Design system, layout và kiểm tra nền FE | 3 | 01, 07 | Có quy ước màu/type/spacing/component, navigation cho learner và khu quản trị; layout responsive, focus/label/error/empty states; áp dụng 4 skill FE đã chọn; CI có build/check/test nền |
 
