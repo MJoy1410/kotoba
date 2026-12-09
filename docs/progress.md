@@ -67,6 +67,15 @@ Trạng thái dùng: Todo, InProgress, Blocked, Done. Một tuần chỉ Done kh
 
 ## Nhật ký bàn giao
 
+### Dọn file trùng và output tạm theo yêu cầu — 2026-12-09
+
+- Người dùng yêu cầu dọn file rác sau khi phát hiện hai dotnet-tools.json. Xóa bản trùng .config/dotnet-tools.json (agent thêm ở KOT-09); giữ manifest root có từ KOT-02, dotnet-ef 10.0.15. CI/README/ci.md dùng rõ dotnet tool restore --tool-manifest dotnet-tools.json.
+- Dọn 15 file sinh lại được (593,609 bytes): frontend/dist, hai tsbuildinfo cache, log migration CI, marker container CI đã dừng, metadata last-run UI. Dọn 8 thư mục rỗng: .config, frontend/public, Endpoints/Administration, Endpoints/Authentication, Endpoints, output/kot09-ui/results, output/kot09-ui và node_modules/.tmp. Mọi đường dẫn đã resolve trong workspace và kiểm không phải symlink trước xóa recursive.
+- Giữ ảnh thiết kế/PNG nguồn Shiba/WebP runtime, screenshot kiểm chứng gần nhất, tests, Postman fixtures, node_modules, backend bin/obj đang phục vụ API, .env/cert/credentials và database local. Không sửa code nghiệp vụ, không xóa dữ liệu seed Admin/Moderator hoặc runtime của công cụ.
+- Verification: restore manifest root đạt, dotnet tool list xác nhận chỉ root; dotnet ef --version=10.0.15. Frontend lint deny-warnings và actionlint workflow đạt. Không build lại để tránh tái tạo ngay artifact vừa dọn, không chạy lại full suite vì không đổi logic. Các ảnh kiểm thử ở output vẫn giữ; log/metadata tạm đã xóa có thể sinh lại khi chạy checks.
+- Người dùng đã yêu cầu commit/push cleanup; xem commit chore về manifest root trong Git log. Frontend vẫn dừng theo yêu cầu trước, không dừng API.
+
+
 ### Đóng gói tuần 2 và Controllers để commit/push — 2026-12-09
 
 - Người dùng yêu cầu commit/push toàn bộ thay đổi còn lại. Phạm vi: Góc bàn học/Shiba/gió/lời chào Nhật, KOT-08 quản trị tài khoản, KOT-09 design system/layout/CI, chuyển HTTP layer sang Controllers và tài liệu/tests tương ứng. Không thêm ticket tuần 3.

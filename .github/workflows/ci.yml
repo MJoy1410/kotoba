@@ -72,7 +72,7 @@ jobs:
           node-version-file: .node-version
       - name: Ephemeral signing key for this runner
         run: echo "Jwt__SigningKeyBase64=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
-      - run: dotnet tool restore
+      - run: dotnet tool restore --tool-manifest dotnet-tools.json
       - run: dotnet restore backend/Kotoba.slnx
       - run: dotnet build backend/Kotoba.slnx -c Release --no-restore
       - name: Rebuild the disposable test database from Code First migration

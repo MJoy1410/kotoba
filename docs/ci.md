@@ -38,10 +38,10 @@ Nếu máy chưa có Chrome, cài browser phù hợp trước khi chạy; không
 
 Service PostgreSQL 17 mới, database cố định **kotoba_rebuild_check**, chỉ bind localhost runner. Service tạm dùng trust để không cần mật khẩu/secret trong workflow; đây không phải cấu hình compose/dev/production. Signing key JWT ngẫu nhiên cho từng job; Google client/secret là placeholder test, không gọi Google live.
 
-`dotnet tool restore` → restore/build solution → EF database update vào database runner → unit → integration filter Category!=Browser. Không truy cập kotoba_dev hoặc User Secrets của máy người dùng. Factory/tests guard database name trước ghi/cleanup. Node được setup vì protocol tests chạy fake Google provider HTTP bằng Node.
+`dotnet tool restore --tool-manifest dotnet-tools.json` → restore/build solution → EF database update vào database runner → unit → integration filter Category!=Browser. Chỉ dùng manifest ở repo root; không giữ bản trùng trong .config. Không truy cập kotoba_dev hoặc User Secrets của máy người dùng. Factory/tests guard database name trước ghi/cleanup. Node được setup vì protocol tests chạy fake Google provider HTTP bằng Node.
 
 ```powershell
-dotnet tool restore
+dotnet tool restore --tool-manifest dotnet-tools.json
 dotnet restore backend/Kotoba.slnx
 dotnet build backend/Kotoba.slnx -c Release --no-restore
 # Chỉ chạy migration với ConnectionStrings__Kotoba trỏ DB TEST tạm:

@@ -94,7 +94,7 @@ Thay placeholder bằng mật khẩu local. Mở Docker Desktop, chờ Linux Eng
 
 ```powershell
 docker compose up -d --wait postgres
-dotnet tool restore
+dotnet tool restore --tool-manifest dotnet-tools.json
 dotnet dev-certs https --trust
 New-Item -ItemType Directory -Force frontend/.certs | Out-Null
 dotnet dev-certs https --export-path frontend/.certs/localhost.pem --format Pem --no-password
