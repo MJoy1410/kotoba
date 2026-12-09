@@ -1,0 +1,11 @@
+$kind: http-request
+name: Anonymous cannot read lesson examples or grammar
+method: GET
+url: '{{baseUrl}}/api/lessons/00000000-0000-0000-0000-000000000011/content'
+order: 3000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Lesson content requires login', () => pm.response.to.have.status(401));
+      pm.test('Lesson content response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

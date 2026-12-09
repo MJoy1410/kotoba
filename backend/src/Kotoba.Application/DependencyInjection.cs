@@ -9,6 +9,7 @@ public static class DependencyInjection
     {
         services.AddScoped<RegisterUseCase>();
         services.AddScoped<Kotoba.Application.Curriculum.CurriculumUseCases>();
+        services.AddScoped<Kotoba.Application.Curriculum.LessonContentUseCases>();
         services.AddScoped<Kotoba.Application.Authentication.Login.LoginUseCase>();
 
         return services;

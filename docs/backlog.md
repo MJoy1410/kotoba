@@ -1,6 +1,6 @@
 # Kotoba — backlog triển khai 8 tuần
 
-Trạng thái ngày 2026-12-09: KOT-01–10 Done; KOT-11–34 Todo; tuần 3 InProgress. KOT-10 có Course/Lesson, API learner và UI biên soạn metadata. 26 unit + 174 integration passed (5 Chrome HTTPS), 20 UI tests với API mô phỏng; FE build/lint sạch. Xem curriculum-api.md và progress.md; chưa nhận gate tuần 3.
+Trạng thái ngày 2026-12-10: KOT-01–11 Done; KOT-12–34 Todo; tuần 1–2 Done, tuần 3 InProgress. KOT-11 có vocabulary/examples/grammar/annotation và UI biên soạn; lesson 1 dev Draft 47 từ/5 grammar, chưa gate nội dung KOT-13. Regression 32 unit + 189 integration passed trên DB migrate từ trống (6 Chrome HTTPS); 25 UI foundation tests với API mô phỏng, FE build/lint đạt. Kết quả CI GitHub xem riêng ở Actions. Xem [nội dung lesson](lesson-content-api.md), [design system](design/design-system.md), [progress.md](progress.md).
 
 Nguồn phạm vi: [architecture.md](architecture.md), [database-design.md](database-design.md), [kotoba.dbml](kotoba.dbml).
 
@@ -62,12 +62,20 @@ Các mã KOT-xx là mã nội bộ trong tài liệu, chưa phải GitHub Issue 
 
 | ID | Việc cần làm | Giờ | Phụ thuộc | Tiêu chí hoàn thành |
 | --- | --- | ---: | --- | --- |
-| KOT-10 | **Done** — Course/lesson: quản trị, Draft/Published và học tự do | 3 | 08, 09 | Admin quản lý course; Moderator tạo/sửa draft và xuất bản lesson trực tiếp; learner chỉ đọc nội dung hợp lệ; lesson không bị khóa theo thứ tự; có phân trang/tìm kiếm phù hợp |
-| KOT-11 | Vocabulary, examples và grammar | 4 | 10 | Nhập/sửa từ, kana, nghĩa, loại từ, ví dụ/cách đọc/bản dịch và ngữ pháp; cùng một từ liên kết được nhiều lesson; sửa entry dùng chung đã Published có kiểm tra quyền |
+| KOT-10 | **Done** — Course/lesson: quản trị, Draft/Published và học tự do | 3 | 08, 09 | Admin quản lý course; Moderator tạo/sửa draft và xuất bản lesson trực tiếp; learner chỉ đọc nội dung hợp lệ; lesson không bị khóa theo thứ tự; có phân trang/tìm kiếm phù hợp. API learner + UI biên soạn metadata đã kiểm; UI học nội dung thuộc KOT-12 |
+| KOT-11 | **Done** — Vocabulary, examples, grammar và dữ liệu annotation | 4 (baseline trước bổ sung scope) | 10 | Nhập/sửa từ, kana, nghĩa, loại từ, ví dụ/cách đọc/bản dịch, grammar; dùng entry nhiều lesson, bảo vệ shared Published; đoạn furigana/FK vocabulary có validation và rollback. Đã có UI biên soạn và lesson 1 Draft, chưa tính KOT-12/13 |
 | KOT-12 | FE danh sách và chi tiết lesson | 3 | 11 | Hiển thị dữ liệu từ API, tìm từ, xem chi tiết và ví dụ; tab lesson có trạng thái tải/rỗng/lỗi; bộ ký tự Nhật và tiếng Việt đọc rõ trên desktop/mobile |
 | KOT-13 | Lesson mẫu đầu tiên và vòng kiểm tra nội dung | 2 | 12 | Một lesson từ nguồn PDF đã đối chiếu dùng được trên web; có ví dụ và bản dịch đã kiểm tra; xuất bản rồi đăng nhập learner thấy đúng nội dung; không dùng phản hồi giả thay nội dung thực |
 
 **Gate tuần 3:** demo được một lát cắt thực: Moderator đăng nhập → soạn draft → xuất bản → learner đăng nhập → học lesson. Tài liệu N4 chưa có thì course N4 vẫn Draft, không seed nội dung giả.
+
+**Bổ sung đã chốt ngày 2026-12-09 — furigana và tra từ trong câu:**
+
+- **KOT-11:** biên soạn cách đọc theo đoạn cho ví dụ từ/ngữ pháp và gắn sẵn đoạn từ với vocabulary entry. Thiết kế biểu diễn/validation trước entity/API/migration; sửa câu không để annotation lệch hoặc liên kết sai. Không tự ghép cách đọc từng kanji, không tokenizer văn bản bất kỳ hoặc tự import nguồn ngoài.
+- **KOT-12:** bật/tắt furigana, bấm từ được gắn để mở thẻ cách viết/kana/nghĩa Việt/xem chi tiết ngay trong lesson; chỉ lộ nội dung được phép đọc. Hỗ trợ mobile, bàn phím, đóng thẻ và focus hợp lý. Ví dụ thiếu annotation vẫn đọc được câu gốc.
+- **KOT-13 / gate:** lesson thật có ví dụ đã đối chiếu để kiểm bật/tắt không đổi câu gốc, tra đúng từ và không lộ Draft; gồm trường hợp không có annotation và từ kana.
+- **Bàn giao tuần 4 / KOT-14–16:** nối thẻ tra với các kanji trong từ và trang chi tiết; chưa có kanji không gây lỗi. **Tuần 6 / KOT-23** mới nối thao tác thêm vào lịch ôn thật, không thêm nút giả ở tuần 3.
+- Đây là phạm vi tăng thêm; giờ trong bảng là baseline cũ, cần ước lượng lại KOT-11–13/14–16 khi chia việc cho hai người. Không coi các tính năng này đã hoàn thành hoặc đảm bảo nằm trong 12 giờ tuần 3.
 
 ### Tuần 4 — kanji, media và dữ liệu học cá nhân
 

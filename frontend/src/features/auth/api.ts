@@ -37,6 +37,11 @@ const messages: Record<string, string> = {
   'curriculum.slug_in_use': 'Đường dẫn này đã được dùng. Hãy chọn đường dẫn khác rồi lưu lại.',
   'curriculum.course_unavailable': 'Khóa học chưa xuất bản hoặc đã lưu trữ. Hãy kiểm tra lại khóa học.',
   'curriculum.archived': 'Nội dung đã lưu trữ và không thể chỉnh sửa.',
+  'curriculum.annotation_target': 'Đoạn gắn từ phải khớp cách viết của entry đang tồn tại. Hãy kiểm tra lại các đoạn và từ đã chọn.',
+  'curriculum.annotation_links_required': 'Các từ gắn trong ví dụ phải có trong danh sách từ của bài trước khi xuất bản. Bài đã xuất bản không được bỏ từ đang dùng trong ví dụ.',
+  'curriculum.level_mismatch': 'Trình độ từ vựng phải trùng với khóa học. Hãy kiểm tra lại N5/N4.',
+  'curriculum.order_in_use': 'Thứ tự ngữ pháp đã được dùng. Hãy chọn thứ tự khác.',
+  'curriculum.limit_reached': 'Bài đã đạt giới hạn nội dung. Hãy tải lại và kiểm tra trước khi thêm.',
 }
 
 export async function request(

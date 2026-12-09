@@ -110,6 +110,151 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Kotoba.Domain.Curriculum.ExampleAnnotation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("GrammarExampleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("grammar_example_id");
+
+                    b.Property<string>("Reading")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("reading");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("text");
+
+                    b.Property<Guid?>("VocabularyExampleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vocabulary_example_id");
+
+                    b.Property<Guid?>("VocabularyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vocabulary_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VocabularyId");
+
+                    b.HasIndex("GrammarExampleId", "SortOrder")
+                        .IsUnique()
+                        .HasDatabaseName("ux_annotation_grammar_order")
+                        .HasFilter("grammar_example_id IS NOT NULL");
+
+                    b.HasIndex("VocabularyExampleId", "SortOrder")
+                        .IsUnique()
+                        .HasDatabaseName("ux_annotation_vocabulary_order")
+                        .HasFilter("vocabulary_example_id IS NOT NULL");
+
+                    b.ToTable("example_annotations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_annotation_order", "sort_order BETWEEN 0 AND 199");
+
+                            t.HasCheckConstraint("ck_annotation_owner", "(vocabulary_example_id IS NOT NULL)::int + (grammar_example_id IS NOT NULL)::int = 1");
+
+                            t.HasCheckConstraint("ck_annotation_text", "length(text) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Curriculum.GrammarExample", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("GrammarPointId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("grammar_point_id");
+
+                    b.Property<string>("Reading")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("reading");
+
+                    b.Property<string>("SentenceJa")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("sentence_ja");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("TranslationVi")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("translation_vi");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GrammarPointId", "SortOrder")
+                        .IsUnique()
+                        .HasDatabaseName("ux_grammar_examples_order");
+
+                    b.ToTable("grammar_examples", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_grammar_example_order", "sort_order BETWEEN 0 AND 1000000");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Curriculum.GrammarPoint", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ExplanationVi")
+                        .IsRequired()
+                        .HasMaxLength(12000)
+                        .HasColumnType("character varying(12000)")
+                        .HasColumnName("explanation_vi");
+
+                    b.Property<Guid>("LessonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lesson_id");
+
+                    b.Property<string>("Pattern")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("pattern");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonId", "SortOrder")
+                        .IsUnique()
+                        .HasDatabaseName("ux_grammar_points_order");
+
+                    b.ToTable("grammar_points", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_grammar_order", "sort_order BETWEEN 0 AND 1000000");
+                        });
+                });
+
             modelBuilder.Entity("Kotoba.Domain.Curriculum.Lesson", b =>
                 {
                     b.Property<Guid>("Id")
@@ -188,6 +333,158 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("ck_lessons_status", "status IN ('Draft', 'Published')");
 
                             t.HasCheckConstraint("ck_lessons_title", "length(btrim(title)) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Curriculum.LessonVocabulary", b =>
+                {
+                    b.Property<Guid>("LessonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lesson_id");
+
+                    b.Property<Guid>("VocabularyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vocabulary_id");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("category");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("LessonId", "VocabularyId");
+
+                    b.HasIndex("VocabularyId")
+                        .HasDatabaseName("ix_lesson_vocabulary_entry");
+
+                    b.HasIndex("LessonId", "SortOrder")
+                        .IsUnique()
+                        .HasDatabaseName("ux_lesson_vocabulary_order");
+
+                    b.ToTable("lesson_vocabulary", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_lesson_vocabulary_order", "sort_order BETWEEN 0 AND 1000000");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Curriculum.VocabularyEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("ArchivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("JlptLevel")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("jlpt_level");
+
+                    b.Property<string>("MeaningVi")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("meaning_vi");
+
+                    b.Property<string>("PartOfSpeech")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("part_of_speech");
+
+                    b.Property<string>("Reading")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reading");
+
+                    b.Property<string>("Surface")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("surface");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UsageNote")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("usage_note");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JlptLevel", "PartOfSpeech")
+                        .HasDatabaseName("ix_vocabulary_level_pos");
+
+                    b.HasIndex("Surface", "Reading")
+                        .HasDatabaseName("ix_vocabulary_surface_reading");
+
+                    b.ToTable("vocabulary_entries", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_vocabulary_level", "jlpt_level IN ('N5', 'N4')");
+
+                            t.HasCheckConstraint("ck_vocabulary_required", "length(btrim(surface)) > 0 AND length(btrim(reading)) > 0 AND length(btrim(meaning_vi)) > 0 AND length(btrim(part_of_speech)) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Curriculum.VocabularyExample", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Reading")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("reading");
+
+                    b.Property<string>("SentenceJa")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("sentence_ja");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("TranslationVi")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("translation_vi");
+
+                    b.Property<Guid>("VocabularyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vocabulary_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VocabularyId", "SortOrder")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vocabulary_examples_order");
+
+                    b.ToTable("vocabulary_examples", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_vocabulary_example_order", "sort_order BETWEEN 0 AND 1000000");
                         });
                 });
 
@@ -532,11 +829,71 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Kotoba.Domain.Curriculum.ExampleAnnotation", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Curriculum.GrammarExample", null)
+                        .WithMany()
+                        .HasForeignKey("GrammarExampleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Kotoba.Domain.Curriculum.VocabularyExample", null)
+                        .WithMany()
+                        .HasForeignKey("VocabularyExampleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Kotoba.Domain.Curriculum.VocabularyEntry", null)
+                        .WithMany()
+                        .HasForeignKey("VocabularyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Curriculum.GrammarExample", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Curriculum.GrammarPoint", null)
+                        .WithMany()
+                        .HasForeignKey("GrammarPointId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Curriculum.GrammarPoint", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Curriculum.Lesson", null)
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Kotoba.Domain.Curriculum.Lesson", b =>
                 {
                     b.HasOne("Kotoba.Domain.Curriculum.Course", null)
                         .WithMany()
                         .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Curriculum.LessonVocabulary", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Curriculum.Lesson", null)
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Kotoba.Domain.Curriculum.VocabularyEntry", null)
+                        .WithMany()
+                        .HasForeignKey("VocabularyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Curriculum.VocabularyExample", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Curriculum.VocabularyEntry", null)
+                        .WithMany()
+                        .HasForeignKey("VocabularyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

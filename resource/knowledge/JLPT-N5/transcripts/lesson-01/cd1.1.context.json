@@ -1,0 +1,195 @@
+{
+  "metadata": {
+    "level": "JLPT-N5",
+    "lesson": 1,
+    "track": "CD1.1",
+    "language": "ja",
+    "source_audio": "../../../../JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 1/CD1.1.mp3",
+    "source_audio_sha256": "7d1d00b0b54249247ce1f8f2c92b82a1b20747ed862ac40f55a4921b7362fc48",
+    "source_pdf_page": 22,
+    "duration_seconds": 34.584,
+    "id": "n5-l01-cd1-1-context",
+    "status": "editorial-final",
+    "review_method": "ASR + PDF + dialogue context; no independent listening verification",
+    "audio_verified": false,
+    "human_verified": false,
+    "rag_ready": true,
+    "source_asr": "cd1.1.json",
+    "translation_status": "ai-authored-contextual-translation",
+    "confidence_scale": "Editorial high/medium estimates; not calibrated probabilities",
+    "speaker_labels": "Inferred from dialogue order; no acoustic speaker/gender verification",
+    "timestamp_method": "Inherited ASR segment/word boundaries; not manually aligned",
+    "canonical": true,
+    "editorial_accepted": true,
+    "acceptance_basis": "User delegated final editorial choices to the assistant",
+    "rag_use": "Canonical editorial content; retain provenance and distinguish inferred answers from source answers"
+  },
+  "turns": [
+    {
+      "id": "n5-l01-cd1-1-c001",
+      "source_segment_id": "n5-l01-cd1-1-s001",
+      "start_seconds": 0,
+      "end_seconds": 3.48,
+      "role": "Dẫn bài",
+      "text_ja": "名前はAですか、Bですか。",
+      "translation_vi": "Tên là A hay B?",
+      "editorial_confidence": "high",
+      "editorial_note": "Chuẩn hóa chữ A/B và dấu câu."
+    },
+    {
+      "id": "n5-l01-cd1-1-c002",
+      "source_segment_id": "n5-l01-cd1-1-s002",
+      "start_seconds": 4.92,
+      "end_seconds": 5.88,
+      "role": "Dẫn bài",
+      "text_ja": "例",
+      "translation_vi": "Ví dụ.",
+      "editorial_confidence": "high",
+      "editorial_note": "ASR レイ; vị trí trước ví dụ và nhãn 例 trong PDF xác định nghĩa."
+    },
+    {
+      "id": "n5-l01-cd1-1-c003",
+      "source_segment_id": "n5-l01-cd1-1-s003",
+      "start_seconds": 6.64,
+      "end_seconds": 9.14,
+      "role": "Ví dụ / A",
+      "text_ja": "はじめまして。ますだです。",
+      "translation_vi": "Rất vui được gặp bạn. Tôi là Masuda.",
+      "editorial_confidence": "high",
+      "editorial_note": "Dùng kana theo lựa chọn trong PDF; ví dụ khoanh B = ますだ."
+    },
+    {
+      "id": "n5-l01-cd1-1-c004",
+      "source_segment_id": "n5-l01-cd1-1-s003",
+      "start_seconds": 9.64,
+      "end_seconds": 10.76,
+      "role": "Ví dụ / B",
+      "text_ja": "まつださんですね。",
+      "translation_vi": "Bạn là Matsuda nhỉ.",
+      "editorial_confidence": "medium",
+      "editorial_note": "Chốt まつださんですね theo mạch hỏi nhầm rồi sửa lại ますだ, và cặp lựa chọn trong PDF. Đây là khôi phục theo ngữ cảnh, không phải xác minh âm thanh."
+    },
+    {
+      "id": "n5-l01-cd1-1-c005",
+      "source_segment_id": "n5-l01-cd1-1-s004",
+      "start_seconds": 11.28,
+      "end_seconds": 13.84,
+      "role": "Ví dụ / A",
+      "text_ja": "いいえ、ますだです。",
+      "translation_vi": "Không, tôi là Masuda.",
+      "editorial_confidence": "high",
+      "editorial_note": "Phù hợp ASR và đáp án ví dụ B trong PDF."
+    },
+    {
+      "id": "n5-l01-cd1-1-c006",
+      "source_segment_id": "n5-l01-cd1-1-s005",
+      "start_seconds": 15.34,
+      "end_seconds": 15.82,
+      "role": "Dẫn bài",
+      "text_ja": "1",
+      "translation_vi": "Câu 1.",
+      "editorial_confidence": "high",
+      "editorial_note": "Số thứ tự, không phải lời hội thoại."
+    },
+    {
+      "id": "n5-l01-cd1-1-c007",
+      "source_segment_id": "n5-l01-cd1-1-s006",
+      "start_seconds": 17.08,
+      "end_seconds": 20.52,
+      "role": "Câu 1 / A",
+      "text_ja": "はじめまして。さのです。どうぞよろしく。",
+      "translation_vi": "Rất vui được gặp bạn. Tôi là Sano. Mong được bạn giúp đỡ.",
+      "editorial_confidence": "high",
+      "editorial_note": "Dùng kana theo lựa chọn trong đề."
+    },
+    {
+      "id": "n5-l01-cd1-1-c008",
+      "source_segment_id": "n5-l01-cd1-1-s007",
+      "start_seconds": 21.04,
+      "end_seconds": 22.22,
+      "role": "Câu 1 / B",
+      "text_ja": "さろさんですか。",
+      "translation_vi": "Bạn là Saro phải không?",
+      "editorial_confidence": "high",
+      "editorial_note": "Giữ việc hỏi nhầm tên theo ASR, không tự đổi thành tên đúng."
+    },
+    {
+      "id": "n5-l01-cd1-1-c009",
+      "source_segment_id": "n5-l01-cd1-1-s007",
+      "start_seconds": 22.88,
+      "end_seconds": 24.66,
+      "role": "Câu 1 / A",
+      "text_ja": "いいえ、さのです。",
+      "translation_vi": "Không, tôi là Sano.",
+      "editorial_confidence": "high",
+      "editorial_note": "Lượt sửa tên phù hợp với phần giới thiệu."
+    },
+    {
+      "id": "n5-l01-cd1-1-c010",
+      "source_segment_id": "n5-l01-cd1-1-s008",
+      "start_seconds": 27.35,
+      "end_seconds": 27.83,
+      "role": "Dẫn bài",
+      "text_ja": "2",
+      "translation_vi": "Câu 2.",
+      "editorial_confidence": "high",
+      "editorial_note": "Số thứ tự."
+    },
+    {
+      "id": "n5-l01-cd1-1-c011",
+      "source_segment_id": "n5-l01-cd1-1-s009",
+      "start_seconds": 28.69,
+      "end_seconds": 30.75,
+      "role": "Câu 2 / A",
+      "text_ja": "こんにちは。すずきです。",
+      "translation_vi": "Xin chào. Tôi là Suzuki.",
+      "editorial_confidence": "high",
+      "editorial_note": "ASR 鈴木 chuyển thành すずき theo đề; không khẳng định kanji tên người."
+    },
+    {
+      "id": "n5-l01-cd1-1-c012",
+      "source_segment_id": "n5-l01-cd1-1-s010",
+      "start_seconds": 31.19,
+      "end_seconds": 32.95,
+      "role": "Câu 2 / B",
+      "text_ja": "あ、すずきさんですね。",
+      "translation_vi": "À, bạn là Suzuki nhỉ.",
+      "editorial_confidence": "high",
+      "editorial_note": "ASR nhận 鈴木 và câu sau đồng ý."
+    },
+    {
+      "id": "n5-l01-cd1-1-c013",
+      "source_segment_id": "n5-l01-cd1-1-s011",
+      "start_seconds": 33.45,
+      "end_seconds": 33.63,
+      "role": "Câu 2 / A",
+      "text_ja": "ええ。",
+      "translation_vi": "Vâng.",
+      "editorial_confidence": "high",
+      "editorial_note": "Giữ theo ASR."
+    }
+  ],
+  "answers": [
+    {
+      "item": "Ví dụ",
+      "provenance": "source-example",
+      "reason": "PDF khoanh B; ASR giới thiệu và sửa tên đều là マスダ.",
+      "status": "editorial-final",
+      "answer": "B - ますだ"
+    },
+    {
+      "item": "Câu 1",
+      "provenance": "context-inferred",
+      "reason": "Tự giới thiệu さの, sau đó phủ nhận さろ và nhắc lại さの.",
+      "status": "editorial-final",
+      "answer": "A - さの"
+    },
+    {
+      "item": "Câu 2",
+      "provenance": "context-inferred",
+      "reason": "ASR ghi 鈴木 ở cả hai lượt; người giới thiệu trả lời đồng ý ええ.",
+      "status": "editorial-final",
+      "answer": "A - すずき"
+    }
+  ]
+}

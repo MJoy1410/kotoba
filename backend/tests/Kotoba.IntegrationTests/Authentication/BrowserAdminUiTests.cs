@@ -26,6 +26,11 @@ public sealed class BrowserAdminUiTests
     public async Task RealCurriculumUiPublishesAndControlsLearnerVisibility()
         => await RunAsync("tests/curriculum-ui-smoke.mjs", "Curriculum UI checks passed", "kot10-ui");
 
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task RealLessonContentUiEditsAnnotationsAndEnforcesSharedPermissions()
+        => await RunAsync("tests/lesson-content-ui-smoke.mjs", "Lesson content UI checks passed", "kot11-ui");
+
     private async Task RunAsync(string script, string expected, string artifactFolder)
     {
         var root = GoogleProviderFixture.Root;
@@ -90,6 +95,17 @@ public sealed class BrowserAdminUiTests
             await using var scope = factory.Services.CreateAsyncScope();
             var db = Context(scope.ServiceProvider);
             var courseIds = db.Courses.Where(c => ids.Contains(c.CreatedBy)).Select(c => c.Id);
+            var vocabularyIds = db.VocabularyEntries.Where(v => v.UsageNote == $"BrowserContent-{suffix}").Select(v => v.Id);
+            var lessonIds = db.Lessons.Where(l => courseIds.Contains(l.CourseId)).Select(l => l.Id);
+            var grammarIds = db.GrammarPoints.Where(g => lessonIds.Contains(g.LessonId)).Select(g => g.Id);
+            var grammarExamples = db.GrammarExamples.Where(e => grammarIds.Contains(e.GrammarPointId)).Select(e => e.Id);
+            var vocabularyExamples = db.VocabularyExamples.Where(e => vocabularyIds.Contains(e.VocabularyId)).Select(e => e.Id);
+            await db.ExampleAnnotations.Where(a => a.GrammarExampleId.HasValue && grammarExamples.Contains(a.GrammarExampleId.Value) || a.VocabularyExampleId.HasValue && vocabularyExamples.Contains(a.VocabularyExampleId.Value)).ExecuteDeleteAsync();
+            await db.GrammarExamples.Where(e => grammarIds.Contains(e.GrammarPointId)).ExecuteDeleteAsync();
+            await db.GrammarPoints.Where(g => lessonIds.Contains(g.LessonId)).ExecuteDeleteAsync();
+            await db.LessonVocabulary.Where(l => lessonIds.Contains(l.LessonId)).ExecuteDeleteAsync();
+            await db.VocabularyExamples.Where(e => vocabularyIds.Contains(e.VocabularyId)).ExecuteDeleteAsync();
+            await db.VocabularyEntries.Where(v => vocabularyIds.Contains(v.Id)).ExecuteDeleteAsync();
             await db.Lessons.Where(l => courseIds.Contains(l.CourseId)).ExecuteDeleteAsync();
             await db.Courses.Where(c => ids.Contains(c.CreatedBy)).ExecuteDeleteAsync();
             await db.RefreshTokens.Where(token => ids.Contains(token.UserId)).ExecuteDeleteAsync();

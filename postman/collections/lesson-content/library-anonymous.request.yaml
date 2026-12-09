@@ -1,0 +1,11 @@
+$kind: http-request
+name: Anonymous cannot read editorial vocabulary
+method: GET
+url: '{{baseUrl}}/api/admin/vocabulary'
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Editorial library requires login', () => pm.response.to.have.status(401));
+      pm.test('Editorial library is not cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

@@ -1,10 +1,10 @@
-// Kotoba logical database design v1. InitialIdentity and AddCurriculum implement Identity, refresh_tokens, courses and lessons; remaining business tables are planned.
+// Kotoba logical database design v1. InitialIdentity, AddCurriculum and AddLessonContent implement Identity, sessions and Curriculum; remaining tables are planned.
 // Nullable unless [not null] is specified. Entity PKs are UUID except Identity role_claims IDs; joins may use composite keys.
 // See database-design.md for checks, partial indexes and application invariants.
 
 Project Kotoba {
   database_type: 'PostgreSQL'
-  Note: 'Logical design: 30 application tables + 6 customized Identity tables. InitialIdentity implements Identity + refresh_tokens; AddCurriculum implements courses/lessons. Remaining business tables are planned. No user_claims; permissions through role_claims.'
+  Note: 'Logical design: 31 application tables + 6 customized Identity tables (37 total). InitialIdentity implements Identity + refresh_tokens; AddCurriculum implements courses/lessons; AddLessonContent implements vocabulary/examples/links/grammar/annotations. Media/kanji/practice/review/AI remain planned. No user_claims; permissions through role_claims.'
 }
 
 Table users {
@@ -144,11 +144,11 @@ Table vocabulary_entries {
   id uuid [pk]
   surface varchar(120) [not null]
   reading varchar(200) [not null]
-  meaning_vi text [not null]
+  meaning_vi varchar(4000) [not null]
   part_of_speech varchar(40) [not null]
   jlpt_level varchar(2) [not null]
   pronunciation_asset_id uuid [ref: > media_assets.id]
-  usage_note text
+  usage_note varchar(4000)
   archived_at timestamptz
   created_at timestamptz [not null]
   updated_at timestamptz [not null]
@@ -163,9 +163,9 @@ Table vocabulary_entries {
 Table vocabulary_examples {
   id uuid [pk]
   vocabulary_id uuid [not null, ref: > vocabulary_entries.id]
-  sentence_ja text [not null]
-  reading text [not null]
-  translation_vi text [not null]
+  sentence_ja varchar(2000) [not null]
+  reading varchar(2000) [not null]
+  translation_vi varchar(2000) [not null]
   sort_order integer [not null]
   indexes { (vocabulary_id, sort_order) [unique] }
 }
@@ -186,21 +186,37 @@ Table grammar_points {
   id uuid [pk]
   lesson_id uuid [not null, ref: > lessons.id]
   title varchar(200) [not null]
-  pattern text [not null]
-  explanation_vi text [not null]
+  pattern varchar(2000) [not null]
+  explanation_vi varchar(12000) [not null]
   sort_order integer [not null]
   indexes { (lesson_id, sort_order) [unique] }
-  Note: 'Owned by lesson in v1; editing child grammar/examples also updates lesson.version. Render Markdown with sanitization.'
+  Note: 'Owned by lesson in v1; editing child grammar/examples also updates lesson.version. KOT-11 renders plain text; no raw HTML or unsanitized Markdown.'
 }
 
 Table grammar_examples {
   id uuid [pk]
   grammar_point_id uuid [not null, ref: > grammar_points.id]
-  sentence_ja text [not null]
-  reading text [not null]
-  translation_vi text [not null]
+  sentence_ja varchar(2000) [not null]
+  reading varchar(2000) [not null]
+  translation_vi varchar(2000) [not null]
   sort_order integer [not null]
   indexes { (grammar_point_id, sort_order) [unique] }
+}
+
+Table example_annotations {
+  id uuid [pk]
+  vocabulary_example_id uuid [ref: > vocabulary_examples.id]
+  grammar_example_id uuid [ref: > grammar_examples.id]
+  sort_order integer [not null, note: '0..199']
+  text varchar(2000) [not null]
+  reading varchar(2000)
+  vocabulary_id uuid [ref: > vocabulary_entries.id]
+  indexes {
+    (vocabulary_example_id, sort_order) [unique]
+    (grammar_example_id, sort_order) [unique]
+    vocabulary_id
+  }
+  Note: 'Exactly one example owner (DB CHECK XOR). Partial unique indexes per non-null owner. Empty annotations means sentence fallback. Ordered text segments concatenate exactly to sentence_ja; optional reading is authored furigana. Vocabulary target surface must equal segment text; target must be linked in the publishing lesson. Replace sentence and annotations atomically.'
 }
 
 Table kanji_characters {

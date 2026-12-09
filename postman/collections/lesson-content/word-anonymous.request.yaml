@@ -1,0 +1,11 @@
+$kind: http-request
+name: Anonymous cannot inspect a vocabulary entry
+method: GET
+url: '{{baseUrl}}/api/vocabulary/00000000-0000-0000-0000-000000000011'
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Vocabulary detail requires login', () => pm.response.to.have.status(401));
+      pm.test('Vocabulary response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

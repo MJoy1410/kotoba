@@ -8,9 +8,11 @@ KOT-06 dùng user_logins đã có cho Google provider/key; Google-only user có 
 
 KOT-10 ngày 2026-12-09: migration `20261209162758_AddCurriculum` thêm courses và lessons; đã áp dụng trên DB dev/test. Giữ InitialIdentity, không tạo các bảng vocabulary/grammar/annotation sớm. Description tối đa 4000 và summary tối đa 2000 ký tự, lưu varchar tương ứng; status/level/order/slug/title/publication có CHECK, FK Restrict, Version UUID concurrency và các unique/index theo DBML. Contract/trạng thái xuất bản: [curriculum-api.md](curriculum-api.md).
 
+KOT-11: `20261209170710_AddLessonContent` thêm vocabulary_entries, vocabulary_examples, lesson_vocabulary, grammar_points, grammar_examples và example_annotations; đã áp dụng dev/test. Annotation là các đoạn text/cách đọc/FK vocabulary, đúng một owner example bằng CHECK XOR; unique order có filter theo owner, FK Restrict. Ghép đoạn phải khớp câu gốc; target surface phải bằng text đoạn, không tự ghép âm kanji hoặc tokenizer. Vocabulary/examples thay nguyên tử theo entry.Version; grammar/examples/links đổi Lesson.Version. Plain text cho explanation, không render HTML. DBML hiện có **37 bảng thiết kế**, gồm bảng annotation bổ sung; media pronunciation_asset_id vẫn là field dự kiến, chưa thêm FK tới bảng media chưa triển khai. Xem [contract/giới hạn](lesson-content-api.md).
+
 ## 1. Quy ước
 
-- Một PostgreSQL database. 36 bảng dự kiến: 6 bảng Identity đã tùy chỉnh và 30 bảng nghiệp vụ. Bỏ user_claims, giữ role_claims để gán quyền theo role.
+- Một PostgreSQL database. 37 bảng dự kiến: 6 bảng Identity đã tùy chỉnh và 31 bảng nghiệp vụ (gồm example_annotations bổ sung KOT-11). Bỏ user_claims, giữ role_claims để gán quyền theo role.
 - PK entity `uuid`/C# Guid, sinh ở application; riêng role_claims dùng ID integer theo IdentityRoleClaim<Guid>. Join table dùng composite PK khi phù hợp.
 - Tên bảng/cột `snake_case`, ánh xạ bằng Fluent API. Cấu hình lại model Identity sau `base.OnModelCreating` và đăng ký user store/principal factory phù hợp khi bỏ persisted user claims; giữ RoleStore/IdentityRoleClaim và logic password/login của Identity.
 - `timestamptz` và DateTime UTC cho thời điểm. `users.time_zone` lưu IANA timezone riêng; timestamptz không lưu tên timezone.
@@ -75,6 +77,7 @@ Thay user-role cần vô hiệu phiên của user bằng security stamp và refr
 | lesson_vocabulary | lesson_id + vocabulary_id | thứ tự, nhóm từ trong lesson |
 | grammar_points | id; lesson_id | pattern, giải thích Việt, thứ tự |
 | grammar_examples | id; grammar_point_id | câu Nhật, cách đọc và bản dịch |
+| example_annotations | id; đúng một vocabulary_example_id/grammar_example_id; vocabulary_id? | đoạn gốc, furigana tùy chọn và target tra từ; toàn bộ đoạn phải khớp nguyên văn câu |
 
 - Một từ có nhiều ví dụ và xuất hiện trong nhiều lesson; không sao chép entry cho mỗi lesson.
 - Một entry đại diện một nghĩa/cách dùng. Không ép unique(surface, reading) vì có trường hợp đồng hình/đồng âm khác nghĩa. Admin/import cảnh báo trùng để tránh nhập nhầm.
@@ -245,7 +248,7 @@ erDiagram
     AI_SESSIONS ||--o{ AI_REQUESTS : processes
 ```
 
-Sơ đồ này rút gọn để dễ đọc. DBML có đầy đủ 36 bảng và các FK composite, bao gồm progress, notes, media và import. Các bảng phân quyền users/roles/user_roles/role_claims thể hiện trong DBML.
+Sơ đồ này rút gọn để dễ đọc. DBML có 37 bảng thiết kế và các FK composite, bao gồm annotation bổ sung KOT-11, progress, notes, media và import. Các bảng phân quyền users/roles/user_roles/role_claims thể hiện trong DBML.
 
 ## 4. Ràng buộc database cần đưa vào Fluent API/migration
 

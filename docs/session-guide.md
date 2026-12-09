@@ -56,6 +56,17 @@ Tám chat đã tạo trong project local hiện tại của ứng dụng Codex n
 
 ## Skill frontend
 
+### Bổ sung cho chat tuần 3 — 2026-12-09
+
+Người dùng đã chốt **furigana bật/tắt** và **bấm từ để tra nhanh** vào phạm vi tuần 3. Đọc `../requirement.md`, mục FR-READING-UI, cùng phần bổ sung tuần 3 trong backlog trước KOT-11.
+
+- KOT-11: dữ liệu cách đọc theo đoạn và liên kết đoạn từ trong ví dụ tới vocabulary entry, có validation khi sửa câu; thiết kế lưu trữ/contract trước code và migration.
+- KOT-12: bật/tắt furigana, bấm từ mở thẻ kana/nghĩa/xem chi tiết, dùng được trên mobile/bàn phím và đúng quyền Published.
+- KOT-13: kiểm chứng bằng ví dụ thật; câu gốc không thay đổi, không có annotation vẫn đọc được, không lộ Draft.
+- Tuần 4 / KOT-14–16: nối thẻ tới chi tiết kanji. Tuần 6 / KOT-23: nối thêm vào ôn khi backend review đã có.
+- Không tokenizer văn bản bất kỳ, không tự import dữ liệu repo ngoài, không tự ẩn furigana theo mức biết chữ. Ước lượng giờ cũ cần review vì thêm scope và hiện có hai người cộng tác.
+- Đây là cập nhật yêu cầu/bàn giao, không phải lệnh bắt đầu code; giữ cách hướng dẫn BE từng bước khi người dùng bắt đầu tuần 3.
+
 Landing page tạm chọn: bản cuộn dài theo section, ảnh `docs/design/kotoba-landing-scroll-provisional-2026-12-05.png`. Giữ hướng hero Shiba và nội dung mở rộng ngoài N5–N4; review lại bố cục/motion trên web thật, không coi ảnh tạm là quyết định cuối cùng cho mọi chi tiết.
 
 Theme đã chọn: **Playful Japanese**. Mascot đã chọn: **Shiba**, theo mẫu toàn thân/icon trong `docs/design/theme.md`; thay chú cáo ở Dashboard phác thảo bằng Shiba khi triển khai. Tên riêng chưa chốt. Đọc tài liệu và ảnh tham chiếu trước khi thiết kế FE; không dùng theme xanh của prototype cũ làm mặc định.

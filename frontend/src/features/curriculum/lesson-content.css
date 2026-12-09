@@ -1,0 +1,27 @@
+.lesson-editor-dialog { width: min(850px, calc(100% - 32px)); }
+.examples-editor { border-top: 1px solid var(--color-border); margin-block: var(--space-5); padding-top: var(--space-4); }
+.example-editor { border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-4); margin-block: var(--space-4); }
+.example-editor > summary { font-weight: 800; padding-block: var(--space-3); cursor: pointer; }
+.content-dialog .segment-editor { border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: var(--space-4); margin-block: var(--space-4); }
+.segment-editor legend { padding-inline: var(--space-2); font-weight: 800; }
+.annotation-preview { overflow-wrap: anywhere; white-space: pre-wrap; line-height: 2.6; font-family: var(--font-japanese); font-size: 1.125rem; background: var(--color-tint); padding: var(--space-4); margin-block: var(--space-4); border-radius: var(--radius-sm); }
+.annotation-preview rt { font-size: .65em; }
+.vocabulary-reading { font-size: 1rem; font-weight: 600; display: inline-block; color: var(--color-muted); margin-inline-start: var(--space-3); }
+.preserve-lines { white-space: pre-wrap; }
+.japanese-pattern { font-family: var(--font-japanese); font-size: 1.125rem; }
+.lesson-content-admin h1, .lesson-content-admin h2, .lesson-content-admin h3, .membership-list { overflow-wrap: anywhere; }
+.membership-list { padding-inline-start: var(--space-5); }
+.membership-list li { padding-block: var(--space-4); border-bottom: 1px solid var(--color-border); }
+.membership-list li > span { font-weight: 800; font-size: 1.125rem; }
+.content-dialog .field textarea { width: 100%; }
+.lesson-editor-dialog textarea, .lesson-editor-dialog select {
+  width: 100%; min-height: var(--control-height); border: 1px solid var(--color-border);
+  border-radius: var(--radius-control); padding: var(--space-3) var(--space-4);
+  background: var(--color-surface); color: var(--color-ink); font: inherit; line-height: 1.7;
+}
+.lesson-editor-dialog textarea[lang="ja"] { font-family: var(--font-japanese); }
+.vocabulary-library-link { display: inline-block; margin-inline-end: var(--space-4); }
+@media (max-width: 600px) {
+  .content-dialog .segment-editor, .example-editor { padding: var(--space-3); }
+  .membership-list .content-actions { justify-content: start; }
+}

@@ -38,6 +38,7 @@ Login/register đã triển khai mẫu **Góc bàn học** với Shiba, hiệu �
 
 ## Tài liệu
 
+- [Yêu cầu sản phẩm v1 và phạm vi cộng tác](requirement.md)
 - [Kiến trúc và module](docs/architecture.md)
 - [Controllers và HTTP pipeline](docs/controllers.md)
 - [Thiết kế database và ràng buộc nghiệp vụ](docs/database-design.md)

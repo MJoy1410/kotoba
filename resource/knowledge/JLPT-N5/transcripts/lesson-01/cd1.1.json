@@ -1,0 +1,528 @@
+{
+  "metadata": {
+    "id": "n5-l01-cd1-1",
+    "level": "JLPT-N5",
+    "lesson": 1,
+    "track": "CD1.1",
+    "language": "ja",
+    "status": "asr-draft-unreviewed",
+    "human_verified": false,
+    "rag_ready": false,
+    "source_audio": "../../../../JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 1/CD1.1.mp3",
+    "source_audio_sha256": "7d1d00b0b54249247ce1f8f2c92b82a1b20747ed862ac40f55a4921b7362fc48",
+    "source_pdf_page": 22,
+    "duration_seconds": 34.584,
+    "engine": "faster-whisper",
+    "engine_version": "1.2.1",
+    "model": "small",
+    "device": "cpu",
+    "compute_type": "int8",
+    "settings": {
+      "language": "ja",
+      "task": "transcribe",
+      "beam_size": 5,
+      "vad_filter": true,
+      "condition_on_previous_text": false,
+      "word_timestamps": true,
+      "initial_prompt": null
+    },
+    "model_repository": "Systran/faster-whisper-small",
+    "model_revision": "536b0662742c02347bc0e980a01041f333bce120"
+  },
+  "segments": [
+    {
+      "id": "n5-l01-cd1-1-s001",
+      "start_seconds": 0.0,
+      "end_seconds": 3.48,
+      "text": "名前は a ですか b ですか",
+      "avg_logprob": -0.4087336770234964,
+      "no_speech_prob": 0.1849886029958725,
+      "words": [
+        {
+          "start_seconds": 0.0,
+          "end_seconds": 0.44,
+          "text": "名",
+          "probability": 0.7075838446617126
+        },
+        {
+          "start_seconds": 0.44,
+          "end_seconds": 0.74,
+          "text": "前",
+          "probability": 0.9957142472267151
+        },
+        {
+          "start_seconds": 0.74,
+          "end_seconds": 0.96,
+          "text": "は",
+          "probability": 0.9747489094734192
+        },
+        {
+          "start_seconds": 0.96,
+          "end_seconds": 1.28,
+          "text": " a",
+          "probability": 0.05955010652542114
+        },
+        {
+          "start_seconds": 1.28,
+          "end_seconds": 1.48,
+          "text": " です",
+          "probability": 0.9084542989730835
+        },
+        {
+          "start_seconds": 1.48,
+          "end_seconds": 1.82,
+          "text": "か",
+          "probability": 0.9538005590438843
+        },
+        {
+          "start_seconds": 1.82,
+          "end_seconds": 2.6,
+          "text": " b",
+          "probability": 0.6969351172447205
+        },
+        {
+          "start_seconds": 2.6,
+          "end_seconds": 2.9,
+          "text": " です",
+          "probability": 0.9696332216262817
+        },
+        {
+          "start_seconds": 2.9,
+          "end_seconds": 3.48,
+          "text": "か",
+          "probability": 0.9968917965888977
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-1-s002",
+      "start_seconds": 4.92,
+      "end_seconds": 5.88,
+      "text": "レイ",
+      "avg_logprob": -0.4087336770234964,
+      "no_speech_prob": 0.1849886029958725,
+      "words": [
+        {
+          "start_seconds": 4.92,
+          "end_seconds": 5.4,
+          "text": "レ",
+          "probability": 0.07889579236507416
+        },
+        {
+          "start_seconds": 5.4,
+          "end_seconds": 5.88,
+          "text": "イ",
+          "probability": 0.9871214032173157
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-1-s003",
+      "start_seconds": 6.64,
+      "end_seconds": 10.76,
+      "text": "はじめまして マスダです マスダさんですね",
+      "avg_logprob": -0.4087336770234964,
+      "no_speech_prob": 0.1849886029958725,
+      "words": [
+        {
+          "start_seconds": 6.64,
+          "end_seconds": 7.12,
+          "text": "は",
+          "probability": 0.5255886316299438
+        },
+        {
+          "start_seconds": 7.12,
+          "end_seconds": 7.28,
+          "text": "じ",
+          "probability": 0.9980897307395935
+        },
+        {
+          "start_seconds": 7.28,
+          "end_seconds": 7.36,
+          "text": "め",
+          "probability": 0.9987871050834656
+        },
+        {
+          "start_seconds": 7.36,
+          "end_seconds": 7.48,
+          "text": "ま",
+          "probability": 0.996566653251648
+        },
+        {
+          "start_seconds": 7.48,
+          "end_seconds": 7.66,
+          "text": "して",
+          "probability": 0.9974378347396851
+        },
+        {
+          "start_seconds": 8.5,
+          "end_seconds": 8.58,
+          "text": " マ",
+          "probability": 0.689890444278717
+        },
+        {
+          "start_seconds": 8.58,
+          "end_seconds": 8.68,
+          "text": "ス",
+          "probability": 0.9888623356819153
+        },
+        {
+          "start_seconds": 8.68,
+          "end_seconds": 8.84,
+          "text": "ダ",
+          "probability": 0.6897844672203064
+        },
+        {
+          "start_seconds": 8.84,
+          "end_seconds": 9.14,
+          "text": "です",
+          "probability": 0.7261767983436584
+        },
+        {
+          "start_seconds": 9.64,
+          "end_seconds": 9.8,
+          "text": " マ",
+          "probability": 0.8746311068534851
+        },
+        {
+          "start_seconds": 9.8,
+          "end_seconds": 9.94,
+          "text": "ス",
+          "probability": 0.9590402245521545
+        },
+        {
+          "start_seconds": 9.94,
+          "end_seconds": 10.1,
+          "text": "ダ",
+          "probability": 0.987288236618042
+        },
+        {
+          "start_seconds": 10.1,
+          "end_seconds": 10.32,
+          "text": "さん",
+          "probability": 0.9200252294540405
+        },
+        {
+          "start_seconds": 10.32,
+          "end_seconds": 10.76,
+          "text": "ですね",
+          "probability": 0.9309121966362
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-1-s004",
+      "start_seconds": 11.28,
+      "end_seconds": 13.84,
+      "text": "いいえ マスダです",
+      "avg_logprob": -0.4087336770234964,
+      "no_speech_prob": 0.1849886029958725,
+      "words": [
+        {
+          "start_seconds": 11.28,
+          "end_seconds": 11.72,
+          "text": "いい",
+          "probability": 0.3250943124294281
+        },
+        {
+          "start_seconds": 11.72,
+          "end_seconds": 11.96,
+          "text": "え",
+          "probability": 0.9574863910675049
+        },
+        {
+          "start_seconds": 12.7,
+          "end_seconds": 12.92,
+          "text": " マ",
+          "probability": 0.9512752890586853
+        },
+        {
+          "start_seconds": 12.92,
+          "end_seconds": 13.1,
+          "text": "ス",
+          "probability": 0.9983940720558167
+        },
+        {
+          "start_seconds": 13.1,
+          "end_seconds": 13.34,
+          "text": "ダ",
+          "probability": 0.9864699244499207
+        },
+        {
+          "start_seconds": 13.34,
+          "end_seconds": 13.84,
+          "text": "です",
+          "probability": 0.9859269857406616
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-1-s005",
+      "start_seconds": 15.34,
+      "end_seconds": 15.82,
+      "text": "1",
+      "avg_logprob": -0.4087336770234964,
+      "no_speech_prob": 0.1849886029958725,
+      "words": [
+        {
+          "start_seconds": 15.34,
+          "end_seconds": 15.82,
+          "text": "1",
+          "probability": 0.5125445127487183
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-1-s006",
+      "start_seconds": 17.08,
+      "end_seconds": 20.52,
+      "text": "はじめまして サノです どうぞよろしく",
+      "avg_logprob": -0.4087336770234964,
+      "no_speech_prob": 0.1849886029958725,
+      "words": [
+        {
+          "start_seconds": 17.08,
+          "end_seconds": 17.56,
+          "text": "は",
+          "probability": 0.9038570523262024
+        },
+        {
+          "start_seconds": 17.56,
+          "end_seconds": 17.72,
+          "text": "じ",
+          "probability": 0.9995092153549194
+        },
+        {
+          "start_seconds": 17.72,
+          "end_seconds": 17.78,
+          "text": "め",
+          "probability": 0.999426007270813
+        },
+        {
+          "start_seconds": 17.78,
+          "end_seconds": 17.92,
+          "text": "ま",
+          "probability": 0.99860018491745
+        },
+        {
+          "start_seconds": 17.92,
+          "end_seconds": 18.12,
+          "text": "して",
+          "probability": 0.9991586208343506
+        },
+        {
+          "start_seconds": 18.78,
+          "end_seconds": 18.82,
+          "text": " サ",
+          "probability": 0.812075674533844
+        },
+        {
+          "start_seconds": 18.82,
+          "end_seconds": 18.96,
+          "text": "ノ",
+          "probability": 0.960286557674408
+        },
+        {
+          "start_seconds": 18.96,
+          "end_seconds": 19.2,
+          "text": "です",
+          "probability": 0.9449965953826904
+        },
+        {
+          "start_seconds": 19.2,
+          "end_seconds": 20.06,
+          "text": " ど",
+          "probability": 0.7489774227142334
+        },
+        {
+          "start_seconds": 20.06,
+          "end_seconds": 20.16,
+          "text": "う",
+          "probability": 0.9914707541465759
+        },
+        {
+          "start_seconds": 20.16,
+          "end_seconds": 20.22,
+          "text": "ぞ",
+          "probability": 0.999277651309967
+        },
+        {
+          "start_seconds": 20.22,
+          "end_seconds": 20.52,
+          "text": "よろしく",
+          "probability": 0.8731049299240112
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-1-s007",
+      "start_seconds": 21.04,
+      "end_seconds": 24.66,
+      "text": "サロさんですか いいえ サノです",
+      "avg_logprob": -0.4087336770234964,
+      "no_speech_prob": 0.1849886029958725,
+      "words": [
+        {
+          "start_seconds": 21.04,
+          "end_seconds": 21.34,
+          "text": "サ",
+          "probability": 0.7202288508415222
+        },
+        {
+          "start_seconds": 21.34,
+          "end_seconds": 21.52,
+          "text": "ロ",
+          "probability": 0.989208996295929
+        },
+        {
+          "start_seconds": 21.52,
+          "end_seconds": 21.76,
+          "text": "さん",
+          "probability": 0.9783555269241333
+        },
+        {
+          "start_seconds": 21.76,
+          "end_seconds": 22.22,
+          "text": "ですか",
+          "probability": 0.9713324904441833
+        },
+        {
+          "start_seconds": 22.88,
+          "end_seconds": 23.12,
+          "text": " いい",
+          "probability": 0.9769076108932495
+        },
+        {
+          "start_seconds": 23.12,
+          "end_seconds": 23.36,
+          "text": "え",
+          "probability": 0.9952418804168701
+        },
+        {
+          "start_seconds": 23.9,
+          "end_seconds": 24.12,
+          "text": " サ",
+          "probability": 0.9896389245986938
+        },
+        {
+          "start_seconds": 24.12,
+          "end_seconds": 24.34,
+          "text": "ノ",
+          "probability": 0.999043881893158
+        },
+        {
+          "start_seconds": 24.34,
+          "end_seconds": 24.66,
+          "text": "です",
+          "probability": 0.9939942955970764
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-1-s008",
+      "start_seconds": 27.35,
+      "end_seconds": 27.83,
+      "text": "2",
+      "avg_logprob": -0.4087336770234964,
+      "no_speech_prob": 0.1849886029958725,
+      "words": [
+        {
+          "start_seconds": 27.35,
+          "end_seconds": 27.83,
+          "text": "2",
+          "probability": 0.48652535676956177
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-1-s009",
+      "start_seconds": 28.69,
+      "end_seconds": 30.75,
+      "text": "こんにちは、鈴木です。",
+      "avg_logprob": -0.3449820205569267,
+      "no_speech_prob": 0.18048816919326782,
+      "words": [
+        {
+          "start_seconds": 28.69,
+          "end_seconds": 29.41,
+          "text": "こんにちは、",
+          "probability": 0.7081899046897888
+        },
+        {
+          "start_seconds": 30.23,
+          "end_seconds": 30.33,
+          "text": "鈴",
+          "probability": 0.9303442239761353
+        },
+        {
+          "start_seconds": 30.33,
+          "end_seconds": 30.51,
+          "text": "木",
+          "probability": 0.9842910766601562
+        },
+        {
+          "start_seconds": 30.51,
+          "end_seconds": 30.75,
+          "text": "です。",
+          "probability": 0.9897118806838989
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-1-s010",
+      "start_seconds": 31.19,
+      "end_seconds": 32.95,
+      "text": "あ、鈴木さんですね。",
+      "avg_logprob": -0.3449820205569267,
+      "no_speech_prob": 0.18048816919326782,
+      "words": [
+        {
+          "start_seconds": 31.19,
+          "end_seconds": 31.57,
+          "text": "あ、",
+          "probability": 0.4539951980113983
+        },
+        {
+          "start_seconds": 31.95,
+          "end_seconds": 32.25,
+          "text": "鈴",
+          "probability": 0.9970647096633911
+        },
+        {
+          "start_seconds": 32.25,
+          "end_seconds": 32.43,
+          "text": "木",
+          "probability": 0.9983028173446655
+        },
+        {
+          "start_seconds": 32.43,
+          "end_seconds": 32.59,
+          "text": "さん",
+          "probability": 0.9756807088851929
+        },
+        {
+          "start_seconds": 32.59,
+          "end_seconds": 32.95,
+          "text": "ですね。",
+          "probability": 0.989529550075531
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-1-s011",
+      "start_seconds": 33.45,
+      "end_seconds": 33.63,
+      "text": "ええ。",
+      "avg_logprob": -0.3449820205569267,
+      "no_speech_prob": 0.18048816919326782,
+      "words": [
+        {
+          "start_seconds": 33.45,
+          "end_seconds": 33.63,
+          "text": "ええ。",
+          "probability": 0.22339503467082977
+        }
+      ]
+    }
+  ]
+}

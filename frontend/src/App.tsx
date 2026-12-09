@@ -15,6 +15,8 @@ import './App.css'
 import './features/auth/study-scene.css'
 import { AdminUsersPage } from './features/admin/AdminUsersPage'
 import { CurriculumAdminPage } from './features/curriculum/CurriculumAdminPage'
+import { VocabularyAdminPage } from './features/curriculum/VocabularyAdminPage'
+import { LessonContentAdminPage } from './features/curriculum/LessonContentAdminPage'
 import { Brand } from './shared/ui/Brand'
 import './shared/styles/components.css'
 import './shared/layout/member-shell.css'
@@ -53,6 +55,8 @@ export default function App() {
             <Route path="/admin/users" element={<AdminUsersPage />} />
             <Route path="/admin/courses" element={<CurriculumAdminPage key="courses" />} />
             <Route path="/admin/courses/:courseId/lessons" element={<CurriculumAdminPage key="lessons" />} />
+            <Route path="/admin/vocabulary" element={<VocabularyAdminPage />} />
+            <Route path="/admin/lessons/:lessonId/content" element={<LessonContentAdminPage />} />
           </Route>
         </Route>
         <Route

@@ -2,6 +2,12 @@
 
 Tài liệu người dùng cung cấp, được kiểm kê ngày 2026-12-09. Giữ nguyên file và tên nguồn; chưa nhập thành lesson, quiz, transcript hoặc đáp án trong ứng dụng.
 
+## Bản chuẩn hóa Markdown
+
+- [N5 - Bài 1: Tên của bạn là gì?](knowledge/JLPT-N5/lesson-01.md): bản mẫu chờ duyệt, chuyển nội dung PDF sang từ vựng, ngữ pháp, đọc hiểu, nghe hiểu và hội thoại. Có trang nguồn, ảnh đối chiếu và liên kết audio; chưa nhập vào ứng dụng.
+- Các lesson còn lại chưa chuẩn hóa; quy ước hiện tại được ghi ngay trong bản mẫu để điều chỉnh sau khi duyệt.
+- [Transcript 3 file nghe N5 bài 1](knowledge/JLPT-N5/transcripts/lesson-01/README.md): có Markdown và JSON kèm mốc thời gian; bản `.context.*` đã chốt biên tập làm nguồn RAG, có bản dịch và đáp án. ASR gốc được giữ riêng để truy vết.
+
 | Nhóm | Reading | Listening/media |
 | --- | --- | --- |
 | JLPT-N5 | 2 PDF: Đa Giác Quan (321 trang), Kanji (133 trang) | 60 file trong 25 thư mục bài |

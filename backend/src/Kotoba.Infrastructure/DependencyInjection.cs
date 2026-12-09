@@ -11,7 +11,9 @@ public static class DependencyInjection
         services.AddKotobaDatabase(configuration);
         services.AddKotobaIdentity();
         services.AddKotobaTokenServices();
-        services.AddScoped<Kotoba.Application.Curriculum.ICurriculumStore, Kotoba.Infrastructure.Curriculum.CurriculumStore>();
+        services.AddScoped<Kotoba.Infrastructure.Curriculum.CurriculumStore>();
+        services.AddScoped<Kotoba.Application.Curriculum.ICurriculumStore>(sp => sp.GetRequiredService<Kotoba.Infrastructure.Curriculum.CurriculumStore>());
+        services.AddScoped<Kotoba.Application.Curriculum.ILessonContentStore>(sp => sp.GetRequiredService<Kotoba.Infrastructure.Curriculum.CurriculumStore>());
 
         return services;
     }

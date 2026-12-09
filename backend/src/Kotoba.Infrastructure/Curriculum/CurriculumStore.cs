@@ -9,7 +9,7 @@ using Npgsql;
 
 namespace Kotoba.Infrastructure.Curriculum;
 
-public sealed class CurriculumStore(KotobaDbContext db) : ICurriculumStore
+public sealed partial class CurriculumStore(KotobaDbContext db) : ICurriculumStore, ILessonContentStore
 {
     public async Task<CurriculumResult> CourseAsync(Guid id, CancellationToken ct)
     {
@@ -73,6 +73,8 @@ public sealed class CurriculumStore(KotobaDbContext db) : ICurriculumStore
         course.Title = input.Title!;
         course.Description = input.Description;
         course.JlptLevel = input.JlptLevel!;
+        if (id.HasValue && await (from l in db.Lessons join link in db.LessonVocabulary on l.Id equals link.LessonId join v in db.VocabularyEntries on link.VocabularyId equals v.Id
+                                 where l.CourseId == course.Id && v.JlptLevel != input.JlptLevel select v.Id).AnyAsync(ct)) return Error("level_mismatch");
         course.SortOrder = input.SortOrder!.Value;
         course.UpdatedAt = DateTime.UtcNow;
         course.Version = Guid.NewGuid();
@@ -129,6 +131,7 @@ public sealed class CurriculumStore(KotobaDbContext db) : ICurriculumStore
         if (lesson.ArchivedAt is not null) return action == "archive" ? new(View(lesson)) : Error("archived");
         if (action == "publish" && !await db.Courses.AnyAsync(c => c.Id == lesson.CourseId && c.Status == ContentStatus.Published && c.ArchivedAt == null, ct))
             return Error("course_unavailable");
+        if (action == "publish") { var valid = await ValidatePublicationAsync(lesson.Id, ct); if (valid.Error is not null) return valid; }
         if (action == "publish" && lesson.Status == ContentStatus.Published || action == "unpublish" && lesson.Status == ContentStatus.Draft) return new(View(lesson));
         if (action == "archive") lesson.ArchivedAt = now;
         else { lesson.Status = action == "publish" ? ContentStatus.Published : ContentStatus.Draft; lesson.PublishedAt = action == "publish" ? now : null; }

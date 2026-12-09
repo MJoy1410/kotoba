@@ -1,0 +1,5 @@
+$kind: collection
+name: Kotoba lesson content access contract
+description: Local anonymous access boundaries. Authorized vocabulary/grammar/annotation and concurrency checks live in CurriculumTests.Content and Chrome HTTPS. No publishing or report events.
+variables:
+  baseUrl: https://localhost:7041

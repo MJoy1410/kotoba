@@ -41,6 +41,7 @@ export function MemberLayout() {
             <nav aria-label="Điều hướng quản trị">
               <NavLink to="/admin/users">Tài khoản người dùng</NavLink>
               {user?.permissions.includes('content.draft.write') && <NavLink to="/admin/courses">Khóa học và bài học</NavLink>}
+              {user?.permissions.includes('content.draft.write') && <NavLink to="/admin/vocabulary">Thư viện từ vựng</NavLink>}
               <Link to="/learn">Về góc học tập</Link>
             </nav>
           </aside>

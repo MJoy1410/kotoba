@@ -15,7 +15,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Kotoba.IntegrationTests.Curriculum;
 
 [Collection("Identity database")]
-public sealed class CurriculumTests(KotobaApiFactory factory) : IClassFixture<KotobaApiFactory>, IAsyncLifetime
+public sealed partial class CurriculumTests(KotobaApiFactory factory) : IClassFixture<KotobaApiFactory>, IAsyncLifetime
 {
     private readonly string suffix = Guid.NewGuid().ToString("N");
     private readonly string password = $"curriculum-passphrase-{Guid.NewGuid():N}";
@@ -47,6 +47,16 @@ public sealed class CurriculumTests(KotobaApiFactory factory) : IClassFixture<Ko
         await using var scope = factory.Services.CreateAsyncScope();
         var db = Context(scope.ServiceProvider);
         var courseIds = db.Courses.Where(c => users.Contains(c.CreatedBy)).Select(c => c.Id);
+        var lessonIds = db.Lessons.Where(l => courseIds.Contains(l.CourseId)).Select(l => l.Id);
+        var grammarIds = db.GrammarPoints.Where(g => lessonIds.Contains(g.LessonId)).Select(g => g.Id);
+        var grammarExamples = db.GrammarExamples.Where(e => grammarIds.Contains(e.GrammarPointId)).Select(e => e.Id);
+        var vocabExamples = db.VocabularyExamples.Where(e => vocabularyCreated.Contains(e.VocabularyId)).Select(e => e.Id);
+        await db.ExampleAnnotations.Where(a => a.GrammarExampleId.HasValue && grammarExamples.Contains(a.GrammarExampleId.Value) || a.VocabularyExampleId.HasValue && vocabExamples.Contains(a.VocabularyExampleId.Value)).ExecuteDeleteAsync();
+        await db.GrammarExamples.Where(e => grammarIds.Contains(e.GrammarPointId)).ExecuteDeleteAsync();
+        await db.GrammarPoints.Where(g => lessonIds.Contains(g.LessonId)).ExecuteDeleteAsync();
+        await db.LessonVocabulary.Where(l => lessonIds.Contains(l.LessonId)).ExecuteDeleteAsync();
+        await db.VocabularyExamples.Where(e => vocabularyCreated.Contains(e.VocabularyId)).ExecuteDeleteAsync();
+        await db.VocabularyEntries.Where(v => vocabularyCreated.Contains(v.Id)).ExecuteDeleteAsync();
         await db.Lessons.Where(l => courseIds.Contains(l.CourseId)).ExecuteDeleteAsync();
         await db.Courses.Where(c => users.Contains(c.CreatedBy)).ExecuteDeleteAsync();
         await db.RefreshTokens.Where(t => users.Contains(t.UserId)).ExecuteDeleteAsync();

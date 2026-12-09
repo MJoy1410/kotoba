@@ -19,6 +19,8 @@ Hướng đã duyệt: **Playful Japanese**, coral/teal/navy, nền sáng và Sh
 
 KOT-10 thêm `features/curriculum/`: trang biên soạn Course/Lesson metadata dùng shared Button/Feedback/EmptyState/LoadingState, native dialog và form có label/inline validation. Trạng thái có nhãn chữ, modal trả focus khi đóng, stale/mất phản hồi bắt buộc reload; tiêu đề dài wrap trên mobile. Giữ palette/font hiện có, màn quản trị giảm trang trí. 5 UI cases mới kiểm axe ở 375/1440px và quyền/form/focus/stale; Chrome HTTPS thật kiểm luồng xuất bản và ảnh desktop/mobile. Chưa triển khai màn học/furigana/bản đồ KOT-12.
 
+KOT-11 thêm thư viện vocabulary và trang nội dung lesson, dùng cùng tokens/native dialog/Button. Ví dụ nhập câu Nhật/cách đọc/bản dịch, đoạn chữ/furigana và select entry; preview ruby chỉ cho người soạn. Có tìm từ trong thư viện để gắn đoạn, đổi thứ tự/category lesson links và form grammar plain text. Câu lệch đoạn báo lỗi trước request; lỗi quyền/stale/network không tự retry mutation, buộc reload khi chưa rõ kết quả. Textarea/select theo font/control size hiện có; đọc Nhật dùng font Japanese, không render HTML từ dữ liệu. Đây chưa phải tương tác đọc/tra nhanh của Learner ở KOT-12.
+
 ## Tokens
 
 | Nhóm | Quy ước |

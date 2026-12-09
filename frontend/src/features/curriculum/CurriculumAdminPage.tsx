@@ -53,6 +53,7 @@ export function CurriculumAdminPage() {
   function destination(row: ContentRow) { return course ? `admin/courses/${row.id}` : `admin/lessons/${row.id}` }
   return <section className="curriculum" aria-labelledby="curriculum-title">
     {!course && <Link className="text-link" to="/admin/courses">Về danh sách khóa học</Link>}
+    <Link className="text-link vocabulary-library-link" to="/admin/vocabulary">Thư viện từ vựng</Link>
     <div className="content-heading"><div><h1 id="curriculum-title">{course ? 'Khóa học' : parent?.title ?? 'Biên soạn bài học'}</h1>
       <p>{course ? 'Sắp xếp khóa học và mở từng bài để biên soạn.' : 'Chuẩn bị bản nháp rồi xuất bản bài học cho học viên.'}</p></div>
       {(admin || !course) && <Button variant="primary" disabled={busy || needsReload || !!error || !!parent?.archivedAt} onClick={() => setEditor({ row: null })}>{course ? 'Tạo khóa học' : 'Tạo bài học'}</Button>}
@@ -71,6 +72,7 @@ export function CurriculumAdminPage() {
         <p>{row.description ?? row.summary}</p><p className="content-meta">{row.jlptLevel && `${row.jlptLevel} · `}Thứ tự {row.sortOrder} · {row.slug}</p>
       </div>
       <div className="content-actions">
+        {!course && <Link className="button secondary" to={`/admin/lessons/${row.id}/content`}>Nội dung bài</Link>}
         {course && <Link className="button secondary" to={`/admin/courses/${row.id}/lessons`}>Biên soạn bài</Link>}
         {!row.archivedAt && !parent?.archivedAt && <>
           {(admin || !course && row.status === 'Draft') && <Button disabled={needsReload || busy} onClick={() => setEditor({ row })}>Chỉnh sửa</Button>}

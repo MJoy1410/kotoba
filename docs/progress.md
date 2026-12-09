@@ -14,11 +14,13 @@
 - Workspace hiện tại: `D:/Software Learning/personal-project`.
 - Repo GitHub chính đã được người dùng chỉ định: `https://github.com/MJoy1410/kotoba.git`; dùng workspace hiện tại làm checkout chính và branch `main`. Người dùng đã yêu cầu commit/push tài liệu và nội dung liên quan Kotoba. Không đẩy vào kho Site của prototype hoặc repo cũ khác.
 - Đã dọn `sites/kotoba` (prototype HTML cũ), `tmp/`, `output/` (gồm các file aws-fpt cũ) và `dbml-error.log` khỏi workspace theo yêu cầu người dùng ngày 2026-12-05. Giữ backend/frontend chính, cấu hình build và ảnh tham chiếu đã chọn trong `docs/design/`; không cần phục hồi prototype để tiếp tục ticket.
-- KOT-01–10 Done; KOT-11–34 Todo. KOT-10 có Course/Lesson, API learner và UI biên soạn metadata; AddCurriculum đã migrate dev/test. 26 unit + 174 integration passed (5 Chrome HTTPS), 20 UI tests với API mô phỏng; FE build/lint sạch. Chưa triển khai nội dung KOT-11–13. Người dùng yêu cầu mỗi KOT một commit, commit/push theo thứ tự KOT-10 rồi KOT-11.
+- KOT-01–11 Done; KOT-12–34 Todo. Tuần 3 InProgress: Course/Lesson + vocabulary/examples/grammar/annotation, API có phân quyền và UI biên soạn. Migration `20261209170710_AddLessonContent` thêm 6 bảng trên dev/test; giữ InitialIdentity và AddCurriculum. Hồi quy cuối **32 unit + 189 integration passed**, gồm 6 Chrome HTTPS, trên PostgreSQL tạm migrate từ trống; **25 UI tests với API mô phỏng passed**, FE build/lint sạch. Lesson 1 dev đã có **47 từ/5 grammar ở Draft**, chưa publish/gate KOT-13; đọc docs/lesson-content-api.md. Người dùng yêu cầu mỗi KOT một commit và push: KOT-10 là `e8695e5`, KOT-11 đóng gói ở commit liền sau; xem Git log/remote để xác minh SHA và trạng thái push cuối.
 - Google ClientId/ClientSecret ở User Secrets local đã dùng đăng nhập Google live thành công. Chưa có API key AI được xác nhận; không ghi secrets vào tài liệu.
 - Gemini model đã chọn: `gemini-4-hydrogen`; Ollama local chưa chọn model/phần cứng.
 
 ## Quyết định phải giữ khi chuyển chat
+
+- Bổ sung yêu cầu 2026-12-09: tuần 3/KOT-11–13 có furigana bật/tắt và bấm từ gắn sẵn trong ví dụ để tra nhanh; tuần 4/KOT-14–16 nối chi tiết kanji, tuần 6/KOT-23 mới thêm vào ôn. KOT-11 đã triển khai dữ liệu đoạn/reading/FK và validation trước schema; tương tác Learner KOT-12 và kiểm chứng nội dung KOT-13 chưa làm. Xem requirement.md FR-READING-UI, backlog và docs/lesson-content-api.md; không tokenizer hoặc tự import nguồn ngoài. Hiện hai người cộng tác; giờ gốc cần review khi phân công.
 
 - Cách học BE từ sau KOT-01: người dùng tự gõ code theo từng bước; agent đưa code, giải thích flow và review sau khi người dùng báo xong/lỗi. Không tự sửa BE hoặc chạy migration khi chưa được yêu cầu làm giúp. Bước tiếp theo cần hướng dẫn HTTPS local trước luồng xác thực; xem session-guide.md.
 - React + TypeScript; ASP.NET Core Web API; PostgreSQL + EF Core Code First, provider Npgsql.
@@ -45,7 +47,7 @@ Lưu ý nguồn ngày 2026-12-05: đã xác minh đủ 25 lesson có mục Nghe 
 | --- | --- | --- | --- | --- |
 | 1 | KOT-01–05 | Done | 26 unit + 85 integration passed; PostgreSQL/HTTP/Chrome HTTPS; gate KOT-05 có ma trận bằng chứng | Chờ người dùng bắt đầu tuần 2/KOT-06; đọc auth-verification.md và auth-api.md |
 | 2 | KOT-06–09 | Done | Google thật, React auth/Góc bàn học, quản trị quyền, design system/layout; 26 unit + 146 integration, 11 UI tests; workflow CI lint + các lệnh local đạt | Chưa push/quan sát GitHub CI. Khi người dùng bắt đầu tuần 3: đọc bàn giao KOT-09 và prerequisite KOT-10, không tự triển khai ở chat tuần 2 |
-| 3 | KOT-10–13 | InProgress | KOT-10 Done; 26 unit/174 integration/20 UI tests đạt | Tiếp tục KOT-11: vocabulary/examples/grammar và thiết kế annotation |
+| 3 | KOT-10–13 | InProgress | KOT-10/11 Done; 32 unit/189 integration/25 UI tests đạt; lesson 1 Draft 47 từ/5 grammar | KOT-12: UI học từ API thật, bật/tắt furigana và thẻ tra từ đúng quyền; chưa coi gate tuần 3 đạt |
 | 4 | KOT-14–17 | Todo | Chưa có | Đọc bàn giao tuần 3 trước khi làm |
 | 5 | KOT-18–21 | Todo | Chưa có | Đọc bàn giao tuần 4 trước khi làm |
 | 6 | KOT-22–25 | Todo | Chưa có | Đọc bàn giao tuần 5 trước khi làm |
@@ -67,6 +69,25 @@ Trạng thái dùng: Todo, InProgress, Blocked, Done. Một tuần chỉ Done kh
 
 ## Nhật ký bàn giao
 
+### Đóng gói riêng KOT-10 và KOT-11 theo yêu cầu commit/push — 2026-12-10
+
+- Người dùng yêu cầu commit và push, từng KOT một commit. Tách index theo đúng mốc tính năng, giữ nguyên working files khi tách; KOT-10 có snapshot EF/DI/routes/tests/docs riêng, chưa chứa bảng/route nội dung KOT-11.
+- KOT-10: `e8695e5` — feat(curriculum): manage courses and publish lessons (KOT-10). Export staged tree vào output tạm để build độc lập: backend Release 0 warning/error; TypeScript build đạt. Không tạo Git worktree hoặc sửa working files sang phiên bản cũ.
+- KOT-11: commit liền sau chứa vocabulary/grammar/annotation, migration AddLessonContent, form biên soạn, kiểm thử, yêu cầu bổ sung và học liệu/nguồn transcript lesson 1 cùng script chuẩn bị Draft. Kiểm chứng tính năng gần nhất giữ 32 unit/189 integration/25 UI cases; chưa tự publish lesson hoặc bắt đầu KOT-12. Theo dõi kết quả GitHub CI riêng, không coi local checks là CI đã đạt.
+- Target push: origin/main tại MJoy1410/kotoba theo chỉ định người dùng. SHA KOT-11 và kết quả remote được xác minh sau tạo commit/push rồi báo trong chat; không ghi secrets, credentials hoặc output runtime vào Git.
+
+### KOT-11 — vocabulary, grammar và annotation hoàn thành — 2026-12-10
+
+- Người dùng yêu cầu tiếp tục code KOT-11 và áp dụng lesson-01.md/transcripts mới. Đã đọc tài liệu/code và nguồn; dùng canonical `.context.*`, giữ audio_verified/human_verified=false. Không thay nguồn Markdown/ASR, tải model hoặc tự thực hiện các ticket media/practice/AI.
+- Done: contract docs/lesson-content-api.md được viết trước entity/API/migration; 6 bảng vocabulary_entries/vocabulary_examples/lesson_vocabulary/grammar_points/grammar_examples/example_annotations. Đoạn text ghép đúng nguyên văn câu, reading tùy chọn, FK thật tới entry, owner XOR/partial unique/Restrict. Không offset UTF-16/tokenizer; fallback khi không annotation. Target text phải bằng surface; đổi surface không được làm sai annotation hiện có.
+- BE: Controllers library/search/detail, lesson content, shared entry/examples update, replace lesson links/category/order, grammar create/update/remove. Normalize/validate ở Application, transactions cùng khóa Curriculum và kiểm actor live; entry.Version hoặc Lesson.Version chống stale. Moderator không sửa shared entry đang ở bất kỳ lesson Published chưa archive (kể cả parent bị ẩn); Admin cần content.shared.write. Publish/live edit kiểm target thuộc từ của lesson; unlink sai rollback toàn bộ. Learner chỉ đọc Published parent/child, không nhận target Draft; có test phòng thủ khi DB annotation không nhất quán. Giữ số lượng nội dung tối thiểu cho gate KOT-13, không tự ép mỗi entry có ví dụ nếu nguồn chưa có.
+- FE: `/admin/vocabulary` và `/admin/lessons/:id/content`; form từ/kana/nghĩa/loại từ/note/ví dụ, segment text/furigana/target, tìm entry để gắn, preview ruby cho người soạn, chọn/sắp xếp/category từ trong lesson và grammar plain text. Native dialogs/labels/focus/error/loading/empty; quyền/stale/network không tự retry mutation. Giữ theme Shiba; sửa font textarea/select sau xem ảnh mobile. Bổ sung CORS PUT (KOT-10 mới có GET/POST dù route sửa dùng PUT), có HTTP preflight và Chrome PUT thật.
+- Nguồn: scripts/prepare-lesson-one.mjs chuyển 47 bảng từ + 5 grammar/5 ví dụ chọn từ Markdown thành lesson-01.curriculum-draft.json, kiểm nguyên văn Nhật/bản dịch, giữ SHA/provenance/transcript references. Loại từ, cách đọc câu, tóm tắt giải thích và annotation là phần biên soạn chờ review. Script maintenance local qua API Admin đã tạo lesson `ce80744e-d9a3-4088-8251-8c0b2a2de83b`, status Draft, 47 từ/5 grammar; chạy lại vẫn cùng số lượng/ID, giữ chỉnh sửa có sẵn. Credential chỉ truyền stdin trong memory; session bảo trì logout. Không import transcript/đáp án nghe hoặc publish course/lesson. Đây chưa phải tính năng import tổng quát KOT-31.
+- Verification cuối: migration từ trống (InitialIdentity → AddCurriculum → AddLessonContent) và full **32 unit + 189 integration passed, 0 failed/0 skipped**, gồm **6 Chrome HTTPS cases**, trên PostgreSQL tạm cổng 5435 đã tự dừng/xóa. KOT-11 thêm 6 unit + 14 HTTP + 1 Chrome. Chrome mới kiểm UI tạo/sửa annotation, liên kết word/lesson, grammar, Learner visibility và Moderator sửa entry Published trả 403. PostgreSQL thật, không phải Google live; tests không ghi vào dev.
+- **25/25 UI foundation tests với API mô phỏng đạt** (5 mới), axe 375/1440px, concat validation trước request, version links/grammar, quyền và không retry. Sau chỉnh CSS form, chạy lại 5 cases KOT-11 đạt; FE build/lint deny-warnings cuối sạch, bundle mặc định đã khôi phục. Postman lint 3 requests sạch và run 6 assertions đạt trên HTTPS dev; chỉ boundary anonymous, không report events/publish workspace. Đã xem ảnh live desktop/mobile và annotation form. DBML structural check có 37 distinct tables và inline FK targets tồn tại; chưa chạy lại full DBML parser. has-pending-model-changes báo không có thay đổi model chưa migrate.
+- Migration `20261209170710_AddLessonContent` đã áp dụng dev/test. API/Vite/preview tạm đều dừng, không listener 7041/5063/5174/4173; Docker PostgreSQL project giữ chạy. Giữ các thay đổi requirement/resource/scripts khác, không commit/push.
+- Remaining/Next: KOT-12/13 Todo, gate tuần 3 chưa đạt. `/learn` chưa có UI đọc lesson; KOT-12 dùng GET /api/lessons/{id}/content và /api/vocabulary/{id}, toggle furigana/tra nhanh/fallback/kana/quyền. KOT-13 review toàn bộ nội dung và đọc câu/cách đọc/annotation biên soạn trước publish/learner demo. Transcript media nối tuần 4, không expose đáp án trước practice submit. Đọc docs/lesson-content-api.md, scripts/README-lesson-one.md và yêu cầu FR-READING-UI khi tiếp tục.
+
 ### KOT-10 — Course/Lesson hoàn thành theo yêu cầu code giúp — 2026-12-09
 
 - Người dùng yêu cầu agent code KOT-10; triển khai BE/FE/migration trong checkout main hiện tại. Giữ các thay đổi tài liệu/requirement/resource/scripts của công việc khác, không tự commit/push hoặc phân công chat khác.
@@ -77,6 +98,13 @@ Trạng thái dùng: Todo, InProgress, Blocked, Done. Một tuần chỉ Done kh
 - Migration `20261209162758_AddCurriculum` đã áp dụng lên DB dev và test; has-pending-model-changes báo không có thay đổi model. Giữ Identity data/schema cũ, không seed course/lesson dev. API tạm dùng kiểm Postman đã dừng; frontend/Vite/preview test được dọn. Docker/PostgreSQL project giữ chạy.
 - Remaining: KOT-11–13 vẫn Todo, gate tuần 3 chưa đạt. KOT-10 mới có metadata; `/learn` vẫn màn nền cũ, màn học nội dung/bản đồ/furigana/tra từ thuộc KOT-12; nội dung vocabulary/grammar và publish validation tương ứng sẽ thêm KOT-11. Chưa nhập PDF hoặc tạo lesson mẫu KOT-13. Kết quả CI GitHub chưa kiểm ở lượt này.
 - Next: đọc `docs/curriculum-api.md` và yêu cầu FR-READING-UI trước KOT-11; thiết kế annotation/cách đọc theo đoạn, liên kết vocabulary và validation sửa câu trước tạo entity/API/migration. Không tự bắt đầu KOT-11 khi chưa được người dùng yêu cầu.
+
+### KOT-10 — bắt đầu tuần 3, chuẩn bị Domain — 2026-12-09
+
+- Done: đối chiếu tài liệu bàn giao và code; main/origin đúng MJoy1410/kotoba. Đã có Identity/auth/admin policies và UI nền, chưa có entity/DbSet/controller Curriculum. Đọc thêm controllers.md, admin-accounts.md, ci.md và design system. Giữ nguyên README.md đang sửa và requirement.md chưa tracked; requirement có bối cảnh hai người cộng tác, chưa tự phân công hoặc đổi lịch.
+- Verification: build Release solution --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false đạt 0 warning/error. Chưa chạy lại tests, PostgreSQL runtime, Google live hoặc GitHub CI; các kết quả cũ giữ nguyên phạm vi lịch sử.
+- Remaining: toàn bộ implementation/gate KOT-10; chưa sửa BE, tạo migration, seed hoặc commit/push. KOT-11–13 vẫn Todo.
+- Next: hướng dẫn người dùng tự tạo Domain/Curriculum/ContentStatus.cs và Course.cs; enum Draft/Published, archive độc lập, CreatedBy là Guid, Version là concurrency token. Chờ báo xong để đọc code/build trước khi hướng dẫn Lesson và EF mappings; chưa coi hướng dẫn là code đã triển khai.
 
 ### Kiểm tra và lưu học liệu resource vào Git LFS — 2026-12-09
 
