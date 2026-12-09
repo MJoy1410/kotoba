@@ -49,6 +49,11 @@ secrets.json
 *.sqlite3
 *.db
 
+# User-provided course sources are versioned through Git LFS.
+!/resource/**/*.pdf
+!/resource/**/*.mp3
+!/resource/**/*.m4a
+
 # Machine-specific editor and OS files
 .vs/
 .idea/

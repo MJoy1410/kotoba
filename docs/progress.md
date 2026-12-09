@@ -67,6 +67,12 @@ Trạng thái dùng: Todo, InProgress, Blocked, Done. Một tuần chỉ Done kh
 
 ## Nhật ký bàn giao
 
+### Kiểm tra và lưu học liệu resource vào Git LFS — 2026-12-09
+
+- Người dùng bổ sung resource và yêu cầu kiểm tra, commit/push. Kiểm kê 150 file nguồn: N5 có 2 PDF + 60 media, N4 có 2 PDF + 86 media; tổng 537.121.384 byte. Không có file rỗng/trùng SHA-256 hoặc header không nhận diện.
+- pdfinfo đọc được 4 PDF (N5 321/133 trang, N4 350/181 trang); đã render/xem trang đầu từng PDF. Kanji N4 có cảnh báo font Poppler nhưng trang đầu đọc được. Chrome đọc được metadata/thời lượng của 146/146 media. CD2.3 là MP4 ~159,189s; giữ nguyên nguồn. Chưa nghe/đọc toàn bộ hoặc xác nhận từng track/câu hỏi/đáp án; không tự kết luận thiếu CD23.2 N5.
+- Thêm resource/README.md và manifest.json (path/size/SHA-256/container/pages/duration). Mở ngoại lệ gitignore chỉ cho PDF/MP3/M4A trong resource; dùng Git LFS cho 150 binary, gồm PDF N5 >100 MiB. Không nhập dữ liệu vào ứng dụng, không đổi scope ticket/schema/code. Kết quả commit/push được báo sau khi xác minh remote.
+
 ### Sửa bụi mực đi theo ký tự đang nhập — 2026-12-09
 
 - Theo phản hồi người dùng: bỏ vị trí cố định cuối ô và throttle 70ms; mỗi input event phát bụi tại ký tự đang sửa. Helper input-caret tính font/padding/scrollLeft/focus scale; dùng selectionStart cho text/password, diff vùng thay đổi cho email vì native email không công khai caret. Ký tự giống nhau lặp trong email có thể khiến vị trí suy ra gần đúng; không đổi type=email hay validation để lấy caret. Password ẩn đo dấu che; FX chỉ nhận tọa độ.

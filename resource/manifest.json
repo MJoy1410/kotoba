@@ -1,0 +1,1058 @@
+{
+  "reviewedAt": "2026-12-09",
+  "scope": "Original user-provided N4/N5 sources; PDF metadata/first-page review and browser media metadata, not complete lesson/content validation.",
+  "fileCount": 150,
+  "totalBytes": 537121384,
+  "files": [
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 26.1.mp3",
+      "bytes": 1422761,
+      "sha256": "0d9adf7f78afd610baa5a113c11ec05585764da0369e056609be5fcfef8e5a7a",
+      "container": "mp3",
+      "durationSeconds": 95.128
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 26.2.mp3",
+      "bytes": 1693698,
+      "sha256": "456520e5194465c244ef0a9a317c05f6198cccc51604cfe959728fd415e8503b",
+      "container": "mp3",
+      "durationSeconds": 115.75
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 26.3.mp3",
+      "bytes": 1608004,
+      "sha256": "d3c70d6bfc955ec9e5cb343d1900cf6204692eaec1890320872a070cdde98c6f",
+      "container": "mp3",
+      "durationSeconds": 114.215
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 26.4.mp3",
+      "bytes": 2422491,
+      "sha256": "7ca7b76f1d955f889cc859ba2c5a1763289c8eaf511d5405f5853fbf8db0b0a5",
+      "container": "mp3",
+      "durationSeconds": 161.183
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 27.1.mp3",
+      "bytes": 2074467,
+      "sha256": "d1206f504698850ffa819439cbefd0b4f6f697ad83a65e91b4dc0c41294c5700",
+      "container": "mp3",
+      "durationSeconds": 141.734
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 27.2.mp3",
+      "bytes": 1516021,
+      "sha256": "9e6561dd26b86d87c7211afa38afa48c37b8bc465746a9ddc1354318608d2c31",
+      "container": "mp3",
+      "durationSeconds": 104.718
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 27.3.mp3",
+      "bytes": 1657773,
+      "sha256": "fcab4a163fdbb11d4f113029851ec6ff4a7fb5b5d308bbb924a1e4e64cd9e2bd",
+      "container": "mp3",
+      "durationSeconds": 109.556
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 27.4.mp3",
+      "bytes": 2226818,
+      "sha256": "0be378f8b77741680dd7baee50e192ff12aee666fb45ad745cfd8b4042f9646c",
+      "container": "mp3",
+      "durationSeconds": 142.404
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 28.1.mp3",
+      "bytes": 1553296,
+      "sha256": "26a7ec40a929006ddc139c1b6979b4b04fb626080237229ea7f060fbc789b381",
+      "container": "mp3",
+      "durationSeconds": 105.29
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 28.2.mp3",
+      "bytes": 2146056,
+      "sha256": "4de2a74a52739167b837795ccfdeed9c4c83fa779926f24c86f86f5af7c45da1",
+      "container": "mp3",
+      "durationSeconds": 130.347
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 28.3.mp3",
+      "bytes": 1196548,
+      "sha256": "3d6791696a3ec38ee80732254ab51fbab4273e805252077656334bad227417c3",
+      "container": "mp3",
+      "durationSeconds": 81.257
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 28.4.mp3",
+      "bytes": 1906533,
+      "sha256": "87753524346eae2dbae1cd26805b9e513641bd3888c0b8e5549fa599dae5fe86",
+      "container": "mp3",
+      "durationSeconds": 119.707
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 29.1.mp3",
+      "bytes": 696083,
+      "sha256": "c9231290e79ec529d82ebdd6118acd24f0de107983e6052790eec010ed2c3d9a",
+      "container": "mp3",
+      "durationSeconds": 62.385
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 29.2.mp3",
+      "bytes": 1365682,
+      "sha256": "16f693d5b53ac3918bd7b0c172889aee3406e8c46d9504cd8e2d521be7ec0f6a",
+      "container": "mp3",
+      "durationSeconds": 109.185
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 29.3.mp3",
+      "bytes": 1018112,
+      "sha256": "c756f8037d25caff5c0819dd8bba9c607a45d95834885bb4fbd3621506219eac",
+      "container": "mp3",
+      "durationSeconds": 89.451
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 29.4.mp3",
+      "bytes": 898112,
+      "sha256": "4232903d1d8a2eeaf5f343ea74dbef345acd12b76f60ee5467901527c6892f61",
+      "container": "mp3",
+      "durationSeconds": 75.725
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 30.1.mp3",
+      "bytes": 1035741,
+      "sha256": "1c83f0df0a8d7b5c917925b61fa239de9d370b587707b8ae84af5e3d80462f9c",
+      "container": "mp3",
+      "durationSeconds": 86.592
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 30.2.mp3",
+      "bytes": 2180206,
+      "sha256": "8e08f1f50ea7c700ef4183af600935fbfeadeebda248395566e9a4fa8ad96c30",
+      "container": "mp3",
+      "durationSeconds": 185.088
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 31.1.mp3",
+      "bytes": 859779,
+      "sha256": "c076e0eea42e53251f4e7e42682727ac293fc75a92386a3b3dd741665d3892be",
+      "container": "mp3",
+      "durationSeconds": 75.06
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 31.2.mp3",
+      "bytes": 1534830,
+      "sha256": "56ed54dada47e9860d225689fb0db1327e7dda13600b59bd70dbdf5a87c5afcf",
+      "container": "mp3",
+      "durationSeconds": 119.509
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 32.1.mp3",
+      "bytes": 1318947,
+      "sha256": "1d5281bc87438814121d36b9565b82bf51dfb732cd95f6b76b520821c57f97da",
+      "container": "mp3",
+      "durationSeconds": 113.533
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 32.2.mp3",
+      "bytes": 985029,
+      "sha256": "bfa2a3fbb9dc6bbeebb1a4eb11faa669d6f8c89ce6a18503bd372a917fbe781b",
+      "container": "mp3",
+      "durationSeconds": 78.88
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 32.3.mp3",
+      "bytes": 1472743,
+      "sha256": "d9547c327e4ce40e5fdec7c60ebbc8b4ebbab6dc67c787e8b0ad46b317fea07e",
+      "container": "mp3",
+      "durationSeconds": 129.386
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 33.1.mp3",
+      "bytes": 1764377,
+      "sha256": "82e10fa8862666a3eee718b6567b090d44fb6cf7bc77cb456c9a64dc629a9e75",
+      "container": "mp3",
+      "durationSeconds": 138.962
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 33.2.mp3",
+      "bytes": 1371031,
+      "sha256": "a42598f60c5bf001ab6d130bf22b92ca02cc7aa3df19404bc33589aa542845cf",
+      "container": "mp3",
+      "durationSeconds": 124.922
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 33.3.mp3",
+      "bytes": 1265942,
+      "sha256": "377675b99f699c4f8949845e8777bad0c4279ab9d8ba7c808007b083cd915737",
+      "container": "mp3",
+      "durationSeconds": 104.883
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 33.4.mp3",
+      "bytes": 1597025,
+      "sha256": "3dbac35ed5f46e4470a687c3dcb0fd47b4af0a52d832bdbc51f19c008be2a92e",
+      "container": "mp3",
+      "durationSeconds": 137.835
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 34.1.mp3",
+      "bytes": 993066,
+      "sha256": "3e32c2292f01c2649e8915d6ac9825bfc5a0c578c246268074c2cffb2da385b6",
+      "container": "mp3",
+      "durationSeconds": 96.527
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 34.2.mp3",
+      "bytes": 1977665,
+      "sha256": "9ef305f24227c2a7b7c30d2af4041614be79a5ab5928243eea29a1a5e4dba6b9",
+      "container": "mp3",
+      "durationSeconds": 151.968
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 35.1.mp3",
+      "bytes": 2090444,
+      "sha256": "32dd863334c14e04daca12e9a09d726d18dde20eb91b9f0bf361ca6d49749d67",
+      "container": "mp3",
+      "durationSeconds": 139.922
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 35.2.mp3",
+      "bytes": 1602295,
+      "sha256": "cff9879f721ac85fa95e716156bceae9964ce640a433f1e0d7636cbd88eeaae8",
+      "container": "mp3",
+      "durationSeconds": 104.187
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 35.3.mp3",
+      "bytes": 2103894,
+      "sha256": "f726394dd9018c7d7a8b9ea7d68c8b0b034765f2d35a4241e15c017e7b56eb93",
+      "container": "mp3",
+      "durationSeconds": 135.09
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 35.4.mp3",
+      "bytes": 1938139,
+      "sha256": "3a9e0049002168ae78fd1aff85e7b429fa6bfc700fe4bc12a72e936b54af7ecf",
+      "container": "mp3",
+      "durationSeconds": 122.211
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 36.1.mp3",
+      "bytes": 1436089,
+      "sha256": "d594200c81eb82c9d0c8999363e3176166b51402908177557e20a642b947f295",
+      "container": "mp3",
+      "durationSeconds": 92.223
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 36.2.mp3",
+      "bytes": 1540665,
+      "sha256": "8fdddaaeed461ac11309c086afc69b646c2aabd602a4cae18b9d8f9f3a95866a",
+      "container": "mp3",
+      "durationSeconds": 148.629
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 36.3.mp3",
+      "bytes": 1706940,
+      "sha256": "8d9c11829d1dc9e976d35ab31003b1066cc2dc53487bffbb6fecdc7f9f7e248b",
+      "container": "mp3",
+      "durationSeconds": 105.833
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 37.1.mp3",
+      "bytes": 1851413,
+      "sha256": "e465de2754b3015996ee8f2ccd13c3e78954419281ee4988767e7214cd9ae26c",
+      "container": "mp3",
+      "durationSeconds": 120.066
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 37.2.mp3",
+      "bytes": 2255223,
+      "sha256": "2abbe368f4ab4a9a9d0c9f16912b12da09fd6e69d85e8a955fed82f4135dbbf2",
+      "container": "mp3",
+      "durationSeconds": 141.792
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 37.3.mp3",
+      "bytes": 2443572,
+      "sha256": "1ed4a9758455effeca04dfafdc31c37b338a77aef437f599689a2575e57eeb0f",
+      "container": "mp3",
+      "durationSeconds": 159.175
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 37.4.mp3",
+      "bytes": 1985706,
+      "sha256": "bd5ba92ac302daea57da73c7b795e86e10ee4cb887594391ae916400f8c54435",
+      "container": "mp3",
+      "durationSeconds": 122.409
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 38.1.mp3",
+      "bytes": 1070333,
+      "sha256": "a52f01c3bf911def101483481b709f37a896bee6e8d2ec94b7bd13bde4e69a4b",
+      "container": "mp3",
+      "durationSeconds": 86.763
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 38.2.mp3",
+      "bytes": 1565359,
+      "sha256": "e1a702b511fe6e990ad29f86e4d449ed39dbc8ae8fe7e2da86dffa85870bf821",
+      "container": "mp3",
+      "durationSeconds": 123.636
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 38.3.mp3",
+      "bytes": 739358,
+      "sha256": "239645342f924d80322ce131825cc0c43cc969d68a685172cb3937a0b2e67585",
+      "container": "mp3",
+      "durationSeconds": 59.454
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 38.4.mp3",
+      "bytes": 1546335,
+      "sha256": "70861d9b3be49f3f0235b695edf8866992be14bc98cc266a3564ba7fa9580539",
+      "container": "mp3",
+      "durationSeconds": 119.988
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 39.1.mp3",
+      "bytes": 2387867,
+      "sha256": "87fa97a0fa557e79d6150ec1afb76807d47525080d7fde1c6cee3b5b86a81de9",
+      "container": "mp3",
+      "durationSeconds": 207.681
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 39.2.mp3",
+      "bytes": 2249505,
+      "sha256": "0ecea7afe78e07af66faf239d931884b5a0d5cf25596cf11437542adae85b7e1",
+      "container": "mp3",
+      "durationSeconds": 179.335
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 39.3.mp3",
+      "bytes": 1901127,
+      "sha256": "c49c2a53908ea457fb43dd4ee487eddb808c9042aed143af907302552b6b1ed0",
+      "container": "mp3",
+      "durationSeconds": 165.699
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 39.4.mp3",
+      "bytes": 1449407,
+      "sha256": "6998c06a939c507ad548b4a25160ecc4d3f5602c35348cbc1103c6e787c5aacb",
+      "container": "mp3",
+      "durationSeconds": 120.023
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 40.1.mp3",
+      "bytes": 1414303,
+      "sha256": "9b47ac9c561b8e6bb45ef3a6025c3fe7236a098bd4f9e66666b158d32b2c0c0f",
+      "container": "mp3",
+      "durationSeconds": 117.181
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 40.2.mp3",
+      "bytes": 1431687,
+      "sha256": "5cc3b0807160422a4e185caff3be0234c7fa5fbcc04dfedd66b0556b5a3277c1",
+      "container": "mp3",
+      "durationSeconds": 131.125
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 41.1.mp3",
+      "bytes": 1172670,
+      "sha256": "4f450fa3d793fd01876c17045a718e431ac54765cdb0c24418c43ab0abb3f510",
+      "container": "mp3",
+      "durationSeconds": 94.739
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 41.2.mp3",
+      "bytes": 1801341,
+      "sha256": "88734c5504504519bada8a6e29ba8d19cb0d58b3fb7f61edd7d18a75b6d05e0c",
+      "container": "mp3",
+      "durationSeconds": 147.089
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 41.3.mp3",
+      "bytes": 1604668,
+      "sha256": "e1fb42215b5caf47a268e66f07f84d66af10e0ac968f1bed97b59ad5de804980",
+      "container": "mp3",
+      "durationSeconds": 128.727
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 41.4.mp3",
+      "bytes": 1248309,
+      "sha256": "e009079bea154110181aad8c0b2ebf68b8371c53ca06949dc7c4fcfcafb626cc",
+      "container": "mp3",
+      "durationSeconds": 97.488
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 42.1.mp3",
+      "bytes": 1809127,
+      "sha256": "677d2fe61e15eada4120d066b3a80aa7f0c243da48f763948669558ae8340c84",
+      "container": "mp3",
+      "durationSeconds": 146.996
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 42.2.mp3",
+      "bytes": 2036556,
+      "sha256": "1b3a8305da9870d6daa76015a7f3833e89d94d5192c426bd1ef28df17508b263",
+      "container": "mp3",
+      "durationSeconds": 165.273
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 42.3.mp3",
+      "bytes": 2168437,
+      "sha256": "822421be2fff5326e5ae2fb4b4205068180c284b1de2a1e1d262fe7f46bdf148",
+      "container": "mp3",
+      "durationSeconds": 174.529
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 43.1.mp3",
+      "bytes": 1714991,
+      "sha256": "97ea4009d131c63fa9dc82bb7344a657fb4fd1e6027e16234ac5c6e9f1626682",
+      "container": "mp3",
+      "durationSeconds": 153.716
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 43.2.mp3",
+      "bytes": 2133381,
+      "sha256": "e9e93cef243b803a94cb83a28246203928e0fea6a331409b622bceea73bc56c5",
+      "container": "mp3",
+      "durationSeconds": 160.496
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 43.3.mp3",
+      "bytes": 1381917,
+      "sha256": "7085a32ef5ffab798d8a9f268deb775f125a8e68cfbed7c3230696e821778901",
+      "container": "mp3",
+      "durationSeconds": 118.793
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 43.4.mp3",
+      "bytes": 1263920,
+      "sha256": "1a72f8532fecfc026ddcc4560faca759986700eba7c0dbe9a5c7f01a702ad01b",
+      "container": "mp3",
+      "durationSeconds": 102.586
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 44.1.mp3",
+      "bytes": 1548299,
+      "sha256": "dbb57c1a565b871a3d1cef72ad1c91440aad5fe441114853cda5a3e41d761bb0",
+      "container": "mp4",
+      "durationSeconds": 95.387
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 44.2.mp3",
+      "bytes": 2521249,
+      "sha256": "ad11f50a327bc453e3b1046fd94034153cac70f7574c79bfd5e8a4ee95401127",
+      "container": "mp4",
+      "durationSeconds": 155.387
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 44.3.mp3",
+      "bytes": 1576950,
+      "sha256": "78184c9d36e7f3f5d82cc4adfe31aa682d593fa096e03229e5682ae5a6fb3007",
+      "container": "mp4",
+      "durationSeconds": 97.151
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 44.4.m4a",
+      "bytes": 1592786,
+      "sha256": "03d4f598f902175489debf60e8f15221a078f8aca994431e4c61fda99f844b8e",
+      "container": "mp4",
+      "durationSeconds": 98.127
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 45.1.mp3",
+      "bytes": 1678199,
+      "sha256": "d8265a957597730552a59bc46f468eab1dfb9d6e89faf9036503b9573b15acbe",
+      "container": "mp3",
+      "durationSeconds": 140.341
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 45.2.m4a",
+      "bytes": 2077017,
+      "sha256": "71f9b255027b80daed461871c7a886e79050dc5efb509cdb685374b0e747a6d3",
+      "container": "mp4",
+      "durationSeconds": 127.987
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 46.1.m4a",
+      "bytes": 2394691,
+      "sha256": "342d2bc7b2614e0f44ebf2f2e7885801bd305302fc1d920668eb7bbabe5156ce",
+      "container": "mp4",
+      "durationSeconds": 147.585
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 46.2.m4a",
+      "bytes": 2707204,
+      "sha256": "9d360dffb3397283c3d978668e09343615eecf67418a38bef5b51c19f5174702",
+      "container": "mp4",
+      "durationSeconds": 166.858
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 46.3.m4a",
+      "bytes": 1249433,
+      "sha256": "9206914915abe8f82ecbd13c9d10366016a1597484b7012ac3f1b01cd62899ff",
+      "container": "mp4",
+      "durationSeconds": 76.951
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 46.4.m4a",
+      "bytes": 1933152,
+      "sha256": "9702a36a3750f44458bc008bd1c7c48a795bfa953801b975ea1357437693d9c2",
+      "container": "mp4",
+      "durationSeconds": 119.118
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 47.1.mp3",
+      "bytes": 518309,
+      "sha256": "80b4ac8d2b26ce3de207890211fb067a5eff23f51747766059b6d75e24056cd0",
+      "container": "mp3",
+      "durationSeconds": 47.322
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 47.2.mp3",
+      "bytes": 2272465,
+      "sha256": "62f78778f841cdab1f70faac8e17dad8ec4250aa4da8bc0833ba6d752cbf6a3e",
+      "container": "mp3",
+      "durationSeconds": 188.639
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 47.3.mp3",
+      "bytes": 1608030,
+      "sha256": "ba0013971c8a59d03721f888b59fae9b11065fb81f45c730d3d3d00e3a7db1cf",
+      "container": "mp3",
+      "durationSeconds": 128.964
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 47.4.mp3",
+      "bytes": 1425963,
+      "sha256": "228acf150482365d9a3e86b077efdb1ae5b9ea5c1a74d8435998b574a7defc60",
+      "container": "mp3",
+      "durationSeconds": 127.57
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 48.1.mp3",
+      "bytes": 1834470,
+      "sha256": "8eb910b573b05623a702e84348274663edc868d028e725f171ecd103989a9b90",
+      "container": "mp3",
+      "durationSeconds": 151.394
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 48.2.mp3",
+      "bytes": 1533035,
+      "sha256": "b6769ce98c35c2cf9944ee0a2ff18f4e7ecbc6f505ca8ca4fccd8a59ffa58b7e",
+      "container": "mp3",
+      "durationSeconds": 138.112
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 48.3.mp3",
+      "bytes": 1850760,
+      "sha256": "f6b5926a70ea239c9acd6375020655771ef6d814b4d7e89e48036f8339d66978",
+      "container": "mp3",
+      "durationSeconds": 155.016
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD 48.4.mp3",
+      "bytes": 2060262,
+      "sha256": "89b4938abb6128375897ed2d885a566549a10581054263fe49dd82e244c59998",
+      "container": "mp3",
+      "durationSeconds": 163.236
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD MR1.1.mp3",
+      "bytes": 1487143,
+      "sha256": "a91629820dee68c3cb7381eee2754d52f2ded8d920e958646025ff622bad01b9",
+      "container": "mp3",
+      "durationSeconds": 126.92
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD MR1.2.mp3",
+      "bytes": 728643,
+      "sha256": "4d2dded0914126164d1eccd3f8ab960e13f14d15c221fcb1ed93244c716c650e",
+      "container": "mp3",
+      "durationSeconds": 63.948
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD MR1.3.mp3",
+      "bytes": 1510855,
+      "sha256": "5cc200bd864a70dce11e973572e63cd90709add400d94d87b11b097f496963a1",
+      "container": "mp3",
+      "durationSeconds": 115.45
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD MR1.4.mp3",
+      "bytes": 1414800,
+      "sha256": "945d00489b1ab375379c9829b034e90d01e4571edc933d84ea4340f8eb19e629",
+      "container": "mp3",
+      "durationSeconds": 118.793
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD MR2.1.mp3",
+      "bytes": 1371138,
+      "sha256": "12339396ad29e95b726b7614f21fdc4abc37bf324c5663ae8a2e020dc3e12fd3",
+      "container": "mp3",
+      "durationSeconds": 113.964
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD MR2.2.mp3",
+      "bytes": 2870474,
+      "sha256": "364244ab0815c75048fb3dec3ff372ecb175be2cdf104e0006ddf275dc3477b2",
+      "container": "mp3",
+      "durationSeconds": 228.624
+    },
+    {
+      "path": "JLPT-N4/listening/File nghe N4 ĐGQ/CD MR2.3.mp3",
+      "bytes": 1340750,
+      "sha256": "5753f65d299fb4fbbebcf059073171d2b10317c534c8d928be1c6f3dc0848cfc",
+      "container": "mp3",
+      "durationSeconds": 106.208
+    },
+    {
+      "path": "JLPT-N4/reading/Ebook Kanji N4.pdf",
+      "bytes": 20619191,
+      "sha256": "58d6e0fa2530e7866960f66774ec4bed60a9e0119720a6ac7758a8a6343fd639",
+      "container": "pdf",
+      "pages": 181
+    },
+    {
+      "path": "JLPT-N4/reading/N4 Đa giác quan.pdf",
+      "bytes": 21612230,
+      "sha256": "c13487a965ca4768d8e7d2767f3fbe3132a6b2648c35096daa22e041d5583b59",
+      "container": "pdf",
+      "pages": 350
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 10/CD10.1.mp3",
+      "bytes": 768670,
+      "sha256": "d9be09475a8ebcc0fc4448f1f68f887e3e769e4f98401d406547baedfa24867c",
+      "container": "mp3",
+      "durationSeconds": 31.709
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 10/CD10.2.mp3",
+      "bytes": 1241566,
+      "sha256": "aa850851030b99740a767b969d7927aabfb856f9938eee28888d63440d258a91",
+      "container": "mp3",
+      "durationSeconds": 51.413
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 11/CD11.1.mp3",
+      "bytes": 1732724,
+      "sha256": "ec121ba8f87cedf0e746f72cfea595286b132b31911c74a5d39e65339e7164a6",
+      "container": "mp3",
+      "durationSeconds": 71.837
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 11/CD11.2.mp3",
+      "bytes": 813022,
+      "sha256": "64e92ce4e72ec3ec6aad17f0f31f5d5527a9dbb248262c2bbc75ca13f216db91",
+      "container": "mp3",
+      "durationSeconds": 33.557
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 12/CD12.1.mp3",
+      "bytes": 2197210,
+      "sha256": "54628dd0b9bfbe1d21fcd0fe13728db365c84e6d11e5142e37dd448eb1bfc61a",
+      "container": "mp3",
+      "durationSeconds": 137.267
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 12/CD12.2.mp3",
+      "bytes": 2935756,
+      "sha256": "2b03cd38ca0722edec171831c84b09ce681a0e26ee07a1b008a3bf58ee604feb",
+      "container": "mp3",
+      "durationSeconds": 73.266
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 13/CD13.1.mp3",
+      "bytes": 1779552,
+      "sha256": "81999ac721f4d96a858994f0fc1b55680c901d6b5ff3fadaa75a32bdf1885fdf",
+      "container": "mp3",
+      "durationSeconds": 73.829
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 13/CD13.2.mp3",
+      "bytes": 2071584,
+      "sha256": "10b217389c2303a949e56dc4846c8027f19ee100ba0a24788a3780343cc0cdcb",
+      "container": "mp3",
+      "durationSeconds": 85.997
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 14/CD14.1.mp3",
+      "bytes": 450649,
+      "sha256": "3941ebcdd393b36589c2895b30dd1671728794f97eb39b0838065a86f8db98c4",
+      "container": "mp3",
+      "durationSeconds": 27.44
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 14/CD14.2.mp3",
+      "bytes": 361561,
+      "sha256": "87ec540377200e1ddd373dbbe4ecd3422e5f7171ddc1372ccfd77eb8eb922226",
+      "container": "mp3",
+      "durationSeconds": 21.872
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 15/CD15.1.mp3",
+      "bytes": 1921248,
+      "sha256": "639f795bbbfa156d6b92cc44e64561c832833377b99fd8a6e35ddcc8a7b902dc",
+      "container": "mp3",
+      "durationSeconds": 79.733
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 15/CD15.2.mp3",
+      "bytes": 1960416,
+      "sha256": "905d7dcdf2ddeac228157cecbe04981bb6004ea67de5d164e114b8251b3dba23",
+      "container": "mp3",
+      "durationSeconds": 81.365
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 16/CD16.1.mp3",
+      "bytes": 2354976,
+      "sha256": "863332ca0457f24e76d0dc4ba98f4cec7acdf01f114e5678d893803352a7b1a8",
+      "container": "mp3",
+      "durationSeconds": 97.805
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 16/CD16.2.mp3",
+      "bytes": 2193120,
+      "sha256": "64de9f881354e134a0a194d3550c72019a5020e06c1d190336752ae29abbb5c5",
+      "container": "mp3",
+      "durationSeconds": 91.061
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 17/CD17.1.mp3",
+      "bytes": 1834179,
+      "sha256": "f76f31821249f8254b293a2f0baf76ae24be826968f07823ce81774cf4134c2e",
+      "container": "mp3",
+      "durationSeconds": 113.912
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 17/CD17.2.mp3",
+      "bytes": 1538208,
+      "sha256": "e0b602c281bc9d96fe022490a7519cbe7126113170f03044df95f73ef0ccc031",
+      "container": "mp3",
+      "durationSeconds": 63.773
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 17/CD17.3.mp3",
+      "bytes": 5016192,
+      "sha256": "bb34f4f49bb4c3ef90a6fc3ca3ceb6a8a6d2a7ac398af4ec8a8fc2c4df3ca4eb",
+      "container": "mp3",
+      "durationSeconds": 125.283
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 18/CD18.1.mp3",
+      "bytes": 2240352,
+      "sha256": "efb6d3822d6ae8420d372ff8df5a8b0efe23e41ca8a90199bd1982b7d57f9ed4",
+      "container": "mp3",
+      "durationSeconds": 93.029
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 18/CD18.2.mp3",
+      "bytes": 2013402,
+      "sha256": "46d322620f01a3c8fff4dbe1f3016e508e13ce6e840c24a56525da4effa01a55",
+      "container": "mp3",
+      "durationSeconds": 83.573
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 19/CD19.1.mp3",
+      "bytes": 601056,
+      "sha256": "6d7bbf1f2d264ef7159afa14a7f1016e56825428f6bfa6507c4515a59bc2d08d",
+      "container": "mp3",
+      "durationSeconds": 24.725
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 19/CD19.2.mp3",
+      "bytes": 2429280,
+      "sha256": "1c85cbbeaab1298a933fb42a35978de614d150f4df7c6f4b7d68010c0d482bba",
+      "container": "mp3",
+      "durationSeconds": 100.901
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 19/CD19.3.mp3",
+      "bytes": 1042848,
+      "sha256": "893bd5802f9f0427f985886dc4844604a5cf072d65b2beac9b962eb476f4241e",
+      "container": "mp3",
+      "durationSeconds": 43.133
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 19/CD19.4.mp3",
+      "bytes": 2640672,
+      "sha256": "590d56d89c1439cb571ee99830a2ce85a4cfafa21aa98cfbc8264d9f64fd3040",
+      "container": "mp3",
+      "durationSeconds": 109.709
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 1/CD1.1.mp3",
+      "bytes": 841712,
+      "sha256": "7d1d00b0b54249247ce1f8f2c92b82a1b20747ed862ac40f55a4921b7362fc48",
+      "container": "mp3",
+      "durationSeconds": 34.589
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 1/CD1.2.mp3",
+      "bytes": 1775518,
+      "sha256": "f6e21ecf2c62856126b2547af4e95bbf6646bb49d78846b92d87ac602f317ce4",
+      "container": "mp3",
+      "durationSeconds": 73.661
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 1/CD1.3.mp3",
+      "bytes": 309659,
+      "sha256": "78cc06cd8ab131d74713354b4034a6467d9021ef588c5992403096cd03215e49",
+      "container": "mp3",
+      "durationSeconds": 18.8
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 20/CD20.1.mp3",
+      "bytes": 1755936,
+      "sha256": "d341d95839c8aa7202e90f82f01ceb80acb5dda38ad153b8aa87fba7dd28d217",
+      "container": "mp3",
+      "durationSeconds": 72.845
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 20/CD20.2.mp3",
+      "bytes": 4395012,
+      "sha256": "0939c2550d110c2012dc7a43deeb5ed2d5958018ebeeda11697d0adcbca0c284",
+      "container": "mp3",
+      "durationSeconds": 109.754
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 20/CD20.3.mp3",
+      "bytes": 1493280,
+      "sha256": "67f0cfa1fed7fc4c8c925166ab78f6bbb86db0e631543a0f7464420a7cb3698c",
+      "container": "mp3",
+      "durationSeconds": 61.901
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 21/CD21.1.mp3",
+      "bytes": 1811808,
+      "sha256": "f6cb7732ff5270213329d7a670fcedbeaca1ca01463f2147374e9fee442fb8b4",
+      "container": "mp3",
+      "durationSeconds": 75.173
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 21/CD21.2.mp3",
+      "bytes": 2819808,
+      "sha256": "db33c0b5819ff361bd0ee7ff4d97dd62df991f0c727b7d58863cfa5960c4ea50",
+      "container": "mp3",
+      "durationSeconds": 117.173
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 22/CD22.1.mp3",
+      "bytes": 2328480,
+      "sha256": "130c844cc48429139cae48df669eda431a6d3c1c1411ecb2ba6a01a612476167",
+      "container": "mp3",
+      "durationSeconds": 96.701
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 22/CD22.2.mp3",
+      "bytes": 2748384,
+      "sha256": "3fbab0fb8a17784544064813c3c5a93b08f83996c95ede2f29fb1c2018837768",
+      "container": "mp3",
+      "durationSeconds": 114.197
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 22/CD22.3.mp3",
+      "bytes": 1352160,
+      "sha256": "c720070aa8a2685c2f394597ab980d1c8f3a50ef64650313876dd58ff554cb11",
+      "container": "mp3",
+      "durationSeconds": 56.021
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 23/CD23.1.mp3",
+      "bytes": 2204064,
+      "sha256": "fec55e8287979c1cf14d4a5e6852c589de222790d1e70a01231f377f54693a28",
+      "container": "mp3",
+      "durationSeconds": 91.517
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 23/CD23.3.mp3",
+      "bytes": 2869920,
+      "sha256": "3b54ac324c0c443a371338ff767e5441bd904412d11fbe6e60833ccbbd5ab29e",
+      "container": "mp3",
+      "durationSeconds": 119.261
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 24/CD24.1.mp3",
+      "bytes": 651168,
+      "sha256": "9a6a1403928b3ad5b3076ae7ab0feab8bcfb21af78b79d4f9c37d96ccc72720b",
+      "container": "mp3",
+      "durationSeconds": 26.813
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 24/CD24.2.mp3",
+      "bytes": 2275488,
+      "sha256": "44bc98adcf6407745d30c836c194581b6b426a0abbfa736a0300af0ebcf40367",
+      "container": "mp3",
+      "durationSeconds": 94.493
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 25/CD25.1.mp3",
+      "bytes": 2681568,
+      "sha256": "d6e12528f9b5a5670cc1d2e1b961b51cdb5b88c4461ec55c7e0eecf714a26865",
+      "container": "mp3",
+      "durationSeconds": 111.413
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 25/CD25.2.mp3",
+      "bytes": 4467168,
+      "sha256": "cfa0917538c597e6c5444e399b0ace9acd13b3ef9fa3261204cf60630fb9d978",
+      "container": "mp3",
+      "durationSeconds": 185.813
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 2/CD2.1.mp3",
+      "bytes": 464542,
+      "sha256": "8aa555451b52204f91e8032fd3c615a7559c1216d1b4937f1da65cb21b8a0cfd",
+      "container": "mp3",
+      "durationSeconds": 19.037
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 2/CD2.2.mp3",
+      "bytes": 575710,
+      "sha256": "d3753cf3bc8a9f92f2bf1d9a4002422d153228fbc6b19bb3c365c24159afe008",
+      "container": "mp3",
+      "durationSeconds": 23.669
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 2/CD2.3",
+      "bytes": 92516157,
+      "sha256": "3bcbce53143588945e21832f033f6045a304341d8ef4d75ee80e4b93f9fbb711",
+      "container": "mp4",
+      "durationSeconds": 159.189
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 2/第2課.m4a",
+      "bytes": 1058417,
+      "sha256": "89d5193b8f687cd9e9180a2c87d5566ba66bee6f80871f2f482b672b9d5b6b8d",
+      "container": "mp4",
+      "durationSeconds": 127.381
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 3/CD3.1.mp3",
+      "bytes": 1508830,
+      "sha256": "3ce6eb5c7cda0efe06b829243e3266b565df4855a78ccf3f7038eb8d3483e7de",
+      "container": "mp3",
+      "durationSeconds": 62.549
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 3/CD3.2.mp3",
+      "bytes": 854494,
+      "sha256": "2aba90e7a97ba236b848d3c98560c044d47f462870546b6300b2daf3739a663e",
+      "container": "mp3",
+      "durationSeconds": 35.285
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 3/CD3.3.mp3",
+      "bytes": 1890718,
+      "sha256": "66a049ae9fca9cf7978832b9cdd3fc4a1123d407b4204cefa1296dbf50c7a493",
+      "container": "mp3",
+      "durationSeconds": 78.461
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 3/第３課.m4a",
+      "bytes": 1038562,
+      "sha256": "58f6271b4714d2b48633042ebc781f87bc1bdbfdfcb9c565ef5e4d8239961e60",
+      "container": "mp4",
+      "durationSeconds": 125.205
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 4/CD4.1.mp3",
+      "bytes": 1379703,
+      "sha256": "ad8af97b665667a1c1368171444ced22a6f4a64a072a933f19d54c9e9b1c7e2b",
+      "container": "mp3",
+      "durationSeconds": 57.206
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 4/CD4.2.mp3",
+      "bytes": 2255326,
+      "sha256": "81cbafeaa6055d73487ce1602d071623c73aa9977a2c9f1f19674a2a6f472708",
+      "container": "mp3",
+      "durationSeconds": 93.653
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 5/CD5.1.mp3",
+      "bytes": 1618846,
+      "sha256": "c7f5044dbd90e235d55184d3e516bb342fc305ad17073ca462ea43f4c94595fe",
+      "container": "mp3",
+      "durationSeconds": 67.133
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 5/CD5.2.mp3",
+      "bytes": 2062942,
+      "sha256": "ea816ff031050c40f704e29ec6661fc141bf29df1a2528d31d2ec00c8d378b3b",
+      "container": "mp3",
+      "durationSeconds": 85.637
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 6/CD 6.1.mp3",
+      "bytes": 2615424,
+      "sha256": "c852644ff21d55c625b5e2f42975c2a56e298820677093f4025487f54fa15f2e",
+      "container": "mp3",
+      "durationSeconds": 65.384
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 6/CD6.2.mp3",
+      "bytes": 605086,
+      "sha256": "aa0b54de9d5f648018924e59e8605cae50561513b31707cecffbe9bd8e7d9e9f",
+      "container": "mp3",
+      "durationSeconds": 24.893
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 7/CD7.1.mp3",
+      "bytes": 2328480,
+      "sha256": "be02deab74172b0d893d4486a205745d3325402dc39a44dc4fdac284068e295c",
+      "container": "mp3",
+      "durationSeconds": 96.701
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 7/CD7.2.mp3",
+      "bytes": 1466784,
+      "sha256": "c9f3c045def46f23f45c702ee837b4a1eaae74ca03eb0062f48541fb28c82ae8",
+      "container": "mp3",
+      "durationSeconds": 60.797
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 8/CD8.1.mp3",
+      "bytes": 2359468,
+      "sha256": "8176cf761e143981ed7cbaebdc15701f0dae2683aac551d32ac8ad7bf76ee9d9",
+      "container": "mp3",
+      "durationSeconds": 58.859
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 8/CD8.2.mp3",
+      "bytes": 947298,
+      "sha256": "eea2f1cf6f7ea20488169f5aca084b41aae1f1e2f22e44fa96828d3aae0bf075",
+      "container": "mp3",
+      "durationSeconds": 58.424
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 9/CD9.1.mp3",
+      "bytes": 2408544,
+      "sha256": "74aa7e090f42a7f9025f58895854e5e3ebcf480444949496f604524013cc7c4e",
+      "container": "mp3",
+      "durationSeconds": 100.037
+    },
+    {
+      "path": "JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 9/CD9.2.mp3",
+      "bytes": 2454048,
+      "sha256": "3d15e4a18e16d4b5c6a1b34c057d4dc5ec495ecaf3f19444e9163b4af2657b1c",
+      "container": "mp3",
+      "durationSeconds": 101.933
+    },
+    {
+      "path": "JLPT-N5/reading/EBOOK KANJI N5 MỚI.pdf",
+      "bytes": 34103752,
+      "sha256": "294791704b26f9215396f1538ad6b8c1a56e1160481891dee5e2e7d1b48be233",
+      "container": "pdf",
+      "pages": 133
+    },
+    {
+      "path": "JLPT-N5/reading/N5 Đa Giác Quan.pdf",
+      "bytes": 117547565,
+      "sha256": "0ee72e658b27d76f4541074927be139771f70134826c89e7b88ab5d1f78a6190",
+      "container": "pdf",
+      "pages": 321
+    }
+  ]
+}
