@@ -67,6 +67,27 @@ Trạng thái dùng: Todo, InProgress, Blocked, Done. Một tuần chỉ Done kh
 
 ## Nhật ký bàn giao
 
+### Sửa bụi mực đi theo ký tự đang nhập — 2026-12-09
+
+- Theo phản hồi người dùng: bỏ vị trí cố định cuối ô và throttle 70ms; mỗi input event phát bụi tại ký tự đang sửa. Helper input-caret tính font/padding/scrollLeft/focus scale; dùng selectionStart cho text/password, diff vùng thay đổi cho email vì native email không công khai caret. Ký tự giống nhau lặp trong email có thể khiến vị trí suy ra gần đúng; không đổi type=email hay validation để lấy caret. Password ẩn đo dấu che; FX chỉ nhận tọa độ.
+- Build và lint đạt; **15/15 UI foundation tests với API mô phỏng đạt**. Case mới theo dõi tọa độ hạt thực tế trên canvas, kiểm gõ nhanh vẫn phát hạt cho từng lần nhập, vị trí gõ cuối dòng và chèn giữa email. Reduced motion/form/axe/responsive/role/admin tiếp tục đạt. Không chạy API/PostgreSQL hoặc Google live trong lượt sửa motion này.
+- Cập nhật design-system và README motion. Không thay auth/API/theme hoặc tiến độ ticket; chưa commit/push.
+
+### Điều chỉnh đúng motion Sakura UI cho auth controls — 2026-12-09
+
+- Người dùng làm rõ muốn tương tác như AnimeInput/AnimeButton của @dylanzm/sakura-ui. Đã xem source package 0.2.0, tái sử dụng Fx engine và spring helpers theo MIT (giữ LICENSE); thêm Motion 15.0.1 cùng lockfile. Không chạy CLI hoặc thêm Tailwind/theme reset.
+- Input/PasswordInput: phóng spring khi focus, bụi mực khi gõ, rung và ドキッ khi mới có lỗi. Button Google/gửi form bật squash khi nhấn và burst/chữ Nhật ドン/カチッ; nút mắt giữ gọn. FxProvider/canvas dùng palette Kotoba và tự dọn RAF/listener khi unmount; reduced motion tắt spring và hạt, đổi setting giữa phiên cũng dọn hạt. Hiệu ứng không đọc/vẽ nội dung mật khẩu.
+- Build và lint deny-warnings đạt; **14/14 Playwright foundation tests với API mô phỏng đạt**, gồm 2 cases mới đo transform/canvas khi motion bật/tắt và chuyển reduced motion trong phiên. Đã xem screenshot motion; các kiểm tra responsive/axe/form/role/admin tiếp tục đạt. Không chạy lại API/PostgreSQL/Google live trong lượt motion này; kết quả Chrome API 1/1 của lượt component trước vẫn là kết quả riêng.
+- Giữ theme Shiba, lời chào Nhật ngữ và luồng auth/roles hiện tại. Tài liệu design-system và README nguồn motion đã cập nhật. Chưa commit/push; không bắt đầu tuần 3.
+
+### Component input và button cho đăng nhập/đăng ký — 2026-12-09
+
+- Theo yêu cầu người dùng: thêm shared Input/PasswordInput cho tên hiển thị, email và mật khẩu; icon nét mảnh, label/hint/error liên kết bằng aria-describedby, focus rõ ràng và nút mắt hiện/ẩn. Giữ theme Góc bàn học, Shiba, gió và lời chào Nhật ngữ.
+- Chuẩn hóa nút Google, gửi form và hiện/ẩn bằng shared Button; busy có vòng chờ trang trí, khóa thao tác khi gửi. Giữ native autocomplete/validation/FormData, lỗi và luồng xác thực hiện có; không đổi API, database hoặc roles.
+- Kiểm chứng: frontend build và lint deny-warnings đạt; **12/12 Playwright foundation tests với API mô phỏng đạt**, gồm case mới kiểm giá trị khi hiện/ẩn mật khẩu, lỗi email, busy và kết quả đăng ký. Login kiểm 320/375/768/1440px, axe và bàn phím. Chrome HTTPS BrowserAuthUiTests với API/PostgreSQL thử nghiệm riêng đạt **1/1** (Google provider giả, không phải Google live). Đã xem ảnh login desktop/mobile do kiểm thử tạo.
+- Lượt chạy API đầu tiên không kết nối được PostgreSQL vì container đang dừng; đã khởi động lại đúng kotoba-postgres-1 rồi chạy lại đạt. Không migration hoặc seed tài khoản dev trong lượt này.
+- Cập nhật docs/design/design-system.md để tái sử dụng Input/PasswordInput/Button. Chưa commit/push; frontend dev/preview thử nghiệm đã dừng, không có listener 5173/5174/4173 sau kiểm tra. KOT-01–09 vẫn Done; chưa bắt đầu tuần 3.
+
 ### Dọn file trùng và output tạm theo yêu cầu — 2026-12-09
 
 - Người dùng yêu cầu dọn file rác sau khi phát hiện hai dotnet-tools.json. Xóa bản trùng .config/dotnet-tools.json (agent thêm ở KOT-09); giữ manifest root có từ KOT-02, dotnet-ef 10.0.15. CI/README/ci.md dùng rõ dotnet tool restore --tool-manifest dotnet-tools.json.

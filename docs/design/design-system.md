@@ -39,11 +39,17 @@ Bright colors dùng cho minh họa; chữ/nút dùng tone đậm để dễ đ�
 
 ```tsx
 import { Button } from './shared/ui/Button'
+import { Input, PasswordInput } from './shared/ui/Input'
 import { Feedback, LoadingState, EmptyState } from './shared/ui/Feedback'
 
 <Button variant="primary" type="submit" busy={saving}>
   {saving ? 'Đang lưu…' : 'Lưu thay đổi'}
 </Button>
+<Input id="email" name="email" label="Email" type="email" icon="email"
+  autoComplete="username" required error={errors.email} />
+<PasswordInput id="password" name="password" label="Mật khẩu"
+  autoComplete="current-password" required error={errors.password}
+  hint="Dùng mật khẩu bạn đã tạo với Kotoba." />
 <Feedback kind="error">Chưa lưu được. Hãy kiểm tra rồi thử lại.</Feedback>
 <LoadingState>Đang tải tài khoản…</LoadingState>
 <EmptyState title="Chưa có kết quả" action={<Button onClick={reload}>Tải lại</Button>}>
@@ -52,6 +58,12 @@ import { Feedback, LoadingState, EmptyState } from './shared/ui/Feedback'
 ```
 
 Button mặc định type=button/variant=quiet, busy vô hiệu thao tác và có aria-busy; variant custom cho nút Google. Link điều hướng vẫn dùng Link/NavLink hoặc anchor, không dùng Button giả link. Feedback info là role=status, error là role=alert; error summary có thể nhận ref và focusable. Không lặp cùng một câu ở cả live-region cha và con.
+
+Input dùng chung label, icon email/user/lock, hint và error; tự nối aria-describedby theo id-help/id-error, giữ native name/ref/validation/autocomplete và FormData. PasswordInput quản lý hiện/ẩn riêng, nút mắt có aria-pressed/aria-controls và mặc định type=button. Các input không dùng state cho từng ký tự. Button busy có vòng chờ trang trí aria-hidden; chữ vẫn mô tả thao tác, tôn trọng reduced motion. Form đăng nhập/đăng ký dùng các component này; nút và field bị khóa khi đang gửi để tránh gửi lặp.
+
+Motion theo Sakura UI 0.2.0: input spring khi focus, bụi mực khi gõ, rung/ドキッ khi mới có lỗi; Button `effects` bật squash/burst/ドン hoặc カチッ (Google và submit). Nút mắt không bật burst. FxProvider tại main quản lý canvas trang trí; reduced motion tắt cả canvas và spring, kể cả khi đổi cài đặt lúc đang mở trang. Dùng Motion 15.0.1 và source MIT trong `src/shared/ui/sakura`, không thêm Tailwind hoặc thay theme. Chi tiết nguồn và các điều chỉnh ở README cùng thư mục.
+
+Bụi mực theo vị trí ký tự đang sửa, không neo vào cuối ô: đo font/padding, trừ scrollLeft và tính scale khi focus; mỗi input event có hạt, không throttle 70ms. Native email không có selectionStart nên suy ra vùng thay đổi từ giá trị trước/sau; text/password dùng caret native. Mật khẩu đang ẩn được đo bằng dấu che, particle engine chỉ nhận tọa độ.
 
 ## Layout và navigation
 

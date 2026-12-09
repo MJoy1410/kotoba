@@ -5,13 +5,16 @@ import '@fontsource-variable/nunito'
 import { authSession } from './features/auth/auth-session'
 import './index.css'
 import App from './App.tsx'
+import { FxProvider } from './shared/ui/sakura/FxProvider'
 
 void authSession.initialize()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <FxProvider>
+        <App />
+      </FxProvider>
     </BrowserRouter>
   </StrictMode>,
 )

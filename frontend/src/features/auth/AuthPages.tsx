@@ -15,6 +15,7 @@ import { useAuth } from './use-auth'
 import { StudyScene, StudyAmbience, StudyControls } from './StudyScene'
 import { Brand } from '../../shared/ui/Brand'
 import { Button } from '../../shared/ui/Button'
+import { Input, PasswordInput } from '../../shared/ui/Input'
 import { Feedback, LoadingState } from '../../shared/ui/Feedback'
 
 function GoogleIcon() {
@@ -207,7 +208,6 @@ export function AuthPage({
   const [errors, setErrors] = useState<FieldErrors>({})
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState<'email' | 'google' | null>(null)
-  const [visible, setVisible] = useState(false)
   const registered = (location.state as { registered?: boolean } | null)
     ?.registered
   useEffect(() => {
@@ -335,9 +335,11 @@ export function AuthPage({
         )}
         <Button
           className="google-button"
+          effects
           variant="custom"
           type="button"
           onClick={google}
+          busy={busy === 'google'}
           disabled={busy !== null}
         >
           <GoogleIcon />
@@ -353,93 +355,56 @@ export function AuthPage({
           aria-busy={busy === 'email'}
         >
           {registering && (
-            <div className="field">
-              <label htmlFor="displayName">Tên hiển thị</label>
-              <input
-                id="displayName"
-                name="displayName"
-                autoComplete="nickname"
-                maxLength={100}
-                required
-                aria-invalid={!!errors.displayName}
-                aria-describedby={
-                  errors.displayName ? 'displayName-error' : undefined
-                }
-                disabled={busy !== null}
-              />
-              {errors.displayName && (
-                <p className="field-error" id="displayName-error">
-                  {errors.displayName}
-                </p>
-              )}
-            </div>
-          )}
-          <div className="field">
-            <label htmlFor="email">Email</label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="username"
-              inputMode="email"
-              spellCheck={false}
-              autoCapitalize="none"
-              maxLength={256}
+            <Input
+              id="displayName"
+              name="displayName"
+              label="Tên hiển thị"
+              icon="user"
+              autoComplete="nickname"
+              maxLength={100}
               required
-              aria-invalid={!!errors.email}
-              aria-describedby={errors.email ? 'email-error' : undefined}
+              error={errors.displayName}
               disabled={busy !== null}
             />
-            {errors.email && (
-              <p className="field-error" id="email-error">
-                {errors.email}
-              </p>
-            )}
-          </div>
-          <div className="field">
-            <label htmlFor="password">Mật khẩu</label>
-            <div className="password-input">
-              <input
-                id="password"
-                name="password"
-                type={visible ? 'text' : 'password'}
-                autoComplete={registering ? 'new-password' : 'current-password'}
-                minLength={registering ? 15 : undefined}
-                maxLength={128}
-                required
-                aria-invalid={!!errors.password}
-                aria-describedby={
-                  errors.password
-                    ? 'password-error password-help'
-                    : 'password-help'
-                }
-                disabled={busy !== null}
-              />
-              <button
-                type="button"
-                className="password-toggle"
-                onClick={() => setVisible(!visible)}
-                aria-pressed={visible}
-                aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
-                disabled={busy !== null}
-              >
-                {visible ? 'Ẩn' : 'Hiện'}
-              </button>
-            </div>
-            <p className="field-hint" id="password-help">
-              {registering
+          )}
+          <Input
+            id="email"
+            name="email"
+            label="Email"
+            icon="email"
+            type="email"
+            autoComplete="username"
+            inputMode="email"
+            spellCheck={false}
+            autoCapitalize="none"
+            maxLength={256}
+            required
+            error={errors.email}
+            disabled={busy !== null}
+          />
+          <PasswordInput
+            key={mode}
+            id="password"
+            name="password"
+            label="Mật khẩu"
+            autoComplete={registering ? 'new-password' : 'current-password'}
+            minLength={registering ? 15 : undefined}
+            maxLength={128}
+            required
+            error={errors.password}
+            disabled={busy !== null}
+            hint={
+              registering
                 ? 'Từ 15 đến 128 ký tự. Bạn có thể dùng một cụm từ dễ nhớ.'
-                : 'Dùng mật khẩu bạn đã tạo với Kotoba.'}
-            </p>
-            {errors.password && (
-              <p className="field-error" id="password-error">
-                {errors.password}
-              </p>
-            )}
-          </div>
-          <button
-            className="button primary submit-button"
+                : 'Dùng mật khẩu bạn đã tạo với Kotoba.'
+            }
+          />
+          <Button
+            variant="primary"
+            className="submit-button"
+            effects
             type="submit"
+            busy={busy === 'email'}
             disabled={busy !== null}
           >
             {busy === 'email'
@@ -449,7 +414,7 @@ export function AuthPage({
               : registering
                 ? 'Tạo tài khoản'
                 : 'Đăng nhập'}
-          </button>
+          </Button>
         </form>
         <p className="auth-switch">
           {registering ? 'Bạn đã có tài khoản?' : 'Bạn mới đến Kotoba?'}{' '}
