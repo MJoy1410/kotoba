@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { authSession } from './auth-session'
-import { Brand } from './AuthPages'
+import { MemberNavigation } from '../../shared/layout/MemberNavigation'
+import { Button } from '../../shared/ui/Button'
+import { Feedback, EmptyState } from '../../shared/ui/Feedback'
 import { AuthError } from './types'
 import { useAuth } from './use-auth'
 
 export function MemberLayout() {
   const { user, message } = useAuth()
+  const { pathname } = useLocation()
+  const canAdmin =
+    !!user?.roles.includes('Admin') && user.permissions.includes('users.manage')
+  const inAdmin = canAdmin && pathname.startsWith('/admin/')
   const [busy, setBusy] = useState(false)
   async function logout() {
     setBusy(true)
@@ -21,24 +27,27 @@ export function MemberLayout() {
   }
   return (
     <div className="member-layout">
-      <header className="member-header">
-        <Brand />
-        <nav aria-label="Điều hướng chính">
-          <NavLink to="/learn">Góc học tập</NavLink>
-          <NavLink to="/account">Tài khoản</NavLink>
-        </nav>
-        <button className="button quiet" onClick={logout} disabled={busy}>
-          {busy ? 'Đang đăng xuất…' : 'Đăng xuất'}
-        </button>
-      </header>
-      <main id="main" tabIndex={-1} className="member-main">
-        {message && (
-          <p className="form-notice" role="status">
-            {message}
-          </p>
+      <MemberNavigation
+        key={pathname}
+        admin={canAdmin}
+        busy={busy}
+        onLogout={logout}
+      />
+      <div className={`member-body ${inAdmin ? 'is-admin' : ''}`}>
+        {inAdmin && (
+          <aside className="admin-sidebar">
+            <p>Quản trị Kotoba</p>
+            <nav aria-label="Điều hướng quản trị">
+              <NavLink to="/admin/users">Tài khoản người dùng</NavLink>
+              <Link to="/learn">Về góc học tập</Link>
+            </nav>
+          </aside>
         )}
-        <Outlet />
-      </main>
+        <main id="main" tabIndex={-1} className="member-main">
+          {message && <Feedback>{message}</Feedback>}
+          <Outlet />
+        </main>
+      </div>
       <footer className="member-footer">
         <span translate="no">Kotoba</span>
         <span>Học từng chút, hiểu thêm mỗi ngày.</span>
@@ -65,21 +74,23 @@ export function LearningPage() {
         </h1>
         <p>Góc học tiếng Nhật của bạn đã có một chỗ riêng.</p>
       </div>
-      <section className="learning-empty" aria-labelledby="empty-title">
-        <div className="empty-kana" lang="ja" aria-hidden="true">
-          あ
-        </div>
-        <div>
-          <h2 id="empty-title">Bài học đang được chuẩn bị</h2>
-          <p>
-            Khi nội dung được xuất bản, bạn sẽ tìm thấy bài học, từ vựng và bài
-            luyện tập tại đây.
-          </p>
+      <EmptyState
+        className="learning-empty"
+        title="Bài học đang được chuẩn bị"
+        illustration={
+          <div className="empty-kana" lang="ja">
+            あ
+          </div>
+        }
+        action={
           <Link className="text-link" to="/account">
             Xem tài khoản của bạn
           </Link>
-        </div>
-      </section>
+        }
+      >
+        Khi nội dung được xuất bản, bạn sẽ tìm thấy bài học, từ vựng và bài
+        luyện tập tại đây.
+      </EmptyState>
       <p className="member-note">
         Hôm nay, bạn đã bắt đầu bằng việc tạo một nơi để học.
       </p>
@@ -170,13 +181,9 @@ export function AccountPage() {
               </dd>
             </div>
           </dl>
-          <button
-            className="button secondary"
-            onClick={check}
-            disabled={busy !== null}
-          >
+          <Button variant="secondary" onClick={check} disabled={busy !== null}>
             {busy === 'check' ? 'Đang kiểm tra…' : 'Kiểm tra phiên'}
-          </button>
+          </Button>
         </section>
         <section className="account-card" aria-labelledby="link-title">
           <h2 id="link-title">Liên kết Google</h2>

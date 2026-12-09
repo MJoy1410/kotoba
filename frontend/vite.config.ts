@@ -3,7 +3,7 @@ import { defineConfig } from 'vite'
 import { readFileSync } from 'node:fs'
 
 // https://vite.dev/config/
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, isPreview }) => ({
   plugins: [
     react(),
     {
@@ -37,7 +37,7 @@ export default defineConfig(({ command }) => ({
   ],
   server: {
     https:
-      command === 'serve'
+      command === 'serve' && !isPreview
         ? {
             cert: readFileSync(
               new URL('./.certs/localhost.pem', import.meta.url),

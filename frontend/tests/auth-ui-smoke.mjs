@@ -72,6 +72,8 @@ try {
   context.on('request', (request) => {
     if (request.url() === api + '/api/auth/refresh') coldRefreshes++
   })
+  // Install before navigation so timers created by React use the controlled clock.
+  await page.clock.install({ time: new Date(2026, 11, 9, 4, 59, 50) })
   await page.goto(origin + '/learn')
   await expect(loginHeading(page)).toBeVisible()
   assert.equal(new URL(page.url()).pathname, '/login')
@@ -81,6 +83,72 @@ try {
     1,
     'StrictMode must not duplicate the initial refresh.',
   )
+  stage = 'Japanese greetings and accessible study ambience'
+  const greetings = [
+    [4, 59, 'night', '夜更かししすぎないでね'],
+    [5, 0, 'morning', 'おはようございます'],
+    [10, 59, 'morning', 'おはようございます'],
+    [11, 0, 'noon', 'こんにちは'],
+    [13, 59, 'noon', 'こんにちは'],
+    [14, 0, 'afternoon', 'こんにちは'],
+    [17, 59, 'afternoon', 'こんにちは'],
+    [18, 0, 'evening', 'こんばんは'],
+    [21, 59, 'evening', 'こんばんは'],
+    [22, 0, 'night', '夜更かししすぎないでね'],
+  ]
+  for (const [hour, minute, period, text] of greetings) {
+    await page.clock.setSystemTime(new Date(2026, 11, 9, hour, minute))
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+    await expect(page.locator('.time-greeting')).toHaveAttribute(
+      'data-period',
+      period,
+    )
+    await expect(page.locator('.time-greeting span')).toHaveText(text)
+  }
+  await page.clock.setSystemTime(new Date(2026, 11, 9, 10, 59, 50))
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await page.clock.runFor(31_000)
+  await expect(page.locator('.time-greeting')).toHaveAttribute(
+    'data-period',
+    'noon',
+  )
+  await expect(
+    page.getByRole('button', {
+      name: 'Hiệu ứng đã tắt theo cài đặt giảm chuyển động',
+    }),
+  ).toBeDisabled()
+  assert.equal(
+    await page
+      .locator('.bell-swing')
+      .evaluate((el) => getComputedStyle(el).animationName),
+    'none',
+  )
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page
+    .getByRole('button', { name: 'Tắt hiệu ứng gió', exact: true })
+    .click()
+  assert.equal(
+    await page
+      .locator('.bell-swing')
+      .evaluate((el) => getComputedStyle(el).animationPlayState),
+    'paused',
+  )
+  await page
+    .getByRole('button', { name: 'Bật hiệu ứng gió', exact: true })
+    .click()
+  assert.equal(
+    await page
+      .locator('.bell-swing')
+      .evaluate((el) => getComputedStyle(el).animationPlayState),
+    'running',
+  )
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.clock.setSystemTime(new Date())
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await page.clock.resume()
+  await expect(page.locator('.study-shiba')).toBeVisible()
+  await page.locator('.study-shiba').evaluate((image) => image.decode())
+  await page.evaluate(() => document.fonts.ready)
   await page.screenshot({
     path: path.join(artifacts, 'login-desktop.png'),
     fullPage: true,
@@ -373,10 +441,24 @@ try {
     }),
   ).toBeVisible()
   await pendingPage.goBack()
-  await expect(pendingPage.getByRole('heading', { name: 'Hoàn tất đăng nhập Google', exact: true })).toBeVisible()
+  await expect(
+    pendingPage.getByRole('heading', {
+      name: 'Hoàn tất đăng nhập Google',
+      exact: true,
+    }),
+  ).toBeVisible()
   // Exercise the persisted pageshow handler even when the test browser disables native BFCache.
-  await pendingPage.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
-  await expect(pendingPage.getByRole('heading', { name: 'Hoàn tất đăng nhập Google', exact: true })).toBeVisible()
+  await pendingPage.evaluate(() =>
+    window.dispatchEvent(
+      new PageTransitionEvent('pageshow', { persisted: true }),
+    ),
+  )
+  await expect(
+    pendingPage.getByRole('heading', {
+      name: 'Hoàn tất đăng nhập Google',
+      exact: true,
+    }),
+  ).toBeVisible()
   assert.equal(pendingRefreshes, 0)
   const pendingPeer = await pending.newPage()
   attach(pendingPeer)

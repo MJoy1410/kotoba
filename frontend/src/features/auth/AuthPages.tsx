@@ -12,22 +12,10 @@ import { authSession, safeReturnTo } from './auth-session'
 import { AuthError } from './types'
 import type { FieldErrors } from './types'
 import { useAuth } from './use-auth'
-
-export function Brand() {
-  return (
-    <Link className="wordmark" to="/" aria-label="Kotoba, trang chủ">
-      <span className="brand-stamp" lang="ja" aria-hidden="true">
-        学
-      </span>
-      <span translate="no">
-        kotoba
-        <span className="brand-kana" lang="ja">
-          ことば
-        </span>
-      </span>
-    </Link>
-  )
-}
+import { StudyScene, StudyAmbience, StudyControls } from './StudyScene'
+import { Brand } from '../../shared/ui/Brand'
+import { Button } from '../../shared/ui/Button'
+import { Feedback, LoadingState } from '../../shared/ui/Feedback'
 
 function GoogleIcon() {
   return (
@@ -53,45 +41,24 @@ function GoogleIcon() {
 }
 
 function AuthLayout({ children }: { children: ReactNode }) {
+  const [motionPaused, setMotionPaused] = useState(false)
   return (
-    <div className="auth-layout">
-      <aside className="auth-story" aria-label="Cùng Kotoba học tiếng Nhật">
+    <div className="auth-layout study-layout" data-motion-paused={motionPaused}>
+      <header className="study-header">
         <Brand />
-        <div className="story-copy">
-          <p className="japanese-greeting" lang="ja">
-            こんにちは！
-          </p>
-          <p className="story-title">
-            Mỗi ngày,
-            <br />
-            thêm một chút
-            <br />
-            tiếng Nhật.
-          </p>
-          <p>
-            Một nơi cho những từ mới,
-            <br />
-            và cả những lần bắt đầu lại.
-          </p>
-        </div>
-        <div className="word-cards" aria-hidden="true">
-          <div className="word-card card-back">
-            <span lang="ja">あ</span>
-          </div>
-          <div className="word-card card-front">
-            <span className="card-reading" lang="ja">
-              ことば
-            </span>
-            <span className="card-kanji" lang="ja">
-              言葉
-            </span>
-            <span className="card-rule" />
-            <span>kotoba · lời nói, ngôn từ</span>
-          </div>
-          <span className="card-spark spark-one" />
-          <span className="card-spark spark-two" />
-        </div>
-        <p className="story-foot">Học từng chút. Hiểu thêm mỗi ngày.</p>
+        <StudyControls
+          paused={motionPaused}
+          onToggle={() => setMotionPaused((value) => !value)}
+        />
+      </header>
+      <StudyAmbience />
+      <aside className="study-story" aria-label="Góc học cùng Shiba">
+        <p className="study-title">
+          Góc học nhỏ,
+          <br />
+          niềm vui lớn.
+        </p>
+        <StudyScene />
       </aside>
       <main id="main" className="auth-content" tabIndex={-1}>
         {children}
@@ -103,10 +70,9 @@ function AuthLayout({ children }: { children: ReactNode }) {
 export function SessionWait() {
   return (
     <main id="main" tabIndex={-1}>
-      <div className="session-wait" role="status">
-        <span className="loading-dot" aria-hidden="true" />
+      <LoadingState className="session-wait">
         Đang kiểm tra phiên của bạn…
-      </div>
+      </LoadingState>
     </main>
   )
 }
@@ -142,19 +108,15 @@ export function SessionProblem() {
           ? 'Một tab đang xử lý đăng nhập Google. Hãy quay lại tab đó để hoàn tất. Nếu đã hủy, bạn có thể khôi phục phiên khi lượt chờ hết hạn sau tối đa 5 phút.'
           : auth.message}
       </p>
-      {error && (
-        <p className="form-alert" role="alert">
-          {error}
-        </p>
-      )}
+      {error && <Feedback kind="error">{error}</Feedback>}
       <div className="button-row">
-        <button className="button primary" onClick={recover} disabled={busy}>
+        <Button variant="primary" onClick={recover} busy={busy}>
           {busy
             ? 'Đang xử lý…'
             : pending
               ? 'Kiểm tra lại phiên'
               : 'Thử đăng xuất lại'}
-        </button>
+        </Button>
         {!pending && (
           <Link className="text-link" to="/login">
             Đăng nhập lại
@@ -335,9 +297,6 @@ export function AuthPage({
   return (
     <AuthLayout>
       <div className="auth-form-wrap">
-        <Link className="mobile-brand" to="/" translate="no">
-          kotoba<span lang="ja">ことば</span>
-        </Link>
         <p className="form-greeting" lang="ja">
           {registering ? 'はじめまして' : 'おかえりなさい'}
         </p>
@@ -350,25 +309,18 @@ export function AuthPage({
             : 'Đăng nhập để trở về góc học tiếng Nhật của bạn.'}
         </p>
         {(notice || registered || auth.message) && (
-          <p className="form-notice" role="status">
+          <Feedback>
             {notice ||
               (registered
                 ? 'Tài khoản đã được tạo. Bạn hãy đăng nhập để bắt đầu.'
                 : auth.message)}
-          </p>
+          </Feedback>
         )}
         {auth.status === 'unavailable' && (
-          <p className="form-notice" role="status">
-            Bạn có thể đăng nhập lại để tạo phiên mới.
-          </p>
+          <Feedback>Bạn có thể đăng nhập lại để tạo phiên mới.</Feedback>
         )}
         {message && (
-          <div
-            className="form-alert"
-            role="alert"
-            tabIndex={-1}
-            ref={errorSummary}
-          >
+          <Feedback kind="error" focusable ref={errorSummary}>
             <p>{message}</p>
             {Object.entries(errors).length > 0 && (
               <ul>
@@ -379,17 +331,18 @@ export function AuthPage({
                 ))}
               </ul>
             )}
-          </div>
+          </Feedback>
         )}
-        <button
-          className="button google-button"
+        <Button
+          className="google-button"
+          variant="custom"
           type="button"
           onClick={google}
           disabled={busy !== null}
         >
           <GoogleIcon />
           {busy === 'google' ? 'Đang mở Google…' : 'Tiếp tục với Google'}
-        </button>
+        </Button>
         <div className="form-divider">
           <span>hoặc dùng email</span>
         </div>

@@ -1,5 +1,4 @@
 using Kotoba.Api.ErrorHandling;
-using Microsoft.AspNetCore.Routing;
 
 namespace Kotoba.Api.Configuration;
 
@@ -9,11 +8,6 @@ public static class ErrorHandlingConfiguration
     {
         services.AddProblemDetails();
         services.AddExceptionHandler<ApiExceptionHandler>();
-
-        services.Configure<RouteHandlerOptions>(options =>
-        {
-            options.ThrowOnBadRequest = true;
-        });
 
         return services;
     }

@@ -1,0 +1,94 @@
+using System.Net;
+using System.Security.Cryptography.X509Certificates;
+using System.Text.Json;
+using Kotoba.Application.Authorization;
+using Kotoba.Infrastructure.Identity;
+using Kotoba.Infrastructure.Persistence;
+using Kotoba.IntegrationTests.Fixtures;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Kotoba.IntegrationTests.Authentication;
+
+[Collection("Identity database")]
+public sealed class BrowserAdminUiTests
+{
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task RealAdminUiEnforcesRolesAndConfirmsChangesAndConflicts()
+    {
+        var root = GoogleProviderFixture.Root;
+        var frontend = Path.Combine(root, "frontend");
+        using var pem = X509Certificate2.CreateFromPemFile(Path.Combine(frontend, ".certs/localhost.pem"), Path.Combine(frontend, ".certs/localhost.key"));
+        using var certificate = X509CertificateLoader.LoadPkcs12(pem.Export(X509ContentType.Pfx), null);
+        await using var original = new KotobaApiFactory();
+        await using var factory = original.WithWebHostBuilder(builder => builder.ConfigureAppConfiguration((_, config) => config
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["Web:AllowedOrigins:0"] = "https://localhost:5174" })));
+        factory.UseKestrel(options => options.Listen(IPAddress.Loopback, 0, listen => listen.UseHttps(certificate)));
+        using var client = factory.CreateClient();
+        var api = $"https://localhost:{client.BaseAddress!.Port}";
+        var suffix = Guid.NewGuid().ToString("N");
+        var password = $"browser-admin-test-{Guid.NewGuid():N}";
+        var ids = new List<Guid>();
+        try
+        {
+            await using (var scope = factory.Services.CreateAsyncScope())
+            {
+                _ = Context(scope.ServiceProvider);
+                await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync();
+                var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+                foreach (var role in new[] { RoleNames.Admin, RoleNames.Learner, RoleNames.Moderator })
+                {
+                    var email = $"AdminUi-{role}-{suffix}@example.test";
+                    var user = new ApplicationUser { Email = email, UserName = email, DisplayName = $"Bạn học {role}" };
+                    Assert.True((await users.CreateAsync(user, password)).Succeeded);
+                    ids.Add(user.Id);
+                    Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
+                }
+            }
+            using var vite = BrowserSessionTests.StartNodeWithEnvironment(frontend, new Dictionary<string, string> { ["VITE_API_ORIGIN"] = api }, "node_modules/vite/bin/vite.js", "--port", "5174");
+            var viteOutput = vite.StandardOutput.ReadToEndAsync();
+            var viteError = vite.StandardError.ReadToEndAsync();
+            try
+            {
+                await BrowserSessionTests.WaitForFrontendAsync(vite, viteError);
+                using var browser = BrowserSessionTests.StartNodeWithEnvironment(frontend,
+                    new Dictionary<string, string> { ["NODE_EXTRA_CA_CERTS"] = Path.Combine(frontend, ".certs/localhost.pem") }, "tests/admin-ui-smoke.mjs");
+                var output = browser.StandardOutput.ReadToEndAsync();
+                var errors = browser.StandardError.ReadToEndAsync();
+                await browser.StandardInput.WriteAsync(JsonSerializer.Serialize(new { api, origin = "https://localhost:5174", suffix, password, ids,
+                    artifacts = Path.Combine(root, "output/kot08-admin") }));
+                browser.StandardInput.Close();
+                using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(120));
+                try { await browser.WaitForExitAsync(timeout.Token); }
+                finally { if (!browser.HasExited) browser.Kill(entireProcessTree: true); }
+                var failure = System.Text.RegularExpressions.Regex.Replace(await errors, @"(?im)^.*(?:cookie:|authorization:).*$", "[credential header redacted]");
+                Assert.True(browser.ExitCode == 0, $"Admin UI checks failed: {failure}");
+                Assert.Contains("Admin UI checks passed", await output);
+            }
+            finally
+            {
+                if (!vite.HasExited) vite.Kill(entireProcessTree: true);
+                await vite.WaitForExitAsync();
+                _ = await viteOutput;
+                _ = await viteError;
+            }
+        }
+        finally
+        {
+            await using var scope = factory.Services.CreateAsyncScope();
+            var db = Context(scope.ServiceProvider);
+            await db.RefreshTokens.Where(token => ids.Contains(token.UserId)).ExecuteDeleteAsync();
+            await db.Users.Where(user => ids.Contains(user.Id)).ExecuteDeleteAsync();
+        }
+    }
+    private static KotobaDbContext Context(IServiceProvider services)
+    {
+        var db = services.GetRequiredService<KotobaDbContext>();
+        Assert.Equal(KotobaApiFactory.TestDatabaseName, db.Database.GetDbConnection().Database);
+        return db;
+    }
+}

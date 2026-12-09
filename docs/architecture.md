@@ -1,6 +1,6 @@
 # Kotoba — thiết kế module và kiến trúc
 
-Trạng thái 2026-12-09: KOT-01–07 Done; Google OAuth/login/link và dev harness đã có, một tài khoản Google live đăng nhập local thành công và được đối chiếu DB. Regression đạt 26 unit + 122 integration cases, gồm Chrome HTTPS/cookie/OAuth test provider. KOT-07 đã có React auth UI và phiên đa tab; các module học/quản trị bên dưới vẫn là thiết kế; xem auth-api.md và google-oauth.md cho implementation hiện tại.
+Trạng thái 2026-12-09: KOT-01–09 Done; Google live, React auth/phiên và quản trị tài khoản đã có. Regression 26 unit + 152 integration cases; KOT-09 bổ sung 11 UI foundation tests, shared design system/layout và workflow CI nền. Workflow mới đã lint/kiểm lệnh local, kết quả chạy GitHub được theo dõi riêng ở Actions. Xem design/design-system.md, ci.md, admin-accounts.md, auth-api.md và google-oauth.md. Các module học/quản trị nội dung bên dưới vẫn là thiết kế.
 
 ## 1. Mục tiêu và giới hạn
 
@@ -96,7 +96,7 @@ Application hiện chia `Authentication/` thành `Interfaces/` (IUserRegistratio
 - Domain: entity, enum, quy tắc có thể kiểm tra độc lập; không phụ thuộc EF Core/Identity/HTTP.
 - Application → Domain: use case, DTO, validation, interfaces `ICurrentUser`, `IFileStorage`, `IAiTutor`, persistence abstractions cần thiết.
 - Infrastructure → Application, Domain: DbContext/mappings/migrations, Identity, file storage, AI provider adapter.
-- API → Application, Infrastructure: endpoint/controller, middleware, auth configuration và dependency injection.
+- API → Application, Infrastructure: **Controllers**, MVC action filters, middleware, auth configuration và dependency injection. Quyết định người dùng 2026-12-09: đã chuyển HTTP layer từ Minimal API sang Controllers, giữ URL/method/DTO/status/cookie/policy; xem controllers.md. Các ticket mới tiếp tục hướng Controller, không dựng lại MapGet/MapPost.
 - Infrastructure tự đăng ký implementation qua `DependencyInjection.AddInfrastructure(configuration)`: `Configuration/DatabaseConfiguration` quản lý PostgreSQL/DbContext; `IdentityConfiguration` quản lý Identity/password/store/principal/seeder/invalidator; `TokenConfiguration` quản lý JwtOptions validation và issuer/session validator. Đây là đăng ký dịch vụ, khác với EF entity mappings trong `Persistence/Configurations/`.
 - API giữ phần HTTP và host trong `Configuration/`: AuthenticationConfiguration cấu hình JWT bearer/OnTokenValidated; AuthorizationConfiguration đăng ký permission policies; IdentitySeedingConfiguration quyết định có chạy seed theo flag/Development hay không rồi gọi seeder Infrastructure. `Program.cs` gọi AddInfrastructure, đăng ký HTTP authentication/authorization và điều phối startup/middleware/routes. Infrastructure không tham chiếu API/WebApplication hoặc JWT bearer.
 - ErrorHandlingConfiguration đăng ký ApiExceptionHandler/ProblemDetails, bật ThrowOnBadRequest; middleware bù empty 415. Program ghép cấu hình/middleware, exception handler trước auth/endpoints. HTTP tests đã kiểm malformed JSON/empty/null/415/fault500 generic, không leak input/exception.

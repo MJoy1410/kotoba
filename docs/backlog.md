@@ -1,6 +1,6 @@
 # Kotoba — backlog triển khai 8 tuần
 
-Trạng thái ngày 2026-12-09: KOT-01–07 Done; KOT-08–34 Todo; tuần 1 Done, tuần 2 InProgress. Google live backend và React auth/phiên/route guard đã có; regression 26 unit + 122 integration passed, FE build/lint sạch. Xem [KOT-07](frontend-auth.md), [KOT-06](google-oauth.md) và [progress.md](progress.md).
+Trạng thái ngày 2026-12-09: KOT-01–09 Done; KOT-10–34 Todo; tuần 1–2 Done theo gate local. Có Google live, React auth/phiên, quản trị tài khoản, design system/layout responsive và workflow CI nền. Regression 26 unit + 152 integration passed; 11 UI foundation tests và build/lint đạt. Workflow đã lint và kiểm các lệnh local, kết quả CI trên GitHub cần xem ở tab Actions, tách biệt với kiểm chứng local. Xem [KOT-09](ci.md), [design system](design/design-system.md) và [progress.md](progress.md).
 
 Nguồn phạm vi: [architecture.md](architecture.md), [database-design.md](database-design.md), [kotoba.dbml](kotoba.dbml).
 
@@ -53,8 +53,8 @@ Các mã KOT-xx là mã nội bộ trong tài liệu, chưa phải GitHub Issue 
 | --- | --- | ---: | --- | --- |
 | KOT-06 | **Done** — Google OAuth và liên kết tài khoản | 3 | 05 | Một tài khoản thật đăng nhập Google local thành công với redirect URI đúng; lưu user_logins; không tự gộp tài khoản chỉ vì trùng email; test logic liên kết bằng test provider, không phụ thuộc Google live trong CI |
 | KOT-07 | **Done** — FE register/login/logout, phiên và route guard | 3 | 04 | Đăng nhập email hoặc Google trên web; route học yêu cầu login; refresh không tạo vòng lặp; access token không lưu localStorage; lỗi form rõ ràng |
-| KOT-08 | Quản lý tài khoản và kiểm chứng quyền | 3 | 03, 07 | Admin xem danh sách, đổi role và khóa/mở tài khoản; Learner/Moderator không dùng được thao tác quản trị; không làm mất Admin hoạt động cuối cùng; dữ liệu cá nhân luôn scope theo user hiện tại |
-| KOT-09 | Design system, layout và kiểm tra nền FE | 3 | 01, 07 | Có quy ước màu/type/spacing/component, navigation cho learner và khu quản trị; layout responsive, focus/label/error/empty states; áp dụng 4 skill FE đã chọn; CI có build/check/test nền |
+| KOT-08 | **Done** — Quản lý tài khoản và kiểm chứng quyền | 3 | 03, 07 | Admin xem danh sách, đổi role và khóa/mở tài khoản; Learner/Moderator không dùng được thao tác quản trị; không làm mất Admin hoạt động cuối cùng; dữ liệu cá nhân luôn scope theo user hiện tại |
+| KOT-09 | **Done** — Design system, layout và kiểm tra nền FE | 3 | 01, 07 | Có quy ước màu/type/spacing/component, navigation cho learner và khu quản trị; layout responsive, focus/label/error/empty states; áp dụng 4 skill FE đã chọn; CI có build/check/test nền |
 
 **Gate tuần 2:** web và API cùng kiểm soát quyền; ẩn nút trên FE không thay thế phân quyền backend. Thiết kế flow OAuth để access/refresh token không rơi vào URL, lịch sử trình duyệt hoặc log.
 

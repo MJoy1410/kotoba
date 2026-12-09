@@ -21,18 +21,6 @@
   text-decoration: none;
   line-height: 1.1;
 }
-.brand-stamp {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 44px;
-  background: var(--color-coral);
-  border-radius: 10px 10px 14px 6px;
-  transform: rotate(-7deg);
-  color: white;
-  font-size: 1.55rem;
-  font-weight: 700;
-}
 .brand-kana {
   display: block;
   font-size: 0.72rem;
@@ -40,143 +28,10 @@
   letter-spacing: 0.14em;
   margin-top: 0.3rem;
 }
-.auth-layout {
-  display: grid;
-  grid-template-columns: minmax(320px, 46%) 1fr;
-  min-height: 100svh;
-  padding: 20px;
-}
-.auth-story {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  color: #fffaf0;
-  background: var(--color-teal);
-  border-radius: 26px 46px 46px 26px;
-  padding: clamp(2rem, 4.5vw, 5rem);
-  overflow: hidden;
-}
-.auth-story .wordmark {
-  color: #fffaf0;
-}
-.auth-story .brand-stamp {
-  background: #ffc98d;
-  color: var(--color-ink);
-}
-.auth-story .brand-kana {
-  color: #c9e4dc;
-}
-.story-copy {
-  margin-top: clamp(2.5rem, 6vh, 5.5rem);
-}
-.japanese-greeting {
-  margin: 0 0 1rem;
-  color: #ffe3a1;
-  letter-spacing: 0.12em;
-  font-size: 1.05rem;
-}
-.story-title {
-  font-size: clamp(2.2rem, 4vw, 3.8rem);
-  line-height: 1.12;
-  font-weight: 850;
-  letter-spacing: -0.045em;
-  margin: 0 0 1.5rem;
-}
-.story-copy > p:last-child {
-  color: #d2e5de;
-  font-size: 1.05rem;
-  line-height: 1.7;
-}
-.story-foot {
-  margin: auto 0 0;
-  padding-top: 3rem;
-  font-size: 0.82rem;
-  color: #d2e5de;
-}
-.word-cards {
-  position: relative;
-  width: min(295px, 90%);
-  height: 225px;
-  margin: 2rem auto 1rem;
-}
-.word-card {
-  position: absolute;
-  width: 205px;
-  height: 210px;
-  border: 2px solid #d9bc89;
-  border-radius: 16px;
-}
-.card-back {
-  left: 65px;
-  top: 3px;
-  display: grid;
-  place-items: center;
-  transform: rotate(12deg);
-  background: #ffd891;
-  color: var(--color-teal);
-  font-size: 5.5rem;
-}
-.card-front {
-  left: 9px;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  transform: rotate(-9deg);
-  background: #fffcf4;
-  color: var(--color-ink);
-  box-shadow: 0 7px 0 #0a4542;
-  font-size: 0.78rem;
-}
-.card-reading {
-  color: var(--color-muted);
-  letter-spacing: 0.2em;
-  font-size: 0.9rem;
-}
-.card-kanji {
-  font-family: 'Yu Gothic UI', Meiryo, sans-serif;
-  font-size: 4.1rem;
-  line-height: 1.5;
-  font-weight: 700;
-}
-.card-rule {
-  width: 70%;
-  height: 1px;
-  background: #ddd8c9;
-  margin: 0.4rem 0 0.8rem;
-}
-.card-spark {
-  position: absolute;
-  height: 24px;
-  width: 8px;
-  background: #ffb98c;
-  border-radius: 5px;
-}
-.spark-one {
-  right: -4px;
-  top: -19px;
-  transform: rotate(24deg);
-}
-.spark-two {
-  right: -28px;
-  top: 3px;
-  transform: rotate(60deg);
-  height: 19px;
-}
-.auth-content {
-  display: grid;
-  place-items: center;
-  padding: clamp(2rem, 4vw, 4rem);
-  min-width: 0;
-}
 .auth-form-wrap {
   width: 100%;
   max-width: 420px;
   padding-block: 1.5rem;
-}
-.mobile-brand {
-  display: none;
 }
 .form-greeting {
   color: var(--color-teal);
@@ -194,192 +49,6 @@
 .form-intro {
   color: var(--color-muted);
   margin: 1rem 0 1.8rem;
-}
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.7rem;
-  min-height: 48px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  font-weight: 800;
-  padding: 0.75rem 1.25rem;
-  line-height: 1.4;
-  text-align: center;
-  text-decoration: none;
-  transition:
-    background-color 150ms,
-    border-color 150ms,
-    transform 150ms;
-}
-.button:disabled {
-  opacity: 0.65;
-}
-.primary {
-  background: var(--color-coral);
-  color: white;
-  box-shadow: 0 3px 0 #a93b2d;
-}
-.primary:hover:not(:disabled) {
-  background: #b53f31;
-  transform: translateY(-1px);
-}
-.primary:active:not(:disabled) {
-  transform: translateY(1px);
-}
-.google-button {
-  width: 100%;
-  background: white;
-  border-color: var(--color-border);
-  color: var(--color-ink);
-}
-.google-button:hover:not(:disabled) {
-  background: var(--color-tint);
-  border-color: var(--color-teal);
-}
-.secondary {
-  background: var(--color-tint);
-  color: var(--color-teal);
-  border-color: #bfd4ca;
-}
-.secondary:hover:not(:disabled) {
-  background: #d7ebe2;
-  border-color: var(--color-teal);
-}
-.quiet {
-  background: transparent;
-  border-color: var(--color-border);
-  color: var(--color-ink);
-}
-.quiet:hover:not(:disabled) {
-  background: #f3e9df;
-}
-.form-divider {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  color: var(--color-muted);
-  font-size: 0.85rem;
-  margin: 1.5rem 0;
-}
-.form-divider::before,
-.form-divider::after {
-  content: '';
-  height: 1px;
-  flex: 1;
-  background: #d9ddd5;
-}
-.field {
-  margin-bottom: 1.15rem;
-}
-.field label {
-  display: block;
-  font-size: 0.92rem;
-  font-weight: 800;
-  margin-bottom: 0.5rem;
-}
-.field input {
-  display: block;
-  width: 100%;
-  min-height: 48px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  padding: 0.75rem 0.9rem;
-  background: #fffefa;
-  color: var(--color-ink);
-  line-height: 1.4;
-}
-.field input:hover:not(:disabled) {
-  border-color: #708c81;
-}
-.field input[aria-invalid='true'] {
-  border-color: var(--color-error);
-  background: #fff7f3;
-}
-.field-hint {
-  margin: 0.45rem 0 0;
-  color: var(--color-muted);
-  font-size: 0.8rem;
-  line-height: 1.6;
-}
-.field-error {
-  color: var(--color-error);
-  font-size: 0.85rem;
-  font-weight: 700;
-  margin: 0.4rem 0 0;
-}
-.password-input {
-  position: relative;
-}
-.password-input input {
-  padding-right: 4.5rem;
-}
-.password-toggle {
-  position: absolute;
-  top: 2px;
-  right: 4px;
-  height: calc(100% - 4px);
-  min-width: 48px;
-  padding: 0.4rem;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--color-teal);
-  font-size: 0.85rem;
-  font-weight: 800;
-}
-.password-toggle:hover {
-  background: var(--color-tint);
-}
-.submit-button {
-  width: 100%;
-  margin-top: 0.3rem;
-}
-.auth-switch {
-  text-align: center;
-  margin: 1.8rem 0 0;
-  font-size: 0.92rem;
-}
-.auth-switch a,
-.text-link {
-  font-weight: 800;
-  text-underline-offset: 4px;
-}
-.auth-footnote {
-  font-size: 0.77rem;
-  color: var(--color-muted);
-  text-align: center;
-  margin-top: 2.5rem;
-}
-.form-notice,
-.form-alert {
-  padding: 0.9rem 1rem;
-  border-radius: 10px;
-  font-size: 0.92rem;
-  line-height: 1.6;
-  margin: 0 0 1.25rem;
-  overflow-wrap: anywhere;
-}
-.form-notice {
-  background: var(--color-tint);
-  border-left: 3px solid var(--color-teal);
-  color: var(--color-teal);
-}
-.form-alert {
-  background: #fff0e9;
-  border: 1px solid #e8b6a8;
-  color: var(--color-error);
-}
-.form-alert p {
-  margin: 0;
-}
-.form-alert ul {
-  padding-left: 1.2rem;
-  margin: 0.5rem 0 0;
-}
-.form-alert a {
-  color: var(--color-error);
 }
 .session-wait {
   min-height: 70svh;
@@ -564,31 +233,7 @@
   font-size: 0.85rem;
   margin: 0.15rem 0.3rem 0.15rem 0;
 }
-@media (min-width: 1440px) {
-  .auth-layout {
-    max-width: 1600px;
-    margin-inline: auto;
-  }
-}
 @media (max-width: 900px) {
-  .auth-layout {
-    grid-template-columns: 40% 1fr;
-    padding: 12px;
-  }
-  .auth-story {
-    padding: 2rem 1.5rem;
-    border-radius: 20px 32px 32px 20px;
-  }
-  .story-title {
-    font-size: 2.3rem;
-  }
-  .word-cards {
-    transform: scale(0.85);
-    transform-origin: left center;
-  }
-  .auth-content {
-    padding: 2rem;
-  }
   .member-header {
     gap: 1rem;
   }
@@ -597,35 +242,9 @@
   }
 }
 @media (max-width: 680px) {
-  .auth-layout {
-    display: block;
-    padding: 0;
-  }
-  .auth-story {
-    display: none;
-  }
-  .auth-content {
-    padding: 1.5rem;
-    min-height: 100svh;
-  }
   .auth-form-wrap {
     padding-block: 0;
     max-width: 440px;
-  }
-  .mobile-brand {
-    display: inline-flex;
-    gap: 0.65rem;
-    align-items: center;
-    color: var(--color-ink);
-    font-size: 1.8rem;
-    font-weight: 900;
-    text-decoration: none;
-    margin-bottom: 2.5rem;
-  }
-  .mobile-brand span {
-    color: var(--color-teal);
-    font-size: 0.85rem;
-    font-weight: 650;
   }
   .form-greeting {
     font-size: 0.85rem;

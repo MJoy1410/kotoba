@@ -35,6 +35,7 @@ public static class IdentityConfiguration
         services.AddScoped<RoleSessionInvalidator>();
         services.AddScoped<IdentitySeeder>();
         services.AddScoped<IUserRegistration, UserRegistration>();
+        services.AddScoped<Kotoba.Application.Accounts.Admin.IAccountAdministration, AccountAdministration>();
 
         return services;
     }

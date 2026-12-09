@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import {
   AuthPage,
-  Brand,
   GoogleCallbackPage,
   RequireAuth,
   SessionWait,
@@ -13,6 +12,12 @@ import {
 } from './features/auth/MemberPages'
 import { useAuth } from './features/auth/use-auth'
 import './App.css'
+import './features/auth/study-scene.css'
+import { AdminUsersPage } from './features/admin/AdminUsersPage'
+import { Brand } from './shared/ui/Brand'
+import './shared/styles/components.css'
+import './shared/layout/member-shell.css'
+import { RouteFocus } from './shared/layout/RouteFocus'
 
 function Home() {
   const auth = useAuth()
@@ -28,6 +33,7 @@ function Home() {
 export default function App() {
   return (
     <>
+      <RouteFocus />
       <a className="skip-link" href="#main">
         Đến nội dung chính
       </a>
@@ -43,6 +49,7 @@ export default function App() {
           <Route element={<MemberLayout />}>
             <Route path="/learn" element={<LearningPage />} />
             <Route path="/account" element={<AccountPage />} />
+            <Route path="/admin/users" element={<AdminUsersPage />} />
           </Route>
         </Route>
         <Route

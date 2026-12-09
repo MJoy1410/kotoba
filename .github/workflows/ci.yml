@@ -1,0 +1,83 @@
+name: Kotoba checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend build, lint and UI
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: UI, keyboard and accessibility checks (mocked API)
+        run: npm run test:ui
+
+  backend:
+    name: Backend build, unit and PostgreSQL HTTP tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: kotoba_rebuild_check
+          POSTGRES_USER: postgres
+          # Disposable runner service only. No production/local credentials are loaded.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - '127.0.0.1:5432:5432'
+        options: >-
+          --health-cmd "pg_isready -U postgres -d kotoba_rebuild_check"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Kotoba: Host=localhost;Port=5432;Database=kotoba_rebuild_check;Username=postgres
+      Authentication__Google__ClientId: kotoba-test-client
+      Authentication__Google__ClientSecret: kotoba-test-secret
+      SeedIdentity: 'false'
+      BootstrapAdmin: 'false'
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+      - name: Ephemeral signing key for this runner
+        run: echo "Jwt__SigningKeyBase64=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - run: dotnet tool restore
+      - run: dotnet restore backend/Kotoba.slnx
+      - run: dotnet build backend/Kotoba.slnx -c Release --no-restore
+      - name: Rebuild the disposable test database from Code First migration
+        run: dotnet ef database update --project backend/src/Kotoba.Infrastructure --startup-project backend/src/Kotoba.Api --configuration Release --no-build
+      - run: dotnet test backend/tests/Kotoba.UnitTests -c Release --no-build --no-restore
+      - name: Real PostgreSQL, HTTP and fake Google protocol regression
+        # HTTPS Chrome suites remain separately runnable locally with trusted certificates.
+        run: dotnet test backend/tests/Kotoba.IntegrationTests -c Release --no-build --no-restore --filter "Category!=Browser"

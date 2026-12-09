@@ -1,0 +1,11 @@
+$kind: http-request
+name: Anonymous cannot list accounts
+method: GET
+url: '{{baseUrl}}/api/admin/users'
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Anonymous account list is denied', () => pm.response.to.have.status(401));
+      pm.test('Account response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

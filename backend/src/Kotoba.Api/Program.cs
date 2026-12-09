@@ -1,5 +1,4 @@
 using Kotoba.Api.Configuration;
-using Kotoba.Api.Endpoints.Authentication;
 using Kotoba.Infrastructure;
 using Kotoba.Application;
 
@@ -11,6 +10,7 @@ builder.Services.AddKotobaAuthentication();
 builder.Services.AddKotobaGoogleAuthentication();
 builder.Services.AddKotobaAuthorization();
 builder.Services.AddKotobaErrorHandling();
+builder.Services.AddKotobaControllers();
 builder.Services.AddKotobaWeb();
 
 await using var app = builder.Build();
@@ -19,6 +19,8 @@ if (await app.SeedIdentityIfRequestedAsync())
 {
     return;
 }
+
+if (await app.BootstrapAdminIfRequestedAsync()) return;
 
 app.UseExceptionHandler();
 app.UseKotobaAuthResponseHeaders();
@@ -29,8 +31,7 @@ app.UseCors(WebConfiguration.CorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGet("/", () => "Hello World!");
-app.MapAuthEndpoints();
+app.MapControllers();
 
 app.Run();
 

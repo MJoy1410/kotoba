@@ -1,0 +1,157 @@
+.member-layout {
+  max-width: var(--content-width);
+}
+.member-header {
+  gap: var(--space-5);
+}
+.navigation-toggle {
+  display: none;
+}
+.member-header nav {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+.member-header nav a {
+  min-height: var(--touch-target);
+}
+.member-header .logout-button {
+  flex: 0 0 auto;
+}
+.member-body {
+  flex: 1;
+  min-width: 0;
+}
+.member-body.is-admin {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: var(--space-6);
+}
+.admin-sidebar {
+  margin-top: var(--space-7);
+  padding: var(--space-5) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-tint);
+  align-self: start;
+}
+.admin-sidebar > p {
+  margin: 0 0 var(--space-3);
+  font-weight: 850;
+  color: var(--color-teal);
+}
+.admin-sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.admin-sidebar a {
+  display: block;
+  min-height: var(--touch-target);
+  padding-block: var(--space-2);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.admin-sidebar a[aria-current='page'] {
+  color: var(--color-teal);
+  text-decoration-thickness: 2px;
+}
+.is-admin .member-main {
+  padding-top: var(--space-6);
+}
+.is-admin .admin-title {
+  flex-wrap: wrap;
+}
+.is-admin .admin-title h1 {
+  font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+}
+.ui-table-hint {
+  display: none;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  margin: var(--space-2) 0;
+}
+.member-main:focus {
+  outline: none;
+}
+.member-main h1 {
+  scroll-margin-block-start: var(--space-5);
+}
+@media (max-width: 1000px) {
+  .member-body.is-admin {
+    display: block;
+  }
+  .admin-sidebar {
+    margin-top: var(--space-5);
+    padding-block: var(--space-3);
+  }
+  .admin-sidebar > p {
+    margin-bottom: var(--space-1);
+  }
+  .admin-sidebar nav {
+    flex-direction: row;
+    gap: var(--space-5);
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 800px) {
+  .ui-table-hint {
+    display: block;
+    margin: var(--space-3) var(--space-4);
+  }
+  .member-header {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-4);
+  }
+  .member-header .wordmark {
+    font-size: 1.5rem;
+    margin-right: auto;
+  }
+  .member-header .brand-shiba {
+    width: 40px;
+    height: 40px;
+  }
+  .member-header .brand-kana {
+    font-size: 0.65rem;
+  }
+  .member-header .navigation-toggle {
+    display: inline-flex;
+    min-height: var(--touch-target);
+    padding-inline: var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .member-header .logout-button {
+    padding-inline: var(--space-3);
+    min-height: var(--touch-target);
+    font-size: var(--text-sm);
+  }
+  .member-header nav {
+    align-items: stretch;
+    display: none;
+    order: 4;
+    flex-basis: 100%;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    background: var(--color-tint);
+    border-radius: var(--radius-control);
+  }
+  .member-header nav.navigation-open {
+    display: flex;
+  }
+  .member-header nav a {
+    padding-block: var(--space-3);
+  }
+}
+@media (max-width: 360px) {
+  .member-header .wordmark {
+    flex-basis: 100%;
+  }
+  .member-header .navigation-toggle {
+    margin-right: auto;
+  }
+}

@@ -24,6 +24,13 @@ const messages: Record<string, string> = {
     'Không thể xác thực từ địa chỉ web này. Hãy kiểm tra cấu hình frontend và API.',
   https_required:
     'Đăng nhập cần kết nối HTTPS. Hãy mở lại địa chỉ HTTPS của Kotoba.',
+  'users.last_admin':
+    'Cần giữ ít nhất một Admin đang hoạt động. Hãy cấp quyền cho một tài khoản khác trước.',
+  'users.changed':
+    'Tài khoản đã thay đổi ở nơi khác. Hãy tải lại danh sách trước khi chỉnh tiếp.',
+  'users.not_found': 'Tài khoản này không còn tồn tại. Hãy tải lại danh sách.',
+  'users.forbidden': 'Bạn không có quyền thực hiện thao tác quản trị này.',
+  http_403: 'Bạn không có quyền thực hiện thao tác này.',
 }
 
 export async function request(
@@ -32,11 +39,30 @@ export async function request(
   body?: unknown,
   token?: string,
 ): Promise<unknown> {
+  return requestAt(`/api/auth/${endpoint}`, method, body, token, true)
+}
+
+export function requestAdmin(
+  endpoint: string,
+  method: string,
+  body: unknown,
+  token: string,
+) {
+  return requestAt(`/api/admin/users${endpoint}`, method, body, token, false)
+}
+
+async function requestAt(
+  path: string,
+  method: string,
+  body: unknown,
+  token: string | undefined,
+  cookies: boolean,
+): Promise<unknown> {
   let response: Response
   try {
-    response = await fetch(`${apiOrigin}/api/auth/${endpoint}`, {
+    response = await fetch(`${apiOrigin}${path}`, {
       method,
-      credentials: 'include',
+      credentials: cookies ? 'include' : 'omit',
       cache: 'no-store',
       redirect: 'error',
       signal: AbortSignal.timeout(10_000),
@@ -48,7 +74,9 @@ export async function request(
     })
   } catch {
     throw new AuthError(
-      'Không kết nối được API. Hãy kiểm tra kết nối rồi đăng nhập lại.',
+      !cookies && method !== 'GET'
+        ? 'Chưa xác nhận được kết quả lưu. Hãy tải lại danh sách trước khi thực hiện lại.'
+        : 'Không kết nối được API. Hãy kiểm tra kết nối rồi thử lại.',
     )
   }
   if (!response.ok) {

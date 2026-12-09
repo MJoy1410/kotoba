@@ -2,14 +2,14 @@
 
 Nền tảng học tiếng Nhật theo bài học, kết hợp từ vựng, ngữ pháp, kanji, bài tập nghe, flashcard và AI hỗ trợ học tập.
 
-**Trạng thái:** KOT-01–07 Done: PostgreSQL/EF/custom Identity/JWT/role claims, Google OAuth/link và React UI register/login/logout/phiên/route guard. Google live backend đã đạt; regression 26 unit + 122 integration tests, gồm Chrome HTTPS và UI nhiều tab; frontend build/lint sạch. Xem [UI auth KOT-07](docs/frontend-auth.md), [Google KOT-06](docs/google-oauth.md) và [progress](docs/progress.md). Tiếp theo KOT-08; tuần 2 chưa hoàn thành.
+**Trạng thái:** KOT-01–09 Done, tuần 1–2 hoàn tất theo gate local: Identity/Google OAuth, React auth/phiên, quản trị tài khoản và design system/layout responsive. Đạt 26 unit + 152 integration tests, 11 UI foundation tests và build/lint. Workflow CI đã lint và kiểm các lệnh local; kết quả CI trên GitHub cần xem ở tab Actions, tách biệt với kiểm chứng local. Xem [CI KOT-09](docs/ci.md), [design system](docs/design/design-system.md), [quản trị KOT-08](docs/admin-accounts.md) và [progress](docs/progress.md). Chưa bắt đầu tuần 3.
 
 ## Công nghệ đã chọn
 
 | Thành phần | Lựa chọn |
 | --- | --- |
 | Frontend | React + TypeScript |
-| Backend | ASP.NET Core Web API |
+| Backend | ASP.NET Core Web API — Controllers |
 | Database | PostgreSQL, EF Core Code First, Npgsql |
 | Xác thực | ASP.NET Core Identity tùy chỉnh, JWT, refresh token, Google OAuth |
 | Phân quyền | Learner, Moderator, Admin; quyền theo role_claims, không có user_claims |
@@ -34,15 +34,18 @@ Theme đã chọn: **Playful Japanese**, màu coral–teal và mascot **Shiba**.
 
 ![Mascot Shiba của Kotoba](docs/design/kotoba-shiba-concept-2026-12-05.png)
 
-Ảnh là concept được chọn, chưa phải giao diện hoặc bộ asset production đã triển khai. Landing page đang được phác thảo.
+Login/register đã triển khai mẫu **Góc bàn học** với Shiba, hiệu ứng gió có bật/tắt và lời chào tiếng Nhật theo giờ thiết bị. [Thiết kế login](docs/design/login-study.md). Landing page vẫn là phác thảo.
 
 ## Tài liệu
 
 - [Kiến trúc và module](docs/architecture.md)
+- [Controllers và HTTP pipeline](docs/controllers.md)
 - [Thiết kế database và ràng buộc nghiệp vụ](docs/database-design.md)
 - [Sơ đồ DBML](docs/kotoba.dbml)
 - [Backlog 8 tuần, 34 ticket](docs/backlog.md)
 - [Theme và mascot](docs/design/theme.md)
+- [Design system và layout](docs/design/design-system.md)
+- [CI và kiểm thử nền](docs/ci.md)
 - [Kiểm tra nguồn bài tập nghe](docs/listening-source-review.md)
 - [Tiến độ và bàn giao](docs/progress.md)
 - [Hướng dẫn các chat theo tuần](docs/session-guide.md)
@@ -150,7 +153,7 @@ Integration tests đổi database trong cấu hình sang `kotoba_rebuild_check`,
 dotnet test backend/Kotoba.slnx -c Release --no-restore --disable-build-servers -m:1 -p:UseSharedCompilation=false
 ```
 
-Chỉ chạy browser: thêm `--filter 'Category=Browser'`. Bỏ browser có chủ đích: thêm `--filter 'Category!=Browser'` và ghi rõ phạm vi khi báo kết quả. Test browser không bỏ kiểm lỗi TLS. Kiểm chứng hiện tại: 26 unit + 122 integration passed, 0 failed/0 skipped; frontend build/lint đạt.
+Chỉ chạy browser: thêm `--filter 'Category=Browser'`. Bỏ browser có chủ đích: thêm `--filter 'Category!=Browser'` và ghi rõ phạm vi khi báo kết quả. Test browser không bỏ kiểm lỗi TLS. Kiểm chứng hiện tại: 26 unit + 152 integration passed, 0 failed/0 skipped; frontend build/lint đạt.
 
 ### Vì sao chia bốn project backend?
 

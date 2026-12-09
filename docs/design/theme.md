@@ -31,6 +31,12 @@ Mẫu đã chọn: [Shiba — toàn thân và biểu tượng thu nhỏ](kotoba-
 
 ## Khi triển khai
 
+### Login/register — Góc bàn học đã chọn
+
+Ngày 2026-12-09, người dùng chọn **02 · Góc bàn học** từ năm bản phác thảo login và yêu cầu triển khai. Mẫu: [Góc bàn học](kotoba-login-study-reference-2026-12-09.png). Giữ Shiba ngồi viết bên sách/cốc trà, cửa sổ vòm, nền kem, form giấy sáng và điểm nhấn coral/teal. Form là HTML thật; không dùng cả ảnh concept làm giao diện.
+
+Đã bổ sung chuông gió/dải giấy đung đưa, cành hoa/lá rung nhẹ, cánh hoa rơi và hơi trà. Có nút tắt/bật gió; `prefers-reduced-motion` luôn được ưu tiên. Form và nút không rung theo cảnh. Góc trên có lời chào **tiếng Nhật theo giờ thiết bị**, cập nhật khi đổi buổi/quay lại tab; không dùng giờ backend hoặc timezone tài khoản chưa đăng nhập. Chi tiết: [thiết kế và asset](login-study.md).
+
 ### Định hướng landing page
 
 - Người dùng yêu cầu landing page giới thiệu Kotoba là nền tảng **học tiếng Nhật**, không đóng khung thương hiệu/thông điệp tổng quan trong N5–N4 vì sẽ mở rộng trình độ về sau.

@@ -1,4 +1,4 @@
-import { readSession, readUser, request } from './api'
+import { readSession, readUser, request, requestAdmin } from './api'
 import { AuthError } from './types'
 import type { AuthResponse, AuthSnapshot, AuthUser } from './types'
 
@@ -15,7 +15,7 @@ interface Marker {
 }
 
 export function safeReturnTo(path: string | null | undefined) {
-  return path === '/account' ? '/account' : '/learn'
+  return path === '/account' || path === '/admin/users' ? path : '/learn'
 }
 
 class AuthSession {
@@ -421,6 +421,71 @@ class AuthSession {
       // freshLocked already validates /me with the newly issued JWT; it never refreshes again on 401.
       return this.restore(true)
     }
+  }
+
+  async adminRequest(
+    endpoint = '',
+    method = 'GET',
+    body?: unknown,
+  ): Promise<unknown> {
+    const user = await this.restore()
+    if (!user || !this.credentials)
+      throw new AuthError('Bạn hãy đăng nhập lại.', 401, 'signed_out')
+    const revision = this.revision
+    try {
+      const result = await requestAdmin(
+        endpoint,
+        method,
+        body,
+        this.credentials.accessToken,
+      )
+      if (this.readMarker()?.revision !== revision)
+        throw new AuthError('Phiên đã thay đổi. Hãy tải lại trang.')
+      return result
+    } catch (error) {
+      if (!(error instanceof AuthError) || error.status !== 401) throw error
+      const refreshed = await this.restore(true)
+      if (!refreshed || !this.credentials) throw error
+      // Only a read is retried. A mutation always needs another user confirmation.
+      if (method !== 'GET')
+        throw new AuthError(
+          'Phiên đã được kiểm tra lại. Hãy tải lại danh sách trước khi lưu tiếp.',
+          401,
+          'admin.retry_required',
+        )
+      const retryRevision = this.revision
+      let result: unknown
+      try {
+        result = await requestAdmin(
+          endpoint,
+          'GET',
+          undefined,
+          this.credentials.accessToken,
+        )
+      } catch (retryError) {
+        if (
+          retryError instanceof AuthError &&
+          retryError.status === 401 &&
+          this.readMarker()?.revision === retryRevision
+        )
+          this.expire()
+        throw retryError
+      }
+      if (this.readMarker()?.revision !== retryRevision)
+        throw new AuthError('Phiên đã thay đổi. Hãy tải lại trang.')
+      return result
+    }
+  }
+
+  endAfterAccountChange() {
+    this.credentials = null
+    this.writeMarker('signed-out')
+    this.set({
+      status: 'anonymous',
+      user: null,
+      message:
+        'Quyền hoặc trạng thái tài khoản của bạn đã thay đổi. Hãy đăng nhập lại.',
+    })
   }
 }
 

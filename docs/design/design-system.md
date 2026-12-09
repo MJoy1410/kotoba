@@ -1,0 +1,73 @@
+# Kotoba — design system nền KOT-09
+
+Hướng đã duyệt: **Playful Japanese**, coral/teal/navy, nền sáng và Shiba cam/kem khăn teal. Login/register giữ mẫu **Góc bàn học** cùng gió nhẹ và lời chào tiếng Nhật; không đổi thành theme mới khi chuẩn hóa component.
+
+## Nguồn trong code
+
+| Thành phần | File frontend/src |
+| --- | --- |
+| Tokens màu/type/spacing/radius/motion | shared/styles/tokens.css |
+| Native controls, nút, field, feedback | shared/styles/components.css |
+| Logo Shiba và accessible home link | shared/ui/Brand.tsx |
+| Nút semantic với variant, busy/disabled | shared/ui/Button.tsx |
+| Feedback, LoadingState, EmptyState | shared/ui/Feedback.tsx |
+| Header/nav responsive + vùng admin | shared/layout/MemberNavigation.tsx, member-shell.css |
+| Focus main khi đổi route trong SPA | shared/layout/RouteFocus.tsx |
+| Cảnh login riêng | features/auth/StudyScene.tsx, study-scene.css |
+
+Đã dùng shared UI ở auth, trang tài khoản và quản trị. Xóa CSS cũ của word-card scene, chuyển button/form/feedback về shared stylesheet. Không tạo thư viện component tổng quát cho các bài học chưa triển khai; form vẫn dùng label/input/fieldset HTML thật theo nghiệp vụ.
+
+## Tokens
+
+| Nhóm | Quy ước |
+| --- | --- |
+| Nền | paper #fffaf4, surface #fff, surface-warm #fffcf6, tint #edf7f4 |
+| Chữ | ink #20334d, muted #536576 |
+| Thao tác | coral #c64d3d; teal #155e59 |
+| Trang trí | coral-bright #ff7960, teal-bright #13b5aa, yellow #ffc44c |
+| Error/warning | error #a43028 + error-surface; warning #715030 + warning-surface |
+| Font | Nunito Variable tự host; Nhật ngữ Yu Gothic UI/Meiryo/system fallback |
+| Type | xs 12px, sm 14px, base 16px, lg 18px; heading fluid clamp theo màn hình |
+| Spacing | 4, 8, 12, 16, 24, 32, 48, 64px; dùng --space-1 đến --space-8 |
+| Radius | 8px nhỏ, 12px control, 20px panel, 32px scene |
+| Target | controls 48px; thao tác gọn ít nhất 44px |
+| Motion | phản hồi control 150ms; gió 6.8s với transform/opacity |
+
+Bright colors dùng cho minh họa; chữ/nút dùng tone đậm để dễ đọc. SVG minh họa có palette riêng trong cảnh, không ép màu da/lông/cây thành semantic error/warning. Heading, thông tin lỗi và dữ liệu dài phải wrap; field không dùng placeholder thay label.
+
+## Cách dùng
+
+```tsx
+import { Button } from './shared/ui/Button'
+import { Feedback, LoadingState, EmptyState } from './shared/ui/Feedback'
+
+<Button variant="primary" type="submit" busy={saving}>
+  {saving ? 'Đang lưu…' : 'Lưu thay đổi'}
+</Button>
+<Feedback kind="error">Chưa lưu được. Hãy kiểm tra rồi thử lại.</Feedback>
+<LoadingState>Đang tải tài khoản…</LoadingState>
+<EmptyState title="Chưa có kết quả" action={<Button onClick={reload}>Tải lại</Button>}>
+  Thử tìm bằng tên hoặc email khác.
+</EmptyState>
+```
+
+Button mặc định type=button/variant=quiet, busy vô hiệu thao tác và có aria-busy; variant custom cho nút Google. Link điều hướng vẫn dùng Link/NavLink hoặc anchor, không dùng Button giả link. Feedback info là role=status, error là role=alert; error summary có thể nhận ref và focusable. Không lặp cùng một câu ở cả live-region cha và con.
+
+## Layout và navigation
+
+- Learner/Moderator: Góc học tập và Tài khoản. Chưa có menu lesson/biên soạn giả vì nội dung thuộc KOT-10 trở đi.
+- Admin/users.manage: thêm Quản lý tài khoản; vùng Admin có nav phụ riêng. FE visibility không thay policy backend.
+- Từ 800px trở xuống: menu disclosure trong luồng trang, aria-expanded/aria-controls, Enter/Space mở, Escape đóng và trả focus về nút. Đăng xuất nằm trong menu mobile, tránh header tràn ở 320px. Đổi route remount nav về trạng thái đóng.
+- Admin sidebar thu thành vùng link ngang/wrap từ 1000px trở xuống. Bảng được cuộn ngang trong region focus được, có tên và hướng dẫn; toàn trang không tràn ngang.
+- Skip link tới main; đổi route trong SPA chuyển focus đến main. Không dùng sticky overlay che field/focus.
+- Dialog quản trị dùng HTML dialog, focus vòng Tab/Shift+Tab qua controls, Escape đóng khi không busy và trả focus về nút mở. Nền giữ inert theo native dialog.
+
+## Trạng thái và accessibility
+
+Form giữ input khi lỗi, label/description/error ID rõ ràng, password toggle có tên và aria-pressed. Loading có text, empty giải thích việc thực tế chưa có dữ liệu, lỗi có hành động thử lại/reload phù hợp; không thêm số liệu giả. Disabled button dùng cursor không khả dụng, busy dùng cursor chờ.
+
+`prefers-reduced-motion` dừng animation/transition; nút gió vẫn thuộc cảnh login. Tôn trọng zoom, font mặc định 16px, focus outline visible. Cảnh và icon trang trí aria-hidden hoặc alt rỗng; wordmark có tên link. Không có âm thanh autoplay.
+
+Bộ `tests/foundation` chạy với dữ liệu/API **mô phỏng**, không kết nối database. Axe quét WCAG 2 A/AA, 2.1 AA và 2.2 AA trên các trạng thái đã kiểm; không coi đó là chứng nhận đầy đủ WCAG. Có kiểm bàn phím/focus/overflow/modal thực tế ngoài axe. Bốn luồng Chrome HTTPS với backend/PostgreSQL thật vẫn do xUnit chạy riêng. Xem [CI và lệnh kiểm tra](../ci.md).
+
+Đã áp dụng frontend-design, ui-ux-pro-max, web-design-guidelines và vercel-react-best-practices: giữ theme được duyệt, tra hướng dẫn focus không bị che, semantic HTML, reduced motion, cleanup listener/timer, shared styles/brand, không chia JWT vào UI và không thêm fetch waterfall để dựng layout.

@@ -1,0 +1,5 @@
+$kind: collection
+name: Kotoba account administration
+description: Local contract checks. Anonymous requests are safe to run against the development API; authorized mutations are covered by guarded PostgreSQL HTTP and browser tests.
+variables:
+  baseUrl: https://localhost:7041

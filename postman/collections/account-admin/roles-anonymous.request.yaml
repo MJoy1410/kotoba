@@ -1,0 +1,17 @@
+$kind: http-request
+name: Anonymous cannot assign Admin
+method: POST
+url: '{{baseUrl}}/api/admin/users/00000000-0000-0000-0000-000000000001/roles'
+order: 2000
+headers:
+  Content-Type: application/json
+  Origin: https://localhost:5173
+body:
+  type: json
+  content: '{"roles":["Admin"],"version":"not-a-real-account-version"}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Anonymous role escalation is denied', () => pm.response.to.have.status(401));
+      pm.test('Account response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

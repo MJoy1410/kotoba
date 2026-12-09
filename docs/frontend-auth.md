@@ -46,10 +46,11 @@ Harness KOT-06 chỉ còn ở `/__oauth-check` trong Vite dev. `/auth/callback` 
 
 ## UI và thiết kế
 
-- Giữ hướng Playful Japanese: nền sáng, navy, teal, coral, thẻ chữ Nhật. Không dùng ảnh nguyên bảng concept làm asset hoặc đổi mascot đã chọn. Chưa tạo asset Shiba production trong ticket này.
+- Sau review ngày 2026-12-09, người dùng chọn login **02 · Góc bàn học**: nền kem, navy/coral/teal, Shiba ngồi học, cửa sổ vòm và form giấy. Có asset Shiba/head riêng nền trong suốt, WebP khoảng 107 KB/6.4 KB; không dùng nguyên concept làm UI. Xem docs/design/login-study.md.
+- StudyScene chỉ phụ trách cảnh trang trí; StudyControls giữ đồng hồ lời chào và nút gió riêng, không rerender form theo tick. Chuông/dải giấy, hoa/lá và hơi trà dùng CSS transform/opacity; pause được bằng nút và dừng dưới prefers-reduced-motion. Lời chào tiếng Nhật theo giờ thiết bị, kiểm lại mỗi 30 giây/focus/visibility; buổi trưa và chiều cùng dùng こんにちは tự nhiên trong tiếng Nhật. Không thay auth/session contract.
 - Nunito variable được self-host từ npm, font Nhật dùng fallback hệ thống; không gọi Google Fonts CDN.
 - Form dùng label/autocomplete/type phù hợp, password show/hide, lỗi inline và error summary có focus/liên kết đến field; giữ input khi lỗi. Có trạng thái busy và feedback async.
-- Kiểm desktop/mobile, visible focus và reduced motion. Layout/nav dùng cho phạm vi auth; design system/CI đầy đủ vẫn là KOT-09.
+- KOT-09 đã chuẩn hóa shared tokens/components, layout learner/admin và mobile menu/focus, đồng thời thêm 11 UI foundation tests với API mô phỏng/axe. Xem design/design-system.md và ci.md. Bộ HTTPS/auth thật vẫn giữ riêng trong xUnit.
 - Đã đọc frontend-design, ui-ux-pro-max, web-design-guidelines và vercel-react-best-practices. Tra UX dataset cho focusable error summary/preserve input và React form submit; kết quả design-system chung được lọc theo theme người dùng, không dùng palette indigo hoặc testimonials không phù hợp màn hình auth.
 
 ## Kiểm chứng và chạy local
