@@ -1,4 +1,4 @@
-import { readSession, readUser, request, requestAdmin } from './api'
+import { readSession, readUser, request, requestProtected } from './api'
 import { AuthError } from './types'
 import type { AuthResponse, AuthSnapshot, AuthUser } from './types'
 
@@ -428,12 +428,20 @@ class AuthSession {
     method = 'GET',
     body?: unknown,
   ): Promise<unknown> {
+    return this.protectedRequest(`/api/admin/users${endpoint}`, method, body)
+  }
+
+  async curriculumRequest(path: string, method = 'GET', body?: unknown): Promise<unknown> {
+    return this.protectedRequest(`/api/${path}`, method, body)
+  }
+
+  private async protectedRequest(endpoint: string, method: string, body?: unknown): Promise<unknown> {
     const user = await this.restore()
     if (!user || !this.credentials)
       throw new AuthError('Bạn hãy đăng nhập lại.', 401, 'signed_out')
     const revision = this.revision
     try {
-      const result = await requestAdmin(
+      const result = await requestProtected(
         endpoint,
         method,
         body,
@@ -456,7 +464,7 @@ class AuthSession {
       const retryRevision = this.revision
       let result: unknown
       try {
-        result = await requestAdmin(
+        result = await requestProtected(
           endpoint,
           'GET',
           undefined,

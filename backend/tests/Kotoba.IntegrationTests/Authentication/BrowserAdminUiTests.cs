@@ -19,6 +19,14 @@ public sealed class BrowserAdminUiTests
     [Fact]
     [Trait("Category", "Browser")]
     public async Task RealAdminUiEnforcesRolesAndConfirmsChangesAndConflicts()
+        => await RunAsync("tests/admin-ui-smoke.mjs", "Admin UI checks passed", "kot08-admin");
+
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task RealCurriculumUiPublishesAndControlsLearnerVisibility()
+        => await RunAsync("tests/curriculum-ui-smoke.mjs", "Curriculum UI checks passed", "kot10-ui");
+
+    private async Task RunAsync(string script, string expected, string artifactFolder)
     {
         var root = GoogleProviderFixture.Root;
         var frontend = Path.Combine(root, "frontend");
@@ -56,18 +64,18 @@ public sealed class BrowserAdminUiTests
             {
                 await BrowserSessionTests.WaitForFrontendAsync(vite, viteError);
                 using var browser = BrowserSessionTests.StartNodeWithEnvironment(frontend,
-                    new Dictionary<string, string> { ["NODE_EXTRA_CA_CERTS"] = Path.Combine(frontend, ".certs/localhost.pem") }, "tests/admin-ui-smoke.mjs");
+                    new Dictionary<string, string> { ["NODE_EXTRA_CA_CERTS"] = Path.Combine(frontend, ".certs/localhost.pem") }, script);
                 var output = browser.StandardOutput.ReadToEndAsync();
                 var errors = browser.StandardError.ReadToEndAsync();
                 await browser.StandardInput.WriteAsync(JsonSerializer.Serialize(new { api, origin = "https://localhost:5174", suffix, password, ids,
-                    artifacts = Path.Combine(root, "output/kot08-admin") }));
+                    artifacts = Path.Combine(root, "output", artifactFolder) }));
                 browser.StandardInput.Close();
                 using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(120));
                 try { await browser.WaitForExitAsync(timeout.Token); }
                 finally { if (!browser.HasExited) browser.Kill(entireProcessTree: true); }
                 var failure = System.Text.RegularExpressions.Regex.Replace(await errors, @"(?im)^.*(?:cookie:|authorization:).*$", "[credential header redacted]");
                 Assert.True(browser.ExitCode == 0, $"Admin UI checks failed: {failure}");
-                Assert.Contains("Admin UI checks passed", await output);
+                Assert.Contains(expected, await output);
             }
             finally
             {
@@ -81,6 +89,9 @@ public sealed class BrowserAdminUiTests
         {
             await using var scope = factory.Services.CreateAsyncScope();
             var db = Context(scope.ServiceProvider);
+            var courseIds = db.Courses.Where(c => ids.Contains(c.CreatedBy)).Select(c => c.Id);
+            await db.Lessons.Where(l => courseIds.Contains(l.CourseId)).ExecuteDeleteAsync();
+            await db.Courses.Where(c => ids.Contains(c.CreatedBy)).ExecuteDeleteAsync();
             await db.RefreshTokens.Where(token => ids.Contains(token.UserId)).ExecuteDeleteAsync();
             await db.Users.Where(user => ids.Contains(user.Id)).ExecuteDeleteAsync();
         }

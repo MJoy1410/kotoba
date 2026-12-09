@@ -31,6 +31,12 @@ const messages: Record<string, string> = {
   'users.not_found': 'Tài khoản này không còn tồn tại. Hãy tải lại danh sách.',
   'users.forbidden': 'Bạn không có quyền thực hiện thao tác quản trị này.',
   http_403: 'Bạn không có quyền thực hiện thao tác này.',
+  'curriculum.not_found': 'Không tìm thấy nội dung này hoặc nội dung chưa được xuất bản.',
+  'curriculum.forbidden': 'Bạn không có quyền sửa nội dung này. Moderator chỉ sửa bài nháp.',
+  'curriculum.changed': 'Nội dung đã thay đổi ở nơi khác. Hãy tải lại trước khi sửa tiếp.',
+  'curriculum.slug_in_use': 'Đường dẫn này đã được dùng. Hãy chọn đường dẫn khác rồi lưu lại.',
+  'curriculum.course_unavailable': 'Khóa học chưa xuất bản hoặc đã lưu trữ. Hãy kiểm tra lại khóa học.',
+  'curriculum.archived': 'Nội dung đã lưu trữ và không thể chỉnh sửa.',
 }
 
 export async function request(
@@ -49,6 +55,10 @@ export function requestAdmin(
   token: string,
 ) {
   return requestAt(`/api/admin/users${endpoint}`, method, body, token, false)
+}
+
+export function requestProtected(path: string, method: string, body: unknown, token: string) {
+  return requestAt(path, method, body, token, false)
 }
 
 async function requestAt(
@@ -96,6 +106,19 @@ async function requestAt(
     if (problem.errors?.password)
       fields.password = 'Hãy kiểm tra độ dài mật khẩu theo hướng dẫn của form.'
     if (code === 'auth.email_in_use') fields.email = messages[code]
+    const contentFields = ['slug', 'title', 'description', 'summary', 'jlptLevel', 'sortOrder', 'version'] as const
+    for (const field of contentFields) {
+      if (problem.errors?.[field]) fields[field] = {
+        slug: 'Dùng chữ thường không dấu, số và dấu gạch nối; tối đa 100 ký tự.',
+        title: 'Tiêu đề cần từ 1 đến 200 ký tự.',
+        description: 'Mô tả tối đa 4000 ký tự.',
+        summary: 'Tóm tắt tối đa 2000 ký tự.',
+        jlptLevel: 'Hãy chọn N5 hoặc N4.',
+        sortOrder: 'Thứ tự phải là số nguyên từ 0 đến 1000000.',
+        version: 'Hãy tải lại nội dung trước khi lưu.',
+      }[field]
+    }
+    if (code === 'curriculum.slug_in_use') fields.slug = messages[code]
     throw new AuthError(
       messages[code] || 'Không hoàn tất được thao tác. Hãy thử lại sau.',
       response.status,

@@ -14,7 +14,7 @@
 - Workspace hiện tại: `D:/Software Learning/personal-project`.
 - Repo GitHub chính đã được người dùng chỉ định: `https://github.com/MJoy1410/kotoba.git`; dùng workspace hiện tại làm checkout chính và branch `main`. Người dùng đã yêu cầu commit/push tài liệu và nội dung liên quan Kotoba. Không đẩy vào kho Site của prototype hoặc repo cũ khác.
 - Đã dọn `sites/kotoba` (prototype HTML cũ), `tmp/`, `output/` (gồm các file aws-fpt cũ) và `dbml-error.log` khỏi workspace theo yêu cầu người dùng ngày 2026-12-05. Giữ backend/frontend chính, cấu hình build và ảnh tham chiếu đã chọn trong `docs/design/`; không cần phục hồi prototype để tiếp tục ticket.
-- KOT-01–09 Done; KOT-10–34 Todo. Tuần 1–2 Done theo gate local; chưa bắt đầu tuần 3. Migration 20261206162924_InitialIdentity giữ nguyên; không migration mới trong tuần 2. Người dùng đã yêu cầu commit/push Góc bàn học/KOT-08/KOT-09/Controllers; xem Git log và Actions cho SHA/trạng thái CI đã xác minh.
+- KOT-01–10 Done; KOT-11–34 Todo. KOT-10 có Course/Lesson, API learner và UI biên soạn metadata; AddCurriculum đã migrate dev/test. 26 unit + 174 integration passed (5 Chrome HTTPS), 20 UI tests với API mô phỏng; FE build/lint sạch. Chưa triển khai nội dung KOT-11–13. Người dùng yêu cầu mỗi KOT một commit, commit/push theo thứ tự KOT-10 rồi KOT-11.
 - Google ClientId/ClientSecret ở User Secrets local đã dùng đăng nhập Google live thành công. Chưa có API key AI được xác nhận; không ghi secrets vào tài liệu.
 - Gemini model đã chọn: `gemini-4-hydrogen`; Ollama local chưa chọn model/phần cứng.
 
@@ -45,7 +45,7 @@ Lưu ý nguồn ngày 2026-12-05: đã xác minh đủ 25 lesson có mục Nghe 
 | --- | --- | --- | --- | --- |
 | 1 | KOT-01–05 | Done | 26 unit + 85 integration passed; PostgreSQL/HTTP/Chrome HTTPS; gate KOT-05 có ma trận bằng chứng | Chờ người dùng bắt đầu tuần 2/KOT-06; đọc auth-verification.md và auth-api.md |
 | 2 | KOT-06–09 | Done | Google thật, React auth/Góc bàn học, quản trị quyền, design system/layout; 26 unit + 146 integration, 11 UI tests; workflow CI lint + các lệnh local đạt | Chưa push/quan sát GitHub CI. Khi người dùng bắt đầu tuần 3: đọc bàn giao KOT-09 và prerequisite KOT-10, không tự triển khai ở chat tuần 2 |
-| 3 | KOT-10–13 | Todo | Chưa có | Đọc bàn giao tuần 2 trước khi làm |
+| 3 | KOT-10–13 | InProgress | KOT-10 Done; 26 unit/174 integration/20 UI tests đạt | Tiếp tục KOT-11: vocabulary/examples/grammar và thiết kế annotation |
 | 4 | KOT-14–17 | Todo | Chưa có | Đọc bàn giao tuần 3 trước khi làm |
 | 5 | KOT-18–21 | Todo | Chưa có | Đọc bàn giao tuần 4 trước khi làm |
 | 6 | KOT-22–25 | Todo | Chưa có | Đọc bàn giao tuần 5 trước khi làm |
@@ -66,6 +66,17 @@ Trạng thái dùng: Todo, InProgress, Blocked, Done. Một tuần chỉ Done kh
 8. Nếu người dùng mở hai chat cùng lúc, xác định chat nào đang thực hiện thay đổi và tránh ghi đè; không tự tạo worktree hoặc khởi động tuần sau chỉ vì chat đã tồn tại.
 
 ## Nhật ký bàn giao
+
+### KOT-10 — Course/Lesson hoàn thành theo yêu cầu code giúp — 2026-12-09
+
+- Người dùng yêu cầu agent code KOT-10; triển khai BE/FE/migration trong checkout main hiện tại. Giữ các thay đổi tài liệu/requirement/resource/scripts của công việc khác, không tự commit/push hoặc phân công chat khác.
+- Done: Domain Course/Lesson/ContentStatus; Application normalize/validation/contracts; Infrastructure EF mappings và transactional store; Controllers cho course/lesson học tự do và quản trị. Admin quản lý course, Moderator soạn Draft và publish lesson trực tiếp khi parent khả dụng; sửa Published và unpublish/archive dành Admin. Learner query kiểm cả trạng thái course/lesson, không cần enrollment/progress. Unique slugs, bounds, no-store, HTTPS/Origin, UUID version/stale 409 và khóa parent/child/actor bảo vệ thay đổi đồng thời.
+- FE: `/admin/courses`, `/admin/courses/:courseId/lessons`; nav biên soạn cho Admin/Moderator, search/paging, tạo/sửa metadata, xác nhận status, modal/focus/validation/loading/error/empty. Mutation không tự retry; stale hoặc mất phản hồi yêu cầu reload. Giữ theme Shiba/tokens/shared Button. Mở rộng HTTP client bảo vệ dùng chung cơ chế phiên với account admin; access token tiếp tục chỉ trong memory.
+- Verification cuối: migration từ DB trống trên container PostgreSQL tạm cổng 5435 + **26 unit/174 integration passed, 0 failed/0 skipped**, gồm **5 Chrome HTTPS cases**. KOT-10 bổ sung 21 HTTP + 1 Chrome case. Chrome mới thực hiện Admin create/publish course → Moderator create/publish lesson → Learner GET Draft 404/Published 200 → parent unpublish trả lại 404; API thật/PostgreSQL test, không phải Google live. Container tạm đã tự dừng/xóa; dữ liệu test không ghi vào dev.
+- FE build/lint deny-warnings đạt; **20/20 Playwright UI cases với API mô phỏng đạt** (5 mới), gồm axe desktop/mobile, modal/focus/quyền/stale không retry. Chrome thật phát hiện title dài tràn mobile 375px, đã sửa wrap và chạy lại đạt; đã xem ảnh desktop/mobile. Postman collection local curriculum lint 3 requests sạch và run **6 assertions passed** trên API HTTPS thật, chỉ boundary anonymous, `--no-report-events`. CLI 1.73.0 chưa có status; không init/publish workspace.
+- Migration `20261209162758_AddCurriculum` đã áp dụng lên DB dev và test; has-pending-model-changes báo không có thay đổi model. Giữ Identity data/schema cũ, không seed course/lesson dev. API tạm dùng kiểm Postman đã dừng; frontend/Vite/preview test được dọn. Docker/PostgreSQL project giữ chạy.
+- Remaining: KOT-11–13 vẫn Todo, gate tuần 3 chưa đạt. KOT-10 mới có metadata; `/learn` vẫn màn nền cũ, màn học nội dung/bản đồ/furigana/tra từ thuộc KOT-12; nội dung vocabulary/grammar và publish validation tương ứng sẽ thêm KOT-11. Chưa nhập PDF hoặc tạo lesson mẫu KOT-13. Kết quả CI GitHub chưa kiểm ở lượt này.
+- Next: đọc `docs/curriculum-api.md` và yêu cầu FR-READING-UI trước KOT-11; thiết kế annotation/cách đọc theo đoạn, liên kết vocabulary và validation sửa câu trước tạo entity/API/migration. Không tự bắt đầu KOT-11 khi chưa được người dùng yêu cầu.
 
 ### Kiểm tra và lưu học liệu resource vào Git LFS — 2026-12-09
 

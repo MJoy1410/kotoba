@@ -1,10 +1,10 @@
-// Kotoba logical database design v1. InitialIdentity exists for Identity + refresh_tokens; business tables remain planned.
+// Kotoba logical database design v1. InitialIdentity and AddCurriculum implement Identity, refresh_tokens, courses and lessons; remaining business tables are planned.
 // Nullable unless [not null] is specified. Entity PKs are UUID except Identity role_claims IDs; joins may use composite keys.
 // See database-design.md for checks, partial indexes and application invariants.
 
 Project Kotoba {
   database_type: 'PostgreSQL'
-  Note: 'Logical design: 30 application tables + 6 customized Identity tables. InitialIdentity implements 6 Identity tables + refresh_tokens; other business tables remain planned. No user_claims; permissions through role_claims.'
+  Note: 'Logical design: 30 application tables + 6 customized Identity tables. InitialIdentity implements Identity + refresh_tokens; AddCurriculum implements courses/lessons. Remaining business tables are planned. No user_claims; permissions through role_claims.'
 }
 
 Table users {
@@ -93,7 +93,7 @@ Table courses {
   id uuid [pk]
   slug varchar(100) [not null, unique]
   title varchar(200) [not null]
-  description text
+  description varchar(4000)
   jlpt_level varchar(2) [not null, note: 'N5 or N4 in v1']
   status varchar(20) [not null, default: 'Draft']
   sort_order integer [not null, default: 0]
@@ -110,7 +110,7 @@ Table lessons {
   course_id uuid [not null, ref: > courses.id]
   slug varchar(100) [not null]
   title varchar(200) [not null]
-  summary text
+  summary varchar(2000)
   sort_order integer [not null]
   status varchar(20) [not null, default: 'Draft']
   published_at timestamptz

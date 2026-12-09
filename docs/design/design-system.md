@@ -17,6 +17,8 @@ Hướng đã duyệt: **Playful Japanese**, coral/teal/navy, nền sáng và Sh
 
 Đã dùng shared UI ở auth, trang tài khoản và quản trị. Xóa CSS cũ của word-card scene, chuyển button/form/feedback về shared stylesheet. Không tạo thư viện component tổng quát cho các bài học chưa triển khai; form vẫn dùng label/input/fieldset HTML thật theo nghiệp vụ.
 
+KOT-10 thêm `features/curriculum/`: trang biên soạn Course/Lesson metadata dùng shared Button/Feedback/EmptyState/LoadingState, native dialog và form có label/inline validation. Trạng thái có nhãn chữ, modal trả focus khi đóng, stale/mất phản hồi bắt buộc reload; tiêu đề dài wrap trên mobile. Giữ palette/font hiện có, màn quản trị giảm trang trí. 5 UI cases mới kiểm axe ở 375/1440px và quyền/form/focus/stale; Chrome HTTPS thật kiểm luồng xuất bản và ảnh desktop/mobile. Chưa triển khai màn học/furigana/bản đồ KOT-12.
+
 ## Tokens
 
 | Nhóm | Quy ước |

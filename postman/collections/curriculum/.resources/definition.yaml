@@ -1,0 +1,5 @@
+$kind: collection
+name: Kotoba curriculum access contract
+description: Local anonymous boundary checks. Authorized writes and publication/visibility/concurrency are covered by guarded PostgreSQL HTTP tests and the real Chrome UI test. No workspace publishing or report events.
+variables:
+  baseUrl: https://localhost:7041

@@ -4,6 +4,8 @@ Trạng thái 2026-12-09: KOT-01–09 Done; Google live, React auth/phiên và q
 
 ## 1. Mục tiêu và giới hạn
 
+KOT-10 bổ sung Course/Lesson (Controllers, Application validation, EF/persistence và UI biên soạn metadata). Contract và giới hạn nằm ở [curriculum-api.md](curriculum-api.md); vocabulary/grammar/annotation và màn học nội dung vẫn thuộc KOT-11–13.
+
 - Project Fullstack cho CV fresher, phục vụ tự học và nhiều tài khoản về sau.
 - Một người thực hiện trong khoảng 2 tháng, mỗi ngày 1–2 tiếng.
 - React + TypeScript; ASP.NET Core Web API; PostgreSQL + EF Core Code First.

@@ -5,10 +5,12 @@ import { Button } from '../ui/Button'
 
 export function MemberNavigation({
   admin,
+  editorial,
   busy,
   onLogout,
 }: {
   admin: boolean
+  editorial: boolean
   busy: boolean
   onLogout: () => void
 }) {
@@ -53,6 +55,7 @@ export function MemberNavigation({
         <NavLink to="/learn">Góc học tập</NavLink>
         <NavLink to="/account">Tài khoản</NavLink>
         {admin && <NavLink to="/admin/users">Quản lý tài khoản</NavLink>}
+        {editorial && <NavLink to="/admin/courses">Biên soạn nội dung</NavLink>}
         <Button className="logout-button" onClick={onLogout} busy={busy}>
           {busy ? 'Đang đăng xuất…' : 'Đăng xuất'}
         </Button>

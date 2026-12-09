@@ -1,0 +1,11 @@
+$kind: http-request
+name: Anonymous cannot read courses
+method: GET
+url: '{{baseUrl}}/api/courses'
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Login required for courses', () => pm.response.to.have.status(401));
+      pm.test('No cached learning content', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

@@ -1,0 +1,11 @@
+$kind: http-request
+name: Anonymous cannot read editorial course list
+method: GET
+url: '{{baseUrl}}/api/admin/courses'
+order: 3000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Login required for editorial list', () => pm.response.to.have.status(401));
+      pm.test('Editorial response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

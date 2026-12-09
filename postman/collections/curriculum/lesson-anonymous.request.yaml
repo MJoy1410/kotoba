@@ -1,0 +1,11 @@
+$kind: http-request
+name: Anonymous cannot read lesson directly
+method: GET
+url: '{{baseUrl}}/api/lessons/00000000-0000-0000-0000-000000000010'
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Login required for direct lesson reads', () => pm.response.to.have.status(401));
+      pm.test('No cached lesson response', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

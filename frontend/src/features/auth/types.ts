@@ -19,7 +19,7 @@ export interface AuthSnapshot {
 }
 
 export type FieldErrors = Partial<
-  Record<'email' | 'password' | 'displayName', string>
+  Record<'email' | 'password' | 'displayName' | 'slug' | 'title' | 'description' | 'summary' | 'jlptLevel' | 'sortOrder' | 'version', string>
 >
 
 export class AuthError extends Error {

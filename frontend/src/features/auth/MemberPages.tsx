@@ -30,6 +30,7 @@ export function MemberLayout() {
       <MemberNavigation
         key={pathname}
         admin={canAdmin}
+        editorial={!!user?.permissions.includes('content.draft.write')}
         busy={busy}
         onLogout={logout}
       />
@@ -39,6 +40,7 @@ export function MemberLayout() {
             <p>Quản trị Kotoba</p>
             <nav aria-label="Điều hướng quản trị">
               <NavLink to="/admin/users">Tài khoản người dùng</NavLink>
+              {user?.permissions.includes('content.draft.write') && <NavLink to="/admin/courses">Khóa học và bài học</NavLink>}
               <Link to="/learn">Về góc học tập</Link>
             </nav>
           </aside>

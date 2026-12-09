@@ -12,6 +12,8 @@ public class KotobaDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     }
 
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<Kotoba.Domain.Curriculum.Course> Courses => Set<Kotoba.Domain.Curriculum.Course>();
+    public DbSet<Kotoba.Domain.Curriculum.Lesson> Lessons => Set<Kotoba.Domain.Curriculum.Lesson>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

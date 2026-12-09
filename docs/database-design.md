@@ -6,6 +6,8 @@ Checkpoint 2026-12-09: InitialIdentity đã triển khai 6 bảng Identity + ref
 
 KOT-06 dùng user_logins đã có cho Google provider/key; Google-only user có PasswordHash null. Liên kết dùng password-confirmed context, đổi stamp/thu hồi phiên và cấp family mới nguyên tử; không migration mới hoặc lưu Google tokens vào DB. Tests đạt với PostgreSQL/provider giả; Google live đã đăng nhập thành công và DB dev có link/Learner/live hashed session đúng. Xem google-oauth.md.
 
+KOT-10 ngày 2026-12-09: migration `20261209162758_AddCurriculum` thêm courses và lessons; đã áp dụng trên DB dev/test. Giữ InitialIdentity, không tạo các bảng vocabulary/grammar/annotation sớm. Description tối đa 4000 và summary tối đa 2000 ký tự, lưu varchar tương ứng; status/level/order/slug/title/publication có CHECK, FK Restrict, Version UUID concurrency và các unique/index theo DBML. Contract/trạng thái xuất bản: [curriculum-api.md](curriculum-api.md).
+
 ## 1. Quy ước
 
 - Một PostgreSQL database. 36 bảng dự kiến: 6 bảng Identity đã tùy chỉnh và 30 bảng nghiệp vụ. Bỏ user_claims, giữ role_claims để gán quyền theo role.

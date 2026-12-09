@@ -14,6 +14,7 @@ import { useAuth } from './features/auth/use-auth'
 import './App.css'
 import './features/auth/study-scene.css'
 import { AdminUsersPage } from './features/admin/AdminUsersPage'
+import { CurriculumAdminPage } from './features/curriculum/CurriculumAdminPage'
 import { Brand } from './shared/ui/Brand'
 import './shared/styles/components.css'
 import './shared/layout/member-shell.css'
@@ -50,6 +51,8 @@ export default function App() {
             <Route path="/learn" element={<LearningPage />} />
             <Route path="/account" element={<AccountPage />} />
             <Route path="/admin/users" element={<AdminUsersPage />} />
+            <Route path="/admin/courses" element={<CurriculumAdminPage key="courses" />} />
+            <Route path="/admin/courses/:courseId/lessons" element={<CurriculumAdminPage key="lessons" />} />
           </Route>
         </Route>
         <Route

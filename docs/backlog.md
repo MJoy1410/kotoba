@@ -1,6 +1,6 @@
 # Kotoba — backlog triển khai 8 tuần
 
-Trạng thái ngày 2026-12-09: KOT-01–09 Done; KOT-10–34 Todo; tuần 1–2 Done theo gate local. Có Google live, React auth/phiên, quản trị tài khoản, design system/layout responsive và workflow CI nền. Regression 26 unit + 152 integration passed; 11 UI foundation tests và build/lint đạt. Workflow đã lint và kiểm các lệnh local, kết quả CI trên GitHub cần xem ở tab Actions, tách biệt với kiểm chứng local. Xem [KOT-09](ci.md), [design system](design/design-system.md) và [progress.md](progress.md).
+Trạng thái ngày 2026-12-09: KOT-01–10 Done; KOT-11–34 Todo; tuần 3 InProgress. KOT-10 có Course/Lesson, API learner và UI biên soạn metadata. 26 unit + 174 integration passed (5 Chrome HTTPS), 20 UI tests với API mô phỏng; FE build/lint sạch. Xem curriculum-api.md và progress.md; chưa nhận gate tuần 3.
 
 Nguồn phạm vi: [architecture.md](architecture.md), [database-design.md](database-design.md), [kotoba.dbml](kotoba.dbml).
 
@@ -62,7 +62,7 @@ Các mã KOT-xx là mã nội bộ trong tài liệu, chưa phải GitHub Issue 
 
 | ID | Việc cần làm | Giờ | Phụ thuộc | Tiêu chí hoàn thành |
 | --- | --- | ---: | --- | --- |
-| KOT-10 | Course/lesson: quản trị, Draft/Published và học tự do | 3 | 08, 09 | Admin quản lý course; Moderator tạo/sửa draft và xuất bản lesson trực tiếp; learner chỉ đọc nội dung hợp lệ; lesson không bị khóa theo thứ tự; có phân trang/tìm kiếm phù hợp |
+| KOT-10 | **Done** — Course/lesson: quản trị, Draft/Published và học tự do | 3 | 08, 09 | Admin quản lý course; Moderator tạo/sửa draft và xuất bản lesson trực tiếp; learner chỉ đọc nội dung hợp lệ; lesson không bị khóa theo thứ tự; có phân trang/tìm kiếm phù hợp |
 | KOT-11 | Vocabulary, examples và grammar | 4 | 10 | Nhập/sửa từ, kana, nghĩa, loại từ, ví dụ/cách đọc/bản dịch và ngữ pháp; cùng một từ liên kết được nhiều lesson; sửa entry dùng chung đã Published có kiểm tra quyền |
 | KOT-12 | FE danh sách và chi tiết lesson | 3 | 11 | Hiển thị dữ liệu từ API, tìm từ, xem chi tiết và ví dụ; tab lesson có trạng thái tải/rỗng/lỗi; bộ ký tự Nhật và tiếng Việt đọc rõ trên desktop/mobile |
 | KOT-13 | Lesson mẫu đầu tiên và vòng kiểm tra nội dung | 2 | 12 | Một lesson từ nguồn PDF đã đối chiếu dùng được trên web; có ví dụ và bản dịch đã kiểm tra; xuất bản rồi đăng nhập learner thấy đúng nội dung; không dùng phản hồi giả thay nội dung thực |
