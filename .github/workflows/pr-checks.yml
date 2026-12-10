@@ -49,18 +49,36 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # The dependency review API answers Forbidden until the dependency graph is
-    # enabled for this repository (Settings -> Advanced Security -> Dependency
-    # graph), which needs admin rights. Until then this job reports but cannot
-    # block: once the graph is on, drop continue-on-error and add this job back
-    # to the required-pr-checks needs list.
-    continue-on-error: true
+    # enabled for this repository (Settings -> Code security -> Dependency
+    # graph), which needs admin rights. Until then the review cannot gate a
+    # merge, so its outcome is recorded in the run summary instead of failing
+    # the job. Once the graph is on, drop continue-on-error from the step below
+    # and add this job back to the required-pr-checks needs list.
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Block newly introduced vulnerable dependencies
+        id: review
+        continue-on-error: true
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
           comment-summary-in-pr: never
+      - name: Record the dependency review outcome
+        if: always()
+        env:
+          REVIEW_OUTCOME: ${{ steps.review.outcome }}
+        run: |
+          {
+            echo '### Dependency review'
+            echo
+            if [ "$REVIEW_OUTCOME" = 'success' ]; then
+              echo 'No new dependency with a high or critical advisory.'
+            else
+              echo 'The review did not complete. A Forbidden response means the'
+              echo 'repository dependency graph is still disabled; see the job log'
+              echo 'for the exact reason.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
   secret-scan:
     name: Secret scan
