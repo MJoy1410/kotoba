@@ -1,0 +1,28 @@
+# Code owners for this repository.
+#
+# GitHub uses this file to request a review from the listed owners on every
+# pull request that touches a matching path. On its own it is only a request:
+# the review becomes mandatory only once branch protection on main enables
+# "Require review from Code Owners". Until that setting is turned on, these
+# entries document who is responsible for each area and make sure the right
+# person is notified.
+#
+# Later rules win over earlier ones, so the catch-all comes first.
+
+* @MJoy1410
+
+# CI, dependency automation and code scanning decide what reaches main, so a
+# change here can silently disable every other gate.
+/.github/ @MJoy1410
+
+# Application code.
+/backend/ @MJoy1410
+/frontend/ @MJoy1410
+
+# Local and CI service topology, for example the Postgres image and ports.
+/compose.yaml @MJoy1410
+
+# Toolchain and compiler settings that apply to the whole solution, such as the
+# pinned SDK version and TreatWarningsAsErrors.
+/global.json @MJoy1410
+/Directory.Build.props @MJoy1410
