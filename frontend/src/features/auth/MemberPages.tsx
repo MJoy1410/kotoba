@@ -7,10 +7,14 @@ import { Button } from '../../shared/ui/Button'
 import { Feedback } from '../../shared/ui/Feedback'
 import { AuthError } from './types'
 import { useAuth } from './use-auth'
+import { useReducedMotion } from 'motion/react'
 
 export function MemberLayout() {
   const { user, message } = useAuth()
   const { pathname } = useLocation()
+  const playful = !pathname.startsWith('/admin/')
+  const reduced = useReducedMotion()
+  const [effects, setEffects] = useState(true)
   const canAdmin =
     !!user?.roles.includes('Admin') && user.permissions.includes('users.manage')
   const inAdmin = canAdmin && pathname.startsWith('/admin/')
@@ -26,13 +30,15 @@ export function MemberLayout() {
     }
   }
   return (
-    <div className="member-layout">
+    <div className={`member-layout ${playful ? 'is-playful' : ''}`} data-motion={effects && !reduced ? 'on' : 'off'}>
       <MemberNavigation
         key={pathname}
         admin={canAdmin}
         editorial={!!user?.permissions.includes('content.draft.write')}
         busy={busy}
         onLogout={logout}
+        playful={playful}
+        displayName={user?.displayName}
       />
       <div className={`member-body ${inAdmin ? 'is-admin' : ''}`}>
         {inAdmin && (
@@ -47,6 +53,7 @@ export function MemberLayout() {
           </aside>
         )}
         <main id="main" tabIndex={-1} className="member-main">
+          {playful && <div className="study-toolbar"><span><span className="study-sun" aria-hidden="true" />{pathname === '/account' ? 'Góc của bạn' : 'Hôm nay, học một điều mới.'}</span><Button className="study-motion-toggle" aria-pressed={effects && !reduced} disabled={!!reduced} onClick={() => setEffects(value => !value)}>{reduced ? 'Đã giảm chuyển động' : `Hiệu ứng: ${effects ? 'bật' : 'tắt'}`}</Button></div>}
           {message && <Feedback>{message}</Feedback>}
           <Outlet />
         </main>

@@ -50,3 +50,14 @@ Ngày 2026-12-09, người dùng chọn **02 · Góc bàn học** từ năm bả
 - Ảnh tạm chọn thể hiện bố cục tĩnh; typography, nội dung minh họa, tỷ lệ trên mobile và motion cần kiểm tra trên web thật. Chưa triển khai landing page và chưa chốt riêng từng hiệu ứng cuộn.
 
 Đọc bốn skill frontend đã yêu cầu: frontend-design, ui-ux-pro-max, web-design-guidelines, vercel-react-best-practices theo phạm vi công việc. Dùng mẫu Shiba đã chọn làm tham chiếu khi phát triển asset; chưa tạo hàng loạt biểu cảm/animation ngoài phạm vi task được yêu cầu. Tạo asset được chọn với bản gốc và tên file rõ ràng; không để ảnh tham chiếu duy nhất trong thư mục Temp của máy.
+
+
+### Điều chỉnh góc học tập sau phản hồi ngày 2026-12-10
+
+Người dùng phản hồi màn học chưa đúng theme, thiếu vẻ vui nhộn, motion và thanh điều hướng bên cạnh. Bản KOT-12 cũ chỉ giữ palette/asset chưa đáp ứng cảm giác mẫu; không coi việc build/test đạt là đã được người dùng duyệt thiết kế.
+
+Bản sửa ở `codex/playful-learning-ui`: desktop có side rail rộng 232px (200px ở màn hẹp), active coral, icon nét và profile; mobile chuyển disclosure menu bàn phím. Góc học tập có lời chào ngắn, cảnh Fuji/torii/sakura SVG, Shiba lớn tương tác, thẻ bài/từ từ dữ liệu Published thật và thẻ course dạng sách. Không thêm số tiến độ, streak hoặc số cần ôn giả để lấp dashboard. Menu Kanji/Ôn tập/Nghe/AI hiện Sắp có, không link hoặc hành động giả.
+
+Motion có entrance 420ms, Shiba chào hai nhịp hữu hạn, bong bóng chào khi bấm, phản hồi sách/nút/menu theo thao tác và dialog mở nhẹ. Nút Hiệu ứng bật/tắt theo phiên; prefers-reduced-motion luôn được ưu tiên và cập nhật khi cài đặt hệ thống đổi. Vùng văn bản Nhật đứng yên. Dùng ảnh Shiba WebP hiện có, không tạo mascot mới/dependency/model. Scenery là SVG riêng, không dùng ảnh concept thay HTML.
+
+Sau tự review ảnh, sửa hero từ overflow hidden sang clip để focus/animation không cuộn panel nội bộ và cắt lời chào. Có kiểm vị trí heading/scrollLeft/scrollTop ngoài axe/overflow toàn trang. Chi tiết kiểm chứng cuối buổi ở progress.md. Bản này là implementation để người dùng review; chưa ghi là thẩm mỹ đã được chấp thuận.

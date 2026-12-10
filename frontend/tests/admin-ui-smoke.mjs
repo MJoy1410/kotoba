@@ -24,7 +24,7 @@ async function login(page, role) {
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
   const auth = await (await response).json()
   await expect(page.locator('main h1')).toContainText(
-    /mừng bạn đến với Kotoba|Quản lý tài khoản/,
+    /Hôm nay học gì?|Quản lý tài khoản/,
   )
   return auth.accessToken
 }

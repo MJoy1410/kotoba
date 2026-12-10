@@ -155,3 +155,63 @@
     margin-right: auto;
   }
 }
+
+/* Learner workspace: the approved side rail, paper surfaces and Japanese scenery. */
+.member-layout.is-playful { display: grid; grid-template-columns: 232px minmax(0, 1fr); grid-template-rows: 1fr auto; width: min(1540px, 100%); max-width: none; padding: 0; margin-inline: auto; background: #fffdf9; }
+.is-playful > .member-header { grid-row: 1 / 3; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; position: sticky; top: 0; height: 100dvh; overflow-y: auto; padding: 30px 18px 20px; border-right: 1px solid #efddca; border-bottom: 0; background: #fffaf2; gap: 30px; }
+.is-playful .member-header .wordmark { margin: 0 5px; font-size: 1.85rem; }
+.is-playful .member-header nav { display: flex; flex-direction: column; align-items: stretch; flex-wrap: nowrap; margin: 0; gap: 7px; }
+.is-playful .member-header nav a, .study-coming > span { display: flex; align-items: center; gap: 13px; padding: 12px 14px; min-height: 48px; border-radius: 15px; font-weight: 800; line-height: 1.4; font-size: .96rem; color: var(--color-ink); text-decoration: none; }
+.is-playful .member-header nav a svg, .study-coming svg { flex-shrink: 0; }
+.is-playful .member-header nav a:hover { background: #fcebdc; text-decoration: none; }
+.is-playful .member-header nav a[aria-current='page'] { background: var(--color-coral); color: white; box-shadow: 0 4px 0 #a73e30; text-decoration: none; }
+.study-coming { display: grid; gap: 4px; padding-bottom: 14px; margin-bottom: 6px; border-bottom: 1px solid #efddca; }
+.study-coming > span { color: var(--color-muted); font-weight: 700; }
+.study-coming small { font-size: .65rem; font-weight: 750; margin-left: auto; white-space: nowrap; color: #715030; background: #fff0cf; padding: 3px 5px; border-radius: 5px; }
+.is-playful .member-header .logout-button { justify-content: flex-start; gap: 12px; padding: 12px 14px; border: 0; background: transparent; font-size: .9rem; }
+.study-sidebar-note { margin-top: auto; position: relative; padding-top: 45px; color: var(--color-muted); font-size: .85rem; }
+.study-sidebar-note > p { margin: 0 10px 7px; }
+.study-sidebar-note > p[lang] { color: var(--color-teal); font-size: 1.5rem; font-weight: 850; }
+.sidebar-fuji { position: absolute; right: 0; top: 0; width: 90px; height: 60px; background: #b1d9cc; clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+.sidebar-fuji::after { content: ''; position: absolute; inset: 0; background: #fffdfa; clip-path: polygon(31% 38%,50% 0,69% 38%,58% 31%,50% 43%,42% 31%); }
+.study-profile { display: flex; align-items: center; gap: 10px; border-top: 1px solid #efddca; padding-top: 17px; margin-top: 22px; }
+.study-profile > span { display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; background: #ffe4a3; font-size: 1.1rem; font-weight: 900; color: var(--color-ink); }
+.study-profile strong { overflow-wrap: anywhere; }
+.is-playful > .member-body { padding-inline: clamp(22px, 3.8vw, 60px); background-image: radial-gradient(#eecfaf55 .7px, transparent .7px); background-size: 20px 20px; }
+.is-playful .member-main { padding-top: 22px; padding-bottom: 40px; }
+.study-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 28px; color: var(--color-muted); font-size: .85rem; }
+.study-toolbar > span { display: flex; gap: 9px; align-items: center; }
+.study-sun { width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0; background: #ffc44c; box-shadow: 0 0 0 4px #fff0cb; }
+.study-motion-toggle.button { min-height: 44px; font-size: .8rem; padding: 8px 12px; border-color: #e6dacd; background: #fffdf9; white-space: nowrap; }
+.is-playful > .member-footer { grid-column: 2; padding: 20px clamp(22px, 3.8vw, 60px); background: #fffaf2; border-color: #efddca; }
+.is-playful[data-motion='on'] .member-header nav a { transition: transform 200ms, background-color 200ms; }
+.is-playful[data-motion='on'] .member-header nav a:hover { transform: translateX(3px); }
+.is-playful[data-motion='on'] .member-main > section, .is-playful[data-motion='on'] .member-main > article { animation: study-page-open 420ms ease-out both; }
+@keyframes study-page-open { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 1100px) and (min-width: 801px) {
+  .member-layout.is-playful { grid-template-columns: 200px minmax(0, 1fr); }
+  .is-playful > .member-header { padding-inline: 12px; }
+  .is-playful .member-header nav a, .study-coming > span { padding-inline: 10px; gap: 9px; font-size: .88rem; }
+  .study-coming small { font-size: .6rem; }
+}
+@media (max-width: 800px) {
+  .member-layout.is-playful { display: flex; padding: 0 20px; background: #fffdf9; }
+  .is-playful > .member-header { position: static; height: auto; overflow: visible; flex-direction: row; flex-wrap: wrap; padding: 18px 0; border-right: 0; border-bottom: 1px solid #efddca; gap: 15px; background: transparent; }
+  .is-playful .member-header .wordmark { margin: 0 auto 0 0; }
+  .is-playful .member-header nav { display: none; width: 100%; background: #fff7e9; padding: 12px; }
+  .is-playful .member-header nav.navigation-open { display: flex; }
+  .study-coming { display: none; }
+  .study-sidebar-note { display: none; }
+  .is-playful > .member-body { padding-inline: 0; background: transparent; }
+  .is-playful > .member-footer { padding-inline: 0; }
+  .study-toolbar { margin-bottom: 16px; font-size: .75rem; }
+  .study-toolbar > span { max-width: 150px; }
+  .study-motion-toggle.button { padding-inline: 9px; font-size: .75rem; }
+  .is-playful .member-header .wordmark { font-size: 1.5rem; }
+}
+@media (max-width: 360px) { .is-playful .member-header .wordmark { flex-basis: auto; } .member-layout.is-playful { padding-inline: 16px; } }
+@media (prefers-reduced-motion: reduce) {
+  .is-playful[data-motion='on'] .member-header nav a { transition: none; }
+  .is-playful[data-motion='on'] .member-header nav a:hover { transform: none; }
+  .is-playful[data-motion='on'] .member-main > section, .is-playful[data-motion='on'] .member-main > article { animation: none; }
+}

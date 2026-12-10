@@ -96,3 +96,12 @@ Route learner lazy-loaded trong `src/features/lessons`, giữ theme/Shiba hiện
 Reader có tab Từ vựng/Ngữ pháp, tìm từ, ruby Nhật bật/tắt và bản dịch Việt. Từ gắn trong câu dùng button tối thiểu 44px, focus-visible; native dialog fetch lại quyền, có Đóng/Escape/trap Tab/trả focus và chi tiết/ví dụ tại chỗ. Annotation sai/thiếu giữ câu gốc; lỗi lookup không dùng dữ liệu cached thay phản hồi mới. Tab hỗ trợ mũi tên/Home/End; URL giữ tab/query/furigana.
 
 Đã kiểm 320/375/768/1440px, axe, overflow và keyboard trong 37 UI cases mô phỏng. Chrome HTTPS/API/PostgreSQL thật kiểm lesson 1 trong test DB; không publish dev. Xem [KOT-12](../lesson-learning-ui.md).
+
+
+## Góc học tập Playful — sửa theo phản hồi ngày 2026-12-10
+
+Learner/account dùng MemberNavigation thành side rail trên 800px, mobile giữ menu disclosure. Admin tiếp tục layout thao tác hiện có. Navigation active dùng aria-current, link thật cho Góc học tập/Bài học/Tài khoản và vùng biên soạn theo permission; mục tương lai là text disabled có Sắp có. Sidebar cuộn độc lập nếu chiều cao thấp, không che vùng main/focus.
+
+StudyScene (SVG) + Shiba WebP tạo cảnh phía phải hero; source text/control là HTML. Preview chọn bài Published đầu tiên của course đầu tiên, không coi đó là bài đang học hoặc gợi ý cá nhân. Dùng hook đọc hiện có, bỏ phản hồi cũ khi context đổi; unavailable/error không hiển thị snapshot cũ. Hai request phụ thuộc metadata → content chỉ để preview homepage, không thêm API/schema hoặc cache riêng.
+
+Motion CSS chỉ transform/opacity, finite và theo thao tác; setting data-motion theo người dùng và useReducedMotion. Có kiểm thực tế animation khi bật, không animation khi tắt/reduce, menu Escape trả focus, hero không cuộn/cắt sau focus. Theme sửa không đồng nghĩa các tính năng tương lai đã hoàn thành. Xem [hướng đã chọn và điều chỉnh](theme.md).

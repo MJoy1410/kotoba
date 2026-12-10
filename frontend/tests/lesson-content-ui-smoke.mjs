@@ -17,7 +17,7 @@ async function login(role) {
   const response = page.waitForResponse(api + '/api/auth/login')
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
   const auth = await (await response).json()
-  await expect(page.locator('main h1')).toContainText('mừng bạn đến với Kotoba')
+  await expect(page.locator('main h1')).toContainText('Hôm nay học gì?')
   return { page, token: auth.accessToken }
 }
 async function request(page, token, endpoint, method = 'GET', body) {

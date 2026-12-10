@@ -7,6 +7,7 @@ import { learningPage, learningQuery, readPublishedPage, useLearningRead } from 
 import { LearningPagination, LearningSearch } from './LearningListControls'
 import { LessonMap } from './LessonMap'
 import './learning.css'
+import { StudyScene } from './StudyScene'
 
 export function CourseLessonsPage() {
   const { courseId } = useParams()
@@ -22,7 +23,7 @@ export function CourseLessonsPage() {
   }
   return <section className="learning-course" aria-labelledby="learning-course-heading">
     <Link className="text-link" to="/learn">Về các khóa học</Link>
-    <div className="learning-section-heading"><div><h1 id="learning-course-heading">Lộ trình bài học</h1><p>Chọn bất kỳ bài nào. Bạn không cần hoàn thành bài trước để học bài sau.</p></div></div>
+    <div className="learning-section-heading course-map-heading"><StudyScene /><div><p className="study-kicker">Đi một vòng, học thêm một chút</p><h1 id="learning-course-heading">Lộ trình bài học</h1><p>Chọn bất kỳ bài nào. Bạn không cần hoàn thành bài trước để học bài sau.</p></div></div>
     <LearningSearch query={query} label="Tìm bài học theo tên hoặc đường dẫn" onSearch={q => navigate(1, q)} />
     <div className="learning-view-toggle" role="group" aria-label="Cách xem bài học">
       <Button aria-pressed={!list} onClick={() => navigate(page, query, false)}>Bản đồ</Button><Button aria-pressed={list} onClick={() => navigate(page, query, true)}>Danh sách</Button>

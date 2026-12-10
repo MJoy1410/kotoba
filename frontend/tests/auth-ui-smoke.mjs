@@ -18,7 +18,7 @@ const loginHeading = (page) =>
 const accountHeading = (page) =>
   page.getByRole('heading', { name: 'Tài khoản của bạn', exact: true })
 const memberHeading = (page) =>
-  page.getByRole('heading', { name: /mừng bạn đến với Kotoba/ })
+  page.getByRole('heading', { name: /Hôm nay học gì?/ })
 const refreshPattern = '**/api/auth/refresh'
 const mePattern = '**/api/auth/me'
 
@@ -28,7 +28,7 @@ async function login(page) {
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click()
   await expect(page.locator('main h1')).toContainText(
-    /mừng bạn đến với Kotoba|Tài khoản của bạn/,
+    /Hôm nay học gì?|Tài khoản của bạn/,
   )
 }
 

@@ -36,7 +36,7 @@ async function login(credential) {
   const result = await response
   assert.equal(result.status(), 200, 'Local login failed')
   const auth = await result.json()
-  await expect(page.locator('main h1')).toContainText('mừng bạn đến với Kotoba')
+  await expect(page.locator('main h1')).toContainText('Hôm nay học gì?')
   const session = { page, token: auth.accessToken, user: auth.user }
   sessions.push(session)
   return session
@@ -135,6 +135,11 @@ try {
     assert.equal(live.vocabulary.length, 47); assert.equal(live.grammar.length, 5)
     assert.ok(!JSON.stringify(live).includes('[source:') && !JSON.stringify(live).includes('chờ review'))
     await page.goto(origin + '/learn')
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await page.locator('.learning-shiba').evaluate(el => el.decode())
+    await expect(page.locator('.study-preview h2')).toHaveText(source.lesson.title)
+    await expect(page.locator('.study-lesson-counts')).toContainText('47 từ vựng')
+    await page.screenshot({ path: fileURLToPath(new URL('home-playful-1440.png', artifacts)), fullPage: true })
     await page.getByRole('link', { name: 'Tiếng Nhật N5', exact: true }).click()
     await page.getByRole('link', { name: /Bài 1: Tên của bạn là gì/ }).click()
     await expect(page.getByRole('tab', { name: 'Từ vựng (47)', exact: true })).toBeVisible()
