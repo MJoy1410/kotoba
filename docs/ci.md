@@ -63,3 +63,8 @@ dotnet test backend/Kotoba.slnx -c Release --no-restore --disable-build-servers 
 Browser suites dùng port 5174 và Kestrel port động, có TLS verification; không dùng credential Admin/Moderator thật. Không đưa ảnh DB dev, logs token hoặc file output/local-*-credentials.txt vào GitHub artifacts.
 
 Nguồn: [Playwright CI](https://playwright.dev/docs/ci), [setup-node](https://github.com/actions/setup-node), [setup-dotnet](https://github.com/actions/setup-dotnet), [checkout](https://github.com/actions/checkout). Không init/publish Postman workspace; CI nền này dùng xUnit HTTP checks đã có thay vì thêm cổng cloud/API key cho cùng kiểm chứng.
+
+
+## NuGet audit sau merge tuần 3 — 2026-12-10
+
+Run 48512349935 trên main phát hiện dependency có advisory mới và dừng restore đúng policy warning-as-error. Bản sửa dùng Microsoft .NET 10 packages/dotnet-ef 10.0.16, pin transitive Microsoft.Bcl.Cryptography 10.0.16; không suppress NU1902/NU1903 hoặc tắt audit. Nguồn: https://github.com/advisories/GHSA-47j5-f64q-w7xc và https://github.com/advisories/GHSA-jhxf-6qff-p2jg. Kiểm audit local: `dotnet list backend/Kotoba.slnx package --vulnerable --include-transitive --no-restore`. EF model không đổi, không tạo migration. Đọc Actions run đúng HEAD để xác minh trạng thái cuối, không dùng run của commit trước.

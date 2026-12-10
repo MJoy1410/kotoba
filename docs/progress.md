@@ -69,6 +69,13 @@ Trạng thái dùng: Todo, InProgress, Blocked, Done. Một tuần chỉ Done kh
 
 ## Nhật ký bàn giao
 
+### Sửa CI sau merge tuần 3 — NuGet audit — 2026-12-10
+
+- Run đầu trên main `2548851`: https://github.com/MJoy1410/kotoba/actions/runs/48512349935. Frontend success (build/lint/UI), backend fail tại dotnet restore do NU1902 Identity 10.0.15 và NU1903 Microsoft.Bcl.Cryptography 10.0.2 transitive. Đây là kết quả runner GitHub thật; chưa build/test backend ở run lỗi.
+- Đã đối chiếu advisories GHSA-47j5-f64q-w7xc và GHSA-jhxf-6qff-p2jg (công bố 2026-12-08), bản vá nhánh .NET 10 là 10.0.16. Nâng Microsoft ASP.NET/EF/DI/Mvc.Testing từ 10.0.15 lên 10.0.16, dotnet-ef tương ứng; pin Microsoft.Bcl.Cryptography 10.0.16 tại Infrastructure để thay dependency transitive cũ. Giữ Npgsql 10.0.2/JWT 8.25.0; không nâng major, tắt NuGetAudit hoặc bỏ TreatWarningsAsErrors.
+- Local restore/build Release đạt 0 warning/error; NuGet audit toàn bộ project + include-transitive báo không còn package có lỗ hổng theo nguồn hiện tại. EF has-pending-model-changes báo không có thay đổi model; không migration hoặc đổi HTTP contract. Restore đầu gặp lỗi cache file tồn tại, chạy lại disable-parallel đạt; không xóa cache hoặc dữ liệu.
+- Hồi quy local sau vá: **32 unit + 183 PostgreSQL HTTP integration passed, 0 failed/0 skipped** (Category!=Browser). CI của HEAD sau sửa được xác minh trong chat bàn giao/Actions, không dùng run frontend thành công của SHA cũ để coi SHA mới đạt. API dev được khởi động lại trên dependencies đã vá; frontend giữ chạy. Scope fix CI cho bản merge đã được người dùng yêu cầu, không triển khai ticket tuần sau.
+
 ### Merge toàn bộ tuần 3 vào main theo yêu cầu — 2026-12-10
 
 - Người dùng đã review UI và yêu cầu merge các branch tuần 3 rồi kiểm CI. Fetch/prune remote, checkout sạch; các branch nối tuyến tính. `main` fast-forward từ `44f38eb` đến `0c2f1fc`, giữ nguyên commit từng KOT và các follow-up UI, không squash/force-push.
