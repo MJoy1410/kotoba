@@ -38,6 +38,7 @@ Login/register đã triển khai mẫu **Góc bàn học** với Shiba, hiệu �
 
 ## Tài liệu
 
+- [Bắt đầu: setup, chạy và test cho thành viên mới](get-started-setup.md)
 - [Yêu cầu sản phẩm v1 và phạm vi cộng tác](requirement.md)
 - [Kiến trúc và module](docs/architecture.md)
 - [Controllers và HTTP pipeline](docs/controllers.md)
