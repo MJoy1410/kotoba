@@ -89,3 +89,28 @@ jobs:
       - name: Real PostgreSQL, HTTP and fake Google protocol regression
         # HTTPS Chrome suites remain separately runnable locally with trusted certificates.
         run: dotnet test backend/tests/Kotoba.IntegrationTests -c Release --no-build --no-restore --filter "Category!=Browser"
+
+  migrations:
+    name: EF Core migration drift
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Kotoba: Host=localhost;Port=5432;Database=kotoba_drift_check;Username=postgres
+      Authentication__Google__ClientId: kotoba-test-client
+      Authentication__Google__ClientSecret: kotoba-test-secret
+      SeedIdentity: 'false'
+      BootstrapAdmin: 'false'
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Ephemeral signing key for this runner
+        run: echo "Jwt__SigningKeyBase64=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - run: dotnet tool restore --tool-manifest dotnet-tools.json
+      - run: dotnet build backend/src/Kotoba.Api -c Release
+      - name: Fail when the EF model has changes with no matching migration
+        run: dotnet ef migrations has-pending-model-changes --project backend/src/Kotoba.Infrastructure --startup-project backend/src/Kotoba.Api --configuration Release --no-build
