@@ -78,11 +78,13 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${SMTP_HOST:-}" ] || [ -z "${SMTP_USERNAME:-}" ] || [ -z "${SMTP_PASSWORD:-}" ]; then
+            echo "::warning title=Stage $STAGE mail not sent::SMTP_HOST, SMTP_USERNAME or SMTP_PASSWORD is missing, so the notification could not be mailed."
             {
-              echo "### Stage $STAGE mail skipped"
+              echo "### Stage $STAGE mail NOT sent"
               echo
               echo 'SMTP_HOST, SMTP_USERNAME or SMTP_PASSWORD is not configured for'
-              echo 'this repository, so no mail could be sent.'
+              echo 'this repository, so no mail could be sent. Add the three secrets'
+              echo 'to start delivering the stage notifications.'
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
@@ -124,13 +126,14 @@ jobs:
             echo 'The notification was accepted by the SMTP server.'
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Record that no recipient was left
+      - name: Warn that no recipient was left
         if: steps.recipients.outputs.list == ''
         env:
           STAGE: ${{ inputs.stage }}
         run: |
+          echo "::warning title=Stage $STAGE mail not sent::No recipient remained, so the notification was dropped."
           {
-            echo "### Stage $STAGE mail skipped"
+            echo "### Stage $STAGE mail NOT sent"
             echo
             echo 'No recipient remained after the exclusion list was applied, or'
             echo 'the MAIL_TO secret is not configured.'
