@@ -70,3 +70,41 @@ jobs:
           base: ${{ github.event.pull_request.base.sha }}
           head: ${{ github.event.pull_request.head.sha }}
           extra_args: --only-verified
+
+  dependency-audit:
+    name: Known vulnerable dependencies (informational)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    continue-on-error: true
+    env:
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: NuGet advisory report
+        run: |
+          dotnet restore backend/Kotoba.slnx
+          {
+            echo '### NuGet packages with known advisories'
+            echo '```text'
+            dotnet list backend/Kotoba.slnx package --vulnerable --include-transitive
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: npm advisory report
+        working-directory: frontend
+        run: |
+          npm ci
+          {
+            echo '### npm packages with known advisories'
+            echo '```text'
+            npm audit --audit-level=high || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
