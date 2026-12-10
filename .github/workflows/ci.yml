@@ -35,11 +35,19 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: UI, keyboard and accessibility checks (mocked API)
         run: npm run test:ui
+      - name: Upload failed UI run artifacts
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ui-failure-artifacts
+          path: output/kot09-ui/results
+          if-no-files-found: ignore
+          retention-days: 7
 
   backend:
     name: Backend build, unit and PostgreSQL HTTP tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:17
