@@ -1,0 +1,10 @@
+$kind: http-request
+name: Anonymous media upload requires authentication
+method: POST
+url: '{{baseUrl}}/api/admin/media'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Authentication required', () => pm.response.to.have.status(401));
+      pm.test('No store', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

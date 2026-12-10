@@ -1,0 +1,5 @@
+$kind: collection
+name: Kotoba kanji access contract
+description: Local anonymous boundary checks; authorized lifecycle and concurrency run through CurriculumTests.Kanji and Chrome HTTPS. Do not publish or report events.
+variables:
+  baseUrl: https://localhost:7041

@@ -27,6 +27,15 @@ const CoursesPage = lazy(() => import('./features/lessons/CoursesPage').then(m =
 const CourseLessonsPage = lazy(() => import('./features/lessons/CourseLessonsPage').then(m => ({ default: m.CourseLessonsPage })))
 const LessonPage = lazy(() => import('./features/lessons/LessonPage').then(m => ({ default: m.LessonPage })))
 
+const MediaAdminPage = lazy(() => import('./features/media/MediaAdminPage').then(m => ({ default: m.MediaAdminPage })))
+const KanjiContentAdminPage = lazy(() => import('./features/kanji/KanjiContentAdminPage').then(m => ({ default: m.KanjiContentAdminPage })))
+const KanjiAdminPage = lazy(() => import('./features/kanji/KanjiAdminPage').then(m => ({ default: m.KanjiAdminPage })))
+const KanjiLessonsAdminPage = lazy(() => import('./features/kanji/KanjiLessonsAdminPage').then(m => ({ default: m.KanjiLessonsAdminPage })))
+const KanjiCoursesPage = lazy(() => import('./features/kanji/KanjiLearningPages').then(m => ({ default: m.KanjiCoursesPage })))
+const KanjiCoursePage = lazy(() => import('./features/kanji/KanjiLearningPages').then(m => ({ default: m.KanjiCoursePage })))
+const KanjiLessonPage = lazy(() => import('./features/kanji/KanjiLearningPages').then(m => ({ default: m.KanjiLessonPage })))
+const KanjiDetailPage = lazy(() => import('./features/kanji/KanjiLearningPages').then(m => ({ default: m.KanjiDetailPage })))
+
 function LearningBoundary() {
   const context = useOutletContext()
   return <Suspense fallback={<LoadingState>Đang mở góc học tập…</LoadingState>}><Outlet context={context} /></Suspense>
@@ -62,6 +71,15 @@ export default function App() {
           <Route element={<MemberLayout />}>
             <Route element={<LearningBoundary />}>
               <Route path="/learn" element={<CoursesPage />} />
+              <Route path="/learn/kanji" element={<KanjiCoursesPage />} />
+              <Route path="/learn/kanji/courses/:courseId" element={<KanjiCoursePage />} />
+              <Route path="/learn/kanji/lessons/:lessonId" element={<KanjiLessonPage />} />
+              <Route path="/learn/kanji/:kanjiId" element={<KanjiDetailPage />} />
+              <Route path="/admin/lessons/:lessonId/media" element={<MediaAdminPage />} />
+              <Route path="/admin/kanji-lessons/:lessonId/media" element={<MediaAdminPage kanji />} />
+              <Route path="/admin/kanji" element={<KanjiAdminPage />} />
+              <Route path="/admin/kanji-lessons/:lessonId/content" element={<KanjiContentAdminPage />} />
+              <Route path="/admin/courses/:courseId/kanji-lessons" element={<KanjiLessonsAdminPage />} />
               <Route path="/learn/courses/:courseId" element={<CourseLessonsPage />} />
               <Route path="/learn/lessons/:lessonId" element={<LessonPage />} />
             </Route>

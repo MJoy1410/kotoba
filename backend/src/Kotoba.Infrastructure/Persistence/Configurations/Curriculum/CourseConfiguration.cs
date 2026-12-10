@@ -13,6 +13,7 @@ public sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
         {
             t.HasCheckConstraint("ck_courses_status", "status IN ('Draft', 'Published')");
             t.HasCheckConstraint("ck_courses_level", "jlpt_level IN ('N5', 'N4')");
+            t.HasCheckConstraint("ck_courses_kind", "kind IN ('Japanese', 'Kanji')");
             t.HasCheckConstraint("ck_courses_order", "sort_order BETWEEN 0 AND 1000000");
             t.HasCheckConstraint("ck_courses_title", "length(btrim(title)) > 0");
             t.HasCheckConstraint("ck_courses_slug", "slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'");
@@ -24,6 +25,7 @@ public sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
         b.Property(x => x.Title).HasColumnName("title").HasMaxLength(200).IsRequired();
         b.Property(x => x.Description).HasColumnName("description").HasMaxLength(4000);
         b.Property(x => x.JlptLevel).HasColumnName("jlpt_level").HasMaxLength(2).IsRequired();
+        b.Property(x => x.Kind).HasColumnName("kind").HasConversion<string>().HasMaxLength(20).HasDefaultValue(CourseKind.Japanese);
         b.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
         b.Property(x => x.SortOrder).HasColumnName("sort_order");
         b.Property(x => x.PublishedAt).HasColumnName("published_at");

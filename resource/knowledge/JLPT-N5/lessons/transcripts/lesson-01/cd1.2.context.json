@@ -1,0 +1,263 @@
+{
+  "metadata": {
+    "level": "JLPT-N5",
+    "lesson": 1,
+    "track": "CD1.2",
+    "language": "ja",
+    "source_audio": "../../../../../JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 1/CD1.2.mp3",
+    "source_audio_sha256": "f6e21ecf2c62856126b2547af4e95bbf6646bb49d78846b92d87ac602f317ce4",
+    "source_pdf_page": 23,
+    "duration_seconds": 73.656,
+    "id": "n5-l01-cd1-2-context",
+    "status": "editorial-final",
+    "review_method": "ASR + PDF + dialogue context; no independent listening verification",
+    "audio_verified": false,
+    "human_verified": false,
+    "rag_ready": true,
+    "source_asr": "cd1.2.json",
+    "translation_status": "ai-authored-contextual-translation",
+    "confidence_scale": "Editorial high/medium estimates; not calibrated probabilities",
+    "speaker_labels": "Inferred from dialogue order; no acoustic speaker/gender verification",
+    "timestamp_method": "Inherited ASR segment/word boundaries; not manually aligned",
+    "canonical": true,
+    "editorial_accepted": true,
+    "acceptance_basis": "User delegated final editorial choices to the assistant",
+    "rag_use": "Canonical editorial content; retain provenance and distinguish inferred answers from source answers"
+  },
+  "turns": [
+    {
+      "id": "n5-l01-cd1-2-c001",
+      "source_segment_id": "n5-l01-cd1-2-s001",
+      "start_seconds": 0,
+      "end_seconds": 5.12,
+      "role": "Dẫn bài",
+      "text_ja": "女の人の仕事はAですか、Bですか。",
+      "translation_vi": "Nghề nghiệp của người phụ nữ là A hay B?",
+      "editorial_confidence": "high",
+      "editorial_note": "Chuẩn hóa dấu câu."
+    },
+    {
+      "id": "n5-l01-cd1-2-c002",
+      "source_segment_id": "n5-l01-cd1-2-s002",
+      "start_seconds": 6.4,
+      "end_seconds": 7.12,
+      "role": "Dẫn bài",
+      "text_ja": "例",
+      "translation_vi": "Ví dụ.",
+      "editorial_confidence": "high",
+      "editorial_note": "Tách từ dẫn れい khỏi hội thoại."
+    },
+    {
+      "id": "n5-l01-cd1-2-c003",
+      "source_segment_id": "n5-l01-cd1-2-s002",
+      "start_seconds": 12.91,
+      "end_seconds": 17.41,
+      "role": "Ví dụ / ワット",
+      "text_ja": "はじめまして。ワットです。イギリスから来ました。",
+      "translation_vi": "Rất vui được gặp bạn. Tôi là Watt. Tôi đến từ Anh.",
+      "editorial_confidence": "high",
+      "editorial_note": "Tách lời thoại bằng thời gian từ ASR."
+    },
+    {
+      "id": "n5-l01-cd1-2-c004",
+      "source_segment_id": "n5-l01-cd1-2-s003",
+      "start_seconds": 18.03,
+      "end_seconds": 24.31,
+      "role": "Ví dụ / こばやし",
+      "text_ja": "はじめまして。こばやしです。私はさくら大学の教師です。",
+      "translation_vi": "Rất vui được gặp bạn. Tôi là Kobayashi. Tôi là giáo viên của Đại học Sakura.",
+      "editorial_confidence": "high",
+      "editorial_note": "小林 chuyển sang kana để không đoán kanji tên người; 桜大学 đổi sang さくら大学 theo chữ trên hình."
+    },
+    {
+      "id": "n5-l01-cd1-2-c005",
+      "source_segment_id": "n5-l01-cd1-2-s004",
+      "start_seconds": 24.31,
+      "end_seconds": 29.73,
+      "role": "Ví dụ / ワット",
+      "text_ja": "あ、私も教師です。ふじ大学です。どうぞよろしく。",
+      "translation_vi": "À, tôi cũng là giáo viên. Tôi ở Đại học Fuji. Mong được bạn giúp đỡ.",
+      "editorial_confidence": "high",
+      "editorial_note": "富士大学 đổi sang ふじ大学 theo chữ trên hình; không thêm từ vào tiếng Nhật."
+    },
+    {
+      "id": "n5-l01-cd1-2-c006",
+      "source_segment_id": "n5-l01-cd1-2-s005",
+      "start_seconds": 33.67,
+      "end_seconds": 35.93,
+      "role": "Câu 1 / ワン",
+      "text_ja": "はじめまして。ワンです。",
+      "translation_vi": "Rất vui được gặp bạn. Tôi là Wang.",
+      "editorial_confidence": "high",
+      "editorial_note": "Không thêm số dẫn câu 1 vì ASR chưa ghi nhận."
+    },
+    {
+      "id": "n5-l01-cd1-2-c007",
+      "source_segment_id": "n5-l01-cd1-2-s006",
+      "start_seconds": 36.69,
+      "end_seconds": 38.79,
+      "role": "Câu 1 / ごとう",
+      "text_ja": "はじめまして。ごとうです。",
+      "translation_vi": "Rất vui được gặp bạn. Tôi là Gotou.",
+      "editorial_confidence": "high",
+      "editorial_note": "Giữ tên ごとう bằng kana; không suy đoán chữ kanji."
+    },
+    {
+      "id": "n5-l01-cd1-2-c008",
+      "source_segment_id": "n5-l01-cd1-2-s007",
+      "start_seconds": 39.97,
+      "end_seconds": 41.77,
+      "role": "Câu 1 / ワン",
+      "text_ja": "ごとうさんは先生ですか。",
+      "translation_vi": "Bạn Gotou là giáo viên phải không?",
+      "editorial_confidence": "high",
+      "editorial_note": "Phân vai theo mạch giới thiệu và hỏi tên."
+    },
+    {
+      "id": "n5-l01-cd1-2-c009",
+      "source_segment_id": "n5-l01-cd1-2-s008",
+      "start_seconds": 42.39,
+      "end_seconds": 44.11,
+      "role": "Câu 1 / ごとう",
+      "text_ja": "いいえ、医者です。",
+      "translation_vi": "Không, tôi là bác sĩ.",
+      "editorial_confidence": "high",
+      "editorial_note": "Giữ theo ASR."
+    },
+    {
+      "id": "n5-l01-cd1-2-c010",
+      "source_segment_id": "n5-l01-cd1-2-s009",
+      "start_seconds": 44.75,
+      "end_seconds": 46.67,
+      "role": "Câu 1 / ワン",
+      "text_ja": "ああ、私も医者です。",
+      "translation_vi": "À, tôi cũng là bác sĩ.",
+      "editorial_confidence": "high",
+      "editorial_note": "Cả hai đều là bác sĩ nên không cần đoán giới tính để chọn hình."
+    },
+    {
+      "id": "n5-l01-cd1-2-c011",
+      "source_segment_id": "n5-l01-cd1-2-s010",
+      "start_seconds": 48.9,
+      "end_seconds": 49.12,
+      "role": "Dẫn bài",
+      "text_ja": "2",
+      "translation_vi": "Câu 2.",
+      "editorial_confidence": "high",
+      "editorial_note": "ASR に。 đặt ngay trước hội thoại thứ hai; chuẩn hóa thành số thứ tự."
+    },
+    {
+      "id": "n5-l01-cd1-2-c012",
+      "source_segment_id": "n5-l01-cd1-2-s011",
+      "start_seconds": 50.36,
+      "end_seconds": 52.26,
+      "role": "Câu 2 / はやし",
+      "text_ja": "失礼ですが、お名前は？",
+      "translation_vi": "Xin phép hỏi, tên bạn là gì?",
+      "editorial_confidence": "high",
+      "editorial_note": "Phân vai theo lượt người trả lời tên ミラー rồi người còn lại giới thiệu はやし."
+    },
+    {
+      "id": "n5-l01-cd1-2-c013",
+      "source_segment_id": "n5-l01-cd1-2-s012",
+      "start_seconds": 53.04,
+      "end_seconds": 55.58,
+      "role": "Câu 2 / ミラー",
+      "text_ja": "ミラーです。アメリカから来ました。",
+      "translation_vi": "Tôi là Miller. Tôi đến từ Mỹ.",
+      "editorial_confidence": "high",
+      "editorial_note": "Giữ tên katakana theo ASR."
+    },
+    {
+      "id": "n5-l01-cd1-2-c014",
+      "source_segment_id": "n5-l01-cd1-2-s013",
+      "start_seconds": 56.5,
+      "end_seconds": 57.82,
+      "role": "Câu 2 / はやし",
+      "text_ja": "私ははやしです。",
+      "translation_vi": "Tôi là Hayashi.",
+      "editorial_confidence": "high",
+      "editorial_note": "林 chuyển thành kana; chưa xác minh kanji tên người."
+    },
+    {
+      "id": "n5-l01-cd1-2-c015",
+      "source_segment_id": "n5-l01-cd1-2-s014",
+      "start_seconds": 58.48,
+      "end_seconds": 60.28,
+      "role": "Câu 2 / はやし",
+      "text_ja": "ミラーさんは会社員ですか。",
+      "translation_vi": "Bạn Miller là nhân viên công ty phải không?",
+      "editorial_confidence": "high",
+      "editorial_note": "Phân vai theo câu hỏi."
+    },
+    {
+      "id": "n5-l01-cd1-2-c016",
+      "source_segment_id": "n5-l01-cd1-2-s015",
+      "start_seconds": 61.16,
+      "end_seconds": 61.46,
+      "role": "Câu 2 / ミラー",
+      "text_ja": "はい。",
+      "translation_vi": "Vâng.",
+      "editorial_confidence": "high",
+      "editorial_note": "Giữ theo ASR."
+    },
+    {
+      "id": "n5-l01-cd1-2-c017",
+      "source_segment_id": "n5-l01-cd1-2-s016",
+      "start_seconds": 62.02,
+      "end_seconds": 66.12,
+      "role": "Câu 2 / ミラー",
+      "text_ja": "IMCの社員です。どうぞよろしくお願いします。",
+      "translation_vi": "Tôi là nhân viên công ty IMC. Rất mong được bạn giúp đỡ.",
+      "editorial_confidence": "high",
+      "editorial_note": "IMC có trong cả ASR và hình PDF."
+    },
+    {
+      "id": "n5-l01-cd1-2-c018",
+      "source_segment_id": "n5-l01-cd1-2-s017",
+      "start_seconds": 66.74,
+      "end_seconds": 70.8,
+      "role": "Câu 2 / はやし",
+      "text_ja": "私も会社員です。パワーでんきの社員です。",
+      "translation_vi": "Tôi cũng là nhân viên công ty. Tôi làm ở công ty Power Denki.",
+      "editorial_confidence": "medium",
+      "editorial_note": "Chốt パワーでんき theo ASR パワーデンキ. PDF in パーワでんき; lưu đây là khác biệt nguồn, không đổi chữ trong bản chép PDF."
+    },
+    {
+      "id": "n5-l01-cd1-2-c019",
+      "source_segment_id": "n5-l01-cd1-2-s018",
+      "start_seconds": 70.8,
+      "end_seconds": 72.1,
+      "role": "Câu 2 / はやし",
+      "text_ja": "どうぞよろしく。",
+      "translation_vi": "Mong được bạn giúp đỡ.",
+      "editorial_confidence": "high",
+      "editorial_note": "Giữ theo ASR."
+    }
+  ],
+  "answers": [
+    {
+      "item": "Ví dụ",
+      "provenance": "source-example",
+      "reason": "PDF khoanh A. Cả hai nhân vật trong ASR đều nói là giáo viên. Có khác biệt trường trên hình A (ふじ) và trường của こばやし (さくら); chưa dùng tên trường để suy ra giới tính.",
+      "status": "editorial-final",
+      "answer": "A"
+    },
+    {
+      "item": "Câu 1",
+      "provenance": "context-inferred",
+      "reason": "Một người nói 医者です, người còn lại nói 私も医者です; cả hai cùng nghề.",
+      "status": "editorial-final",
+      "answer": "A - bác sĩ"
+    },
+    {
+      "item": "Câu 2",
+      "provenance": "context-inferred",
+      "reason": "Chốt B theo lựa chọn biên tập: はやし là người nữ trong đề và làm ở công ty Power Denki; ミラー làm ở IMC. Giới tính là giả định từ cấu trúc bài, không do ASR xác định.",
+      "editorial_confidence": "medium",
+      "assumption": "はやし is the woman referred to by the exercise; not established by ASR",
+      "status": "editorial-final",
+      "answer": "B - công ty パワーでんき"
+    }
+  ]
+}

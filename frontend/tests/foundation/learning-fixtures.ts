@@ -62,6 +62,10 @@ export async function learningApi(page: Page, options: {
     }
     if (path.startsWith('/api/vocabulary/')) {
       if (lookupError) return respond({ code: lookupError === 404 ? 'curriculum.not_found' : 'server_error' }, lookupError)
+      if (path.endsWith('/kanji')) {
+        const entry = entries.find(e => path === `/api/vocabulary/${e.id}/kanji`)
+        return entry ? respond({ vocabularyId: entry.id, version, items: [] }) : respond({ code: 'curriculum.not_found' }, 404)
+      }
       const entry = entries.find(e => path === `/api/vocabulary/${e.id}`)
       return entry ? respond(entry) : respond({ code: 'curriculum.not_found' }, 404)
     }

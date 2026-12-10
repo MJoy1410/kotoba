@@ -16,7 +16,7 @@ Môi trường Python, model và cache nằm trong `tmp/stt/`, được Git bỏ
 
 Đầu vào là ba file `CD1.1.mp3`, `CD1.2.mp3`, `CD1.3.mp3` dưới `resource/JLPT-N5/listening/`. Script yêu cầu mỗi tên chỉ có đúng một file. Phạm vi hiện tại chỉ là N5 bài 1.
 
-Đầu ra nằm trong `resource/knowledge/JLPT-N5/transcripts/lesson-01/`:
+Đầu ra nằm trong `resource/knowledge/JLPT-N5/lessons/transcripts/lesson-01/`:
 
 - Markdown để duyệt văn bản tiếng Nhật theo thời gian.
 - JSON để xử lý dữ liệu: mã đoạn, thời gian từng đoạn/từ, SHA-256 audio, thông số nhận dạng và trạng thái kiểm duyệt.

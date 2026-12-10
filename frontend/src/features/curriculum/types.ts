@@ -8,6 +8,7 @@ export interface ContentRow {
   archivedAt: string | null
   version: string
   description?: string | null
+  kind?: 'Japanese' | 'Kanji'
   jlptLevel?: string
   summary?: string | null
   courseId?: string
@@ -24,7 +25,8 @@ export function readRow(value: unknown): ContentRow {
     || typeof row.version !== 'string' || !['Draft', 'Published'].includes(row.status)
     || !Number.isInteger(row.sortOrder) || (row.archivedAt !== null && typeof row.archivedAt !== 'string'))
     throw new Error('Nội dung API không hợp lệ. Hãy tải lại.')
-  return row
+  if (row.kind !== undefined && row.kind !== 'Japanese' && row.kind !== 'Kanji') throw new Error('Loại khóa học không hợp lệ.')
+  return { ...row, kind: row.kind ?? 'Japanese' }
 }
 export function readPage(value: unknown): ContentPage {
   const data = value as ContentPage | null

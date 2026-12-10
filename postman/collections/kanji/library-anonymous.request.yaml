@@ -1,0 +1,11 @@
+$kind: http-request
+name: Anonymous cannot inspect kanji editorial library
+method: GET
+url: '{{baseUrl}}/api/admin/kanji'
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Editorial library requires login', () => pm.response.to.have.status(401));
+      pm.test('Kanji response is not cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

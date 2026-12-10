@@ -48,6 +48,17 @@ public sealed partial class CurriculumTests(KotobaApiFactory factory) : IClassFi
         var db = Context(scope.ServiceProvider);
         var courseIds = db.Courses.Where(c => users.Contains(c.CreatedBy)).Select(c => c.Id);
         var lessonIds = db.Lessons.Where(l => courseIds.Contains(l.CourseId)).Select(l => l.Id);
+        var kanjiLessonIds = db.KanjiLessons.Where(l => courseIds.Contains(l.CourseId)).Select(l => l.Id);
+        var media = await db.MediaAssets.Where(a => users.Contains(a.UploadedBy)).ToArrayAsync();
+        await db.DocumentAttachments.Where(d => d.LessonId != null && lessonIds.Contains(d.LessonId.Value) || d.KanjiLessonId != null && kanjiLessonIds.Contains(d.KanjiLessonId.Value)).ExecuteDeleteAsync();
+        await db.LessonAudioTracks.Where(a => lessonIds.Contains(a.LessonId)).ExecuteDeleteAsync();
+        await db.MediaAssets.Where(a => users.Contains(a.UploadedBy)).ExecuteDeleteAsync();
+        var mediaFiles = scope.ServiceProvider.GetRequiredService<Kotoba.Application.Media.IMediaFiles>();
+        foreach (var asset in media) mediaFiles.Remove(asset.StorageKey);
+        await db.KanjiLessonItems.Where(i => kanjiLessonIds.Contains(i.KanjiLessonId)).ExecuteDeleteAsync();
+        await db.KanjiLessons.Where(l => courseIds.Contains(l.CourseId)).ExecuteDeleteAsync();
+        await db.VocabularyKanji.Where(l => vocabularyCreated.Contains(l.VocabularyId)).ExecuteDeleteAsync();
+        await db.KanjiCharacters.Where(k => kanjiCreated.Contains(k.Id)).ExecuteDeleteAsync();
         var grammarIds = db.GrammarPoints.Where(g => lessonIds.Contains(g.LessonId)).Select(g => g.Id);
         var grammarExamples = db.GrammarExamples.Where(e => grammarIds.Contains(e.GrammarPointId)).Select(e => e.Id);
         var vocabExamples = db.VocabularyExamples.Where(e => vocabularyCreated.Contains(e.VocabularyId)).Select(e => e.Id);
@@ -278,11 +289,11 @@ public sealed partial class CurriculumTests(KotobaApiFactory factory) : IClassFi
     }
 
     private string Email(string role) => $"K10-{role}-{suffix}@example.test";
-    private object CourseBody(Guid? version = null, string? title = null, string extra = "") => new { slug = $"course-{extra}{suffix}", title = title ?? $"Khóa {suffix}", description = "説明", jlptLevel = "N5", sortOrder = 0, version };
+    private object CourseBody(Guid? version = null, string? title = null, string extra = "", string kind = "Japanese") => new { slug = $"course-{extra}{suffix}", title = title ?? $"Khóa {suffix}", description = "説明", jlptLevel = "N5", sortOrder = 0, version, kind };
     private static object LessonBody(Guid? version = null, int order = 1, string title = "Bài học 日本語") => new { slug = $"bai-{order}", title, summary = "Tóm tắt", sortOrder = order, version };
-    private async Task<CourseView> Course(string extra = "")
+    private async Task<CourseView> Course(string extra = "", string kind = "Japanese")
     {
-        using var r = await Send("Admin", "POST", "/api/admin/courses", CourseBody(extra: extra));
+        using var r = await Send("Admin", "POST", "/api/admin/courses", CourseBody(extra: extra, kind: kind));
         Assert.Equal(HttpStatusCode.Created, r.StatusCode);
         return (await r.Content.ReadFromJsonAsync<CourseView>())!;
     }

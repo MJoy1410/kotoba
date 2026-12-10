@@ -24,7 +24,7 @@ test('playful desktop has a persistent side rail and a Shiba greeting; motion ca
   const mainBox = (await main.boundingBox())!
   expect(railBox.x + railBox.width).toBeLessThan(mainBox.x)
   await expect(rail.getByRole('link', { name: 'Góc học tập', exact: true })).toHaveAttribute('aria-current', 'page')
-  await expect(rail.locator('[aria-disabled="true"]').filter({ hasText: 'Kanji' })).toBeVisible()
+  await expect(rail.getByRole('link', { name: 'Kanji', exact: true })).toHaveAttribute('href', '/learn/kanji')
   await expect(page.locator('.study-preview h2')).toHaveText('Bài 1: Tên của bạn là gì?')
   await expect(page.locator('.study-lesson-counts')).toContainText('3 từ vựng')
   await expect(page.locator('.study-word-surface')).toHaveText('私')

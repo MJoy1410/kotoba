@@ -6,7 +6,7 @@
 node scripts/prepare-lesson-one.mjs
 ```
 
-Lệnh không gọi API hoặc đổi DB. Đọc đúng 47 dòng bảng từ ở `resource/knowledge/JLPT-N5/lesson-01.md`; tạo `lesson-01.curriculum-draft.json` chứa 47 entry, 5 grammar và 5 ví dụ chọn từ nguồn. Kiểm nguyên văn câu Nhật/bản dịch còn có trong Markdown; giữ SHA và trạng thái nguồn. Tóm tắt ngữ pháp, loại từ, full reading và annotation là bổ sung biên tập cần review. Không tự tokenizer, không gọi AI/model hoặc xử lý lại audio.
+Lệnh không gọi API hoặc đổi DB. Đọc đúng 47 dòng bảng từ ở `resource/knowledge/JLPT-N5/lessons/lesson-01.md`; tạo `lesson-01.curriculum-draft.json` chứa 47 entry, 5 grammar và 5 ví dụ chọn từ nguồn. Kiểm nguyên văn câu Nhật/bản dịch còn có trong Markdown; giữ SHA và trạng thái nguồn. Tóm tắt ngữ pháp, loại từ, full reading và annotation là bổ sung biên tập cần review. Không tự tokenizer, không gọi AI/model hoặc xử lý lại audio.
 
 Ba canonical `.context.json` transcript được giữ dưới dạng tham chiếu/SHA/cờ xác minh; không nhập audio, đáp án hoặc ASR gốc vào learner API. Những phần đó thuộc media/practice/AI sau.
 

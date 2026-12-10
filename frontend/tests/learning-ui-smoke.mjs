@@ -6,7 +6,7 @@ import { chromium, expect } from '@playwright/test'
 let input = ''
 for await (const chunk of process.stdin) input += chunk
 const { api, origin, suffix, password, artifacts } = JSON.parse(input)
-const source = JSON.parse(await readFile(new URL('../../resource/knowledge/JLPT-N5/lesson-01.curriculum-draft.json', import.meta.url), 'utf8'))
+const source = JSON.parse(await readFile(new URL('../../resource/knowledge/JLPT-N5/lessons/lesson-01.curriculum-draft.json', import.meta.url), 'utf8'))
 const browser = await chromium.launch({ channel: 'chrome', headless: true })
 await mkdir(artifacts, { recursive: true })
 let stage = 'login'

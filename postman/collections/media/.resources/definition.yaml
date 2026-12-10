@@ -1,0 +1,5 @@
+$kind: collection
+name: Kotoba media access contract
+description: Anonymous boundaries; authorized upload, scope, rollback and Range are checked by CurriculumTests.Media. Local only; no report events.
+variables:
+  baseUrl: https://localhost:7041

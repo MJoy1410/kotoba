@@ -1,8 +1,16 @@
 # KOT-11 — vocabulary, grammar và annotation
 
-Thiết kế chốt trước entity/API/migration, ngày 2026-12-09. Giữ Controllers → Application validation → transactional EF store. Nguồn thực: `resource/knowledge/JLPT-N5/lesson-01.md`; transcript chính là `.context.*`, giữ provenance và cờ audio_verified=false. Ticket này không thêm player, quiz, RAG hoặc giả định transcript đã nghe kiểm chứng.
+Thiết kế chốt trước entity/API/migration, ngày 2026-12-09. Giữ Controllers → Application validation → transactional EF store. Nguồn thực: `resource/knowledge/JLPT-N5/lessons/lesson-01.md`; transcript chính là `.context.*`, giữ provenance và cờ audio_verified=false. Ticket này không thêm player, quiz, RAG hoặc giả định transcript đã nghe kiểm chứng.
 
 ## Biểu diễn ví dụ
+
+UI biên soạn bài (follow-up 2026-12-10): Từ vựng/Ngữ pháp là hai khung chuyển tại
+chỗ, URL `?section=grammar|vocabulary`, cùng contract đọc hiện có. Từ vựng dùng lưới
+3/2/1 cột tùy màn hình và bộ lọc local trên toàn bộ membership của bài. Bộ lọc đọc
+nhãn `partOfSpeech` đã biên soạn: Danh từ, Động từ nhóm/loại 1/2/3 (hoặc I/II/III),
+Tính từ đuôi い/i hoặc な/na; chưa rõ nhóm/đuôi hiện riêng, các nhãn khác giữ Loại khác.
+Không suy luận từ cách viết. Form gợi ý nhãn bằng datalist, không sửa dữ liệu cũ hoặc
+thay contract/schema. Gate local chỉ đọc: `node frontend/tests/lesson-layout-dev-gate.mjs`.
 
 Ví dụ `{sentenceJa,reading,translationVi,sortOrder,segments}`. `segments` là danh sách theo thứ tự `{text,reading?,vocabularyId?}`. Mảng rỗng nghĩa là chưa annotation: KOT-12 hiển thị nguyên câu/cách đọc tổng. Nếu có đoạn, nối text phải **bằng chính xác** sentenceJa (không normalize NFKC, trim hoặc sửa dấu câu của câu Nhật). Không offset UTF-16 nên không lệch vì surrogate pair, dấu kết hợp hoặc thay đổi câu. Sửa câu gửi lại toàn bộ ví dụ + đoạn; server từ chối nếu không khớp. Reading đoạn là cách đọc do người biên soạn xác nhận, không ghép âm kanji.
 
@@ -32,6 +40,8 @@ Mọi route cần bearer hợp lệ, no-store; writes dùng HTTPS + exact Origin
 
 Không thêm quyền mới. Admin sửa nội dung live cần content.shared.write đối với shared entry; Moderator chỉ sửa entry chưa dùng live và lesson Draft. Kiểm **mọi liên kết**, không chỉ bài đang mở. Chưa thêm archive entry trong KOT-11 để tránh archive làm hỏng các lesson/annotation đã dùng.
 
+Mở rộng KOT-14: visibility của entry và bảo vệ shared entry xét cả membership trong bài kanji. Learner chỉ đọc từ khi có bài thường hoặc bài kanji Published trong khóa Published; quan hệ `vocabulary_kanji` đơn thuần không công bố từ. Moderator không sửa từ đã dùng trong bất kỳ loại bài Published, kể cả khóa đang ẩn. Xem [kanji-api.md](kanji-api.md).
+
 ## Transaction, quyền và đồng bộ
 
 - Dùng cùng khóa curriculum của KOT-10 + kiểm lại actor/stamp/family/permissions sau khóa; serialize đổi liên kết/publish/shared update để tránh bypass quyền qua race.
@@ -47,7 +57,7 @@ Dùng 47 dòng từ vựng và 5 mẫu ngữ pháp từ Markdown làm dữ liệ
 
 ## Dữ liệu Draft đã chuẩn bị
 
-`node scripts/prepare-lesson-one.mjs` tạo `resource/knowledge/JLPT-N5/lesson-01.curriculum-draft.json`: 47 dòng được đọc từ bảng Markdown, 5 mẫu grammar, 5 ví dụ được chọn và đối chiếu nguyên văn Nhật/bản dịch với Markdown. Chỉ ví dụ có từ tương ứng được gắn vào entry; các từ còn lại giữ examples=[] để review, không tự bịa 47 ví dụ. Loại từ, toàn bộ cách đọc câu, tóm tắt giải thích và annotation là phần biên soạn, đã ghi trong source note. Giữ SHA nguồn và 3 canonical transcript references; không nhập ASR gốc hoặc đáp án nghe vào API nội dung.
+`node scripts/prepare-lesson-one.mjs` tạo `resource/knowledge/JLPT-N5/lessons/lesson-01.curriculum-draft.json`: 47 dòng được đọc từ bảng Markdown, 5 mẫu grammar, 5 ví dụ được chọn và đối chiếu nguyên văn Nhật/bản dịch với Markdown. Chỉ ví dụ có từ tương ứng được gắn vào entry; các từ còn lại giữ examples=[] để review, không tự bịa 47 ví dụ. Loại từ, toàn bộ cách đọc câu, tóm tắt giải thích và annotation là phần biên soạn, đã ghi trong source note. Giữ SHA nguồn và 3 canonical transcript references; không nhập ASR gốc hoặc đáp án nghe vào API nội dung.
 
 `scripts/apply-lesson-one-draft.mjs` là maintenance local CreateOnly qua API có quyền, không phải tính năng import CSV/Excel/KOT-31. Đọc `{email,password}` từ stdin, chỉ gọi https://localhost:7041, giữ bearer/refresh cookie trong memory và logout sau chạy. Không truyền credential trong argument hoặc commit. Tạo/nhận diện entry bằng marker nguồn trong usageNote, giữ nội dung đã có khi chạy lại; nếu lỗi giữa chừng phải review Draft trước rerun, không tự retry mutation.
 

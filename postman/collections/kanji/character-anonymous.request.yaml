@@ -1,0 +1,11 @@
+$kind: http-request
+name: Anonymous cannot read kanji detail
+method: GET
+url: '{{baseUrl}}/api/kanji/00000000-0000-0000-0000-000000000014'
+order: 2000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Kanji detail requires login', () => pm.response.to.have.status(401));
+      pm.test('Kanji detail is not cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

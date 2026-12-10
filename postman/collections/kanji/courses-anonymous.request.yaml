@@ -1,0 +1,11 @@
+$kind: http-request
+name: Anonymous cannot list independent kanji courses
+method: GET
+url: '{{baseUrl}}/api/courses?kind=Kanji'
+order: 4000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Kanji course list requires login', () => pm.response.to.have.status(401));
+      pm.test('Kanji course list is not cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

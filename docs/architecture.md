@@ -2,7 +2,7 @@
 
 Trạng thái 2026-12-09: KOT-01–09 Done; Google live, React auth/phiên và quản trị tài khoản đã có. Regression 26 unit + 152 integration cases; KOT-09 bổ sung 11 UI foundation tests, shared design system/layout và workflow CI nền. Workflow mới đã lint/kiểm lệnh local, kết quả chạy GitHub được theo dõi riêng ở Actions. Xem design/design-system.md, ci.md, admin-accounts.md, auth-api.md và google-oauth.md. Các module học/quản trị nội dung bên dưới vẫn là thiết kế.
 
-KOT-12/13 đã có learner map/list/reader, furigana/tra từ và lesson 1 Published trên dev theo gate local. Xem [lesson-one-acceptance.md](lesson-one-acceptance.md); kanji/media/progress/practice/review/AI vẫn theo ticket sau.
+KOT-12/13 đã có learner map/list/reader, furigana/tra từ và lesson 1 Published trên dev theo gate local. Xem [lesson-one-acceptance.md](lesson-one-acceptance.md). KOT-14 bổ sung module Kanji, bài độc lập theo course, thư viện chữ và liên kết từ hai chiều; xem [kanji-api.md](kanji-api.md). KOT-15 đã có media storage/upload và quyền tải qua API, liên kết PDF/audio, màn quản trị học liệu; xem [media-api.md](media-api.md). Progress/practice/review/AI vẫn theo ticket sau.
 
 ## 1. Mục tiêu và giới hạn
 
@@ -43,11 +43,17 @@ Frontend không truy cập trực tiếp database, thư mục file hoặc API ke
 
 ## 3. Các module
 
+Quyết định 2026-12-10: khóa tiếng Nhật và khóa kanji là hai course độc lập, phân biệt
+bằng `Course.Kind` (`Japanese`/`Kanji`). Mỗi khóa quản lý metadata, bài và xuất bản
+riêng; chỉ vocabulary–kanji là thư viện liên kết dùng chung. API kiểm loại parent,
+UI chọn đúng màn biên soạn/học theo kind, không hiển thị hai nút loại bài trên một
+course. Xem [kanji-api.md](kanji-api.md) và migration SplitCourseKinds.
+
 | Module | Chịu trách nhiệm | Dữ liệu sở hữu |
 | --- | --- | --- |
 | Identity & Access | Email/mật khẩu, Google, JWT/refresh, vai trò, quyền theo role, khóa tài khoản | 6 bảng Identity tùy chỉnh, refresh_tokens |
 | Curriculum | Khóa N5/N4, lesson, từ vựng, ví dụ, ngữ pháp, xuất bản | courses, lessons, vocabulary_entries, vocabulary_examples, lesson_vocabulary, grammar_points, grammar_examples |
-| Kanji | Bài kanji riêng, cách đọc, liên kết từ vựng | kanji_characters, vocabulary_kanji, kanji_lessons, kanji_lesson_items |
+| Kanji | Bài kanji riêng, cách đọc, liên kết từ vựng | kanji_characters, vocabulary_kanji, kanji_lessons, kanji_lesson_items, kanji_lesson_vocabulary, kanji_lesson_examples |
 | Media & Import | PDF/audio, kiểm tra file, trình xem tài liệu, import có preview | media_assets, document_attachments, lesson_audio_tracks, import_jobs |
 | Practice | Biên soạn đề, phiên bản, làm bài, chấm điểm, lịch sử | quizzes, quiz_versions, questions, question_options, quiz_attempts, quiz_answers |
 | Learning | Tiến độ, ghi chú, dashboard và thống kê | user_lesson_progress, user_kanji_lesson_progress, user_lesson_notes |

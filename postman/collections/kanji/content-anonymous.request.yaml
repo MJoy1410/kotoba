@@ -1,0 +1,11 @@
+$kind: http-request
+name: Anonymous cannot read lesson compounds or examples
+method: GET
+url: '{{baseUrl}}/api/kanji-lessons/00000000-0000-0000-0000-000000000014'
+order: 5000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Kanji lesson content requires login', () => pm.response.to.have.status(401));
+      pm.test('Kanji lesson content is not cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

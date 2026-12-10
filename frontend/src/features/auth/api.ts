@@ -30,6 +30,9 @@ const messages: Record<string, string> = {
     'Tài khoản đã thay đổi ở nơi khác. Hãy tải lại danh sách trước khi chỉnh tiếp.',
   'users.not_found': 'Tài khoản này không còn tồn tại. Hãy tải lại danh sách.',
   'users.forbidden': 'Bạn không có quyền thực hiện thao tác quản trị này.',
+  'media.too_large': 'File vượt quá kích thước cho phép.',
+  'media.unsupported_file': 'File không đúng định dạng PDF, MP3/WAV/M4A hoặc CSV UTF-8. Hãy kiểm tra file nguồn.',
+  'curriculum.media_target': 'File không đúng loại hoặc bạn không được quản lý file này. Hãy tải lại học liệu.',
   http_403: 'Bạn không có quyền thực hiện thao tác này.',
   'curriculum.not_found': 'Không tìm thấy nội dung này hoặc nội dung chưa được xuất bản.',
   'curriculum.forbidden': 'Bạn không có quyền sửa nội dung này. Moderator chỉ sửa bài nháp.',
@@ -41,6 +44,12 @@ const messages: Record<string, string> = {
   'curriculum.annotation_links_required': 'Các từ gắn trong ví dụ phải có trong danh sách từ của bài trước khi xuất bản. Bài đã xuất bản không được bỏ từ đang dùng trong ví dụ.',
   'curriculum.level_mismatch': 'Trình độ từ vựng phải trùng với khóa học. Hãy kiểm tra lại N5/N4.',
   'curriculum.order_in_use': 'Thứ tự ngữ pháp đã được dùng. Hãy chọn thứ tự khác.',
+  'curriculum.course_kind_mismatch': 'Loại bài không khớp khóa học. Hãy chọn khóa tiếng Nhật hoặc khóa kanji tương ứng.',
+  'curriculum.course_kind_locked': 'Loại khóa học được giữ cố định sau khi tạo. Hãy tạo khóa riêng cho loại nội dung khác.',
+  'curriculum.character_in_use': 'Chữ này đã có trong thư viện. Hãy tìm và sửa chữ hiện có.',
+  'curriculum.kanji_target': 'Kanji phải còn hoạt động và có trong cách viết của từ. Hãy tải lại và kiểm tra liên kết.',
+  'curriculum.kanji_items_required': 'Bài kanji cần ít nhất một chữ hợp lệ trước khi xuất bản.',
+  'curriculum.kanji_in_use': 'Chữ đang được nội dung đã xuất bản sử dụng. Hãy gỡ liên kết trước khi lưu trữ.',
   'curriculum.limit_reached': 'Bài đã đạt giới hạn nội dung. Hãy tải lại và kiểm tra trước khi thêm.',
 }
 
@@ -80,12 +89,12 @@ async function requestAt(
       credentials: cookies ? 'include' : 'omit',
       cache: 'no-store',
       redirect: 'error',
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(body instanceof FormData ? 120_000 : 10_000),
       headers: {
-        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...(body && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      ...(body ? { body: JSON.stringify(body) } : {}),
+      ...(body ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
     })
   } catch {
     throw new AuthError(

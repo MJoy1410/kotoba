@@ -4,9 +4,22 @@ Tài liệu người dùng cung cấp, được kiểm kê ngày 2026-12-09. Gi�
 
 ## Bản chuẩn hóa Markdown
 
-- [N5 - Bài 1: Tên của bạn là gì?](knowledge/JLPT-N5/lesson-01.md): bản mẫu chờ duyệt, chuyển nội dung PDF sang từ vựng, ngữ pháp, đọc hiểu, nghe hiểu và hội thoại. Có trang nguồn, ảnh đối chiếu và liên kết audio; chưa nhập vào ứng dụng.
+Học liệu N5 được chia thành hai thư mục cùng cấp:
+
+```text
+knowledge/JLPT-N5/
+├── lessons/             # Từ vựng, ngữ pháp, đọc hiểu, nghe và hội thoại
+│   ├── lesson-01.md
+│   ├── lesson-01.*.json # Dữ liệu chuyển đổi và ghi nhận review
+│   ├── assets/          # Ảnh bài học
+│   └── transcripts/     # Transcript, bản dịch và đáp án nghe
+└── kanji/               # Lộ trình Kanji, có bài học và ảnh riêng
+```
+
+- [N5 - Bài 1: Tên của bạn là gì?](knowledge/JLPT-N5/lessons/lesson-01.md): bản mẫu chờ duyệt, chuyển nội dung PDF sang từ vựng, ngữ pháp, đọc hiểu, nghe hiểu và hội thoại. Có trang nguồn, ảnh đối chiếu và liên kết audio; chưa nhập vào ứng dụng.
+- [Kanji N5 - Bài 1: Số đếm (1)](knowledge/JLPT-N5/kanji/lesson-01.md): chuẩn hóa riêng từ EBOOK KANJI N5 MỚI, PDF 1-5; gồm 一・二・三・四・五, cách đọc, mẹo nhớ, mẫu viết, từ ghép, ví dụ và bài tập kèm đáp án biên tập. Có ảnh đủ 5 trang nguồn. KOT-14 đã nhập 5 chữ, 24 mục từ và 5 ví dụ vào bài Draft của khóa Kanji N5; giữ câu gốc/cách đọc/bản dịch. Bài tập và PDF chưa nhập. Xem `scripts/README-kanji-one.md`.
 - Các lesson còn lại chưa chuẩn hóa; quy ước hiện tại được ghi ngay trong bản mẫu để điều chỉnh sau khi duyệt.
-- [Transcript 3 file nghe N5 bài 1](knowledge/JLPT-N5/transcripts/lesson-01/README.md): có Markdown và JSON kèm mốc thời gian; bản `.context.*` đã chốt biên tập làm nguồn RAG, có bản dịch và đáp án. ASR gốc được giữ riêng để truy vết.
+- [Transcript 3 file nghe N5 bài 1](knowledge/JLPT-N5/lessons/transcripts/lesson-01/README.md): có Markdown và JSON kèm mốc thời gian; bản `.context.*` đã chốt biên tập làm nguồn RAG, có bản dịch và đáp án. ASR gốc được giữ riêng để truy vết.
 
 | Nhóm | Reading | Listening/media |
 | --- | --- | --- |

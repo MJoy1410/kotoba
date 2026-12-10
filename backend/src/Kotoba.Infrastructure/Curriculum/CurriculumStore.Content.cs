@@ -8,13 +8,13 @@ namespace Kotoba.Infrastructure.Curriculum;
 
 public sealed partial class CurriculumStore
 {
-    private IQueryable<Guid> VisibleVocabularyIds() => from link in db.LessonVocabulary
+    private IQueryable<Guid> VisibleVocabularyIds() => (from link in db.LessonVocabulary
         join lesson in db.Lessons on link.LessonId equals lesson.Id
         join course in db.Courses on lesson.CourseId equals course.Id
         join entry in db.VocabularyEntries on link.VocabularyId equals entry.Id
         where lesson.Status == ContentStatus.Published && lesson.ArchivedAt == null
             && course.Status == ContentStatus.Published && course.ArchivedAt == null && entry.ArchivedAt == null
-        select entry.Id;
+        select entry.Id).Union(VisibleKanjiVocabularyIds());
 
     public async Task<CurriculumResult> VocabularyListAsync(CurriculumQuery query, CancellationToken ct)
     {
@@ -66,9 +66,17 @@ public sealed partial class CurriculumStore
         var publishedUses = await (from link in db.LessonVocabulary join lesson in db.Lessons on link.LessonId equals lesson.Id
                                    where link.VocabularyId == entry.Id && lesson.Status == ContentStatus.Published && lesson.ArchivedAt == null
                                    select lesson.Id).ToArrayAsync(ct);
-        if (publishedUses.Length > 0 && (gate.Value is not true || !await HasPermissionAsync(actor.Id, Permissions.ContentSharedWrite, ct))) return Error("forbidden");
+        if (await PublishedVocabularyUseAsync(entry.Id, ct) && (gate.Value is not true || !await HasPermissionAsync(actor.Id, Permissions.ContentSharedWrite, ct))) return Error("forbidden");
         if (id.HasValue && await (from link in db.LessonVocabulary join l in db.Lessons on link.LessonId equals l.Id join c in db.Courses on l.CourseId equals c.Id
                                  where link.VocabularyId == entry.Id && c.JlptLevel != input.JlptLevel select l.Id).AnyAsync(ct)) return Error("level_mismatch");
+        if (id.HasValue && await (from link in db.KanjiLessonVocabulary join l in db.KanjiLessons on link.KanjiLessonId equals l.Id join c in db.Courses on l.CourseId equals c.Id
+                                 where link.VocabularyId == entry.Id && c.JlptLevel != input.JlptLevel select l.Id).AnyAsync(ct)) return Error("level_mismatch");
+        var kanjiUses = await PublishedKanjiVocabularyLessons(entry.Id).Distinct().ToArrayAsync(ct);
+        foreach (var lessonId in kanjiUses)
+        {
+            var linked = await db.KanjiLessonVocabulary.Where(l => l.KanjiLessonId == lessonId).Select(l => l.VocabularyId).ToArrayAsync(ct);
+            if (!Targets(input.Examples!).All(linked.Contains)) return Error("annotation_links_required");
+        }
         var targets = await ValidateTargetsAsync(input.Examples!, ct);
         if (targets.Error is not null) return targets;
         if (id.HasValue && await db.ExampleAnnotations.AnyAsync(a => a.VocabularyId == entry.Id && a.Text != input.Surface, ct)) return Error("annotation_target");
@@ -77,6 +85,9 @@ public sealed partial class CurriculumStore
             var linked = await db.LessonVocabulary.Where(l => l.LessonId == lessonId).Select(l => l.VocabularyId).ToArrayAsync(ct);
             if (!Targets(input.Examples!).All(linked.Contains)) return Error("annotation_links_required");
         }
+        var linkedKanji = await (from link in db.VocabularyKanji join k in db.KanjiCharacters on link.KanjiId equals k.Id
+                                 where link.VocabularyId == entry.Id select k.Character).ToArrayAsync(ct);
+        if (linkedKanji.Any(k => !input.Surface!.Contains(k, StringComparison.Ordinal))) return Error("kanji_target");
         entry.Surface = input.Surface!; entry.Reading = input.Reading!; entry.MeaningVi = input.MeaningVi!;
         entry.PartOfSpeech = input.PartOfSpeech!; entry.JlptLevel = input.JlptLevel!; entry.UsageNote = input.UsageNote;
         entry.UpdatedAt = DateTime.UtcNow; entry.Version = Guid.NewGuid();

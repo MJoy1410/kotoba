@@ -75,6 +75,11 @@ Theme đã chọn: **Playful Japanese**. Mascot đã chọn: **Shiba**, theo m�
 
 ## Ranh giới đã thống nhất
 
+- Quyết định mới 2026-12-10 trong KOT-14: khóa tiếng Nhật và khóa kanji là hai course
+  riêng (`Japanese`/`Kanji`), mỗi khóa xuất bản và biên soạn độc lập. Bỏ thiết kế hai
+  loại bài cùng course; giữ thư viện và liên kết từ–kanji dùng chung. Người dùng yêu
+  cầu agent trực tiếp code thay đổi này trên branch KOT-14 hiện tại.
+
 - React/TypeScript + ASP.NET Core API + PostgreSQL/EF Core Code First.
 - Bỏ user_claims, giữ role_claims; Learner/Moderator/Admin; Moderator xuất bản bài trực tiếp.
 - Một checkout, một repo chính: `https://github.com/MJoy1410/kotoba.git`, branch `main`, tại workspace hiện tại. Người dùng đã chỉ định repo và yêu cầu commit/push lần đầu. Prototype sites/kotoba đã được dọn cùng tmp/output/log cũ; tiếp tục với backend/frontend chính và ảnh tham chiếu trong docs/design, không phục hồi prototype.

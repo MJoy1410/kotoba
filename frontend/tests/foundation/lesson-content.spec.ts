@@ -53,6 +53,7 @@ test('lesson content editor handles grammar and membership with current lesson v
   await page.getByRole('dialog').getByRole('button', { name: 'Lưu nội dung', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(payload).toMatchObject({ version, items: [{ vocabularyId: id, category: 'Đại từ nhân xưng' }] })
+  await page.getByRole('button', { name: 'Ngữ pháp 0', exact: true }).click()
   await page.getByRole('button', { name: 'Thêm ngữ pháp', exact: true }).click()
   await page.getByLabel('Tên ngữ pháp', { exact: true }).fill('N1 là N2')
   await page.getByLabel('Mẫu cấu trúc', { exact: true }).fill('N1 は N2 です。')
@@ -81,4 +82,56 @@ test('learner cannot open vocabulary or lesson content editorial routes', async 
     await page.goto(route)
     await expect(page.getByRole('heading', { name: 'Bạn không có quyền biên soạn nội dung' })).toBeVisible()
   }
+})
+
+for (const width of [375, 1440]) test(`lesson grid, authored type filters and separate panels at ${width}px`, async ({ page }) => {
+  await mockApi(page, { role: 'Moderator' })
+  await page.setViewportSize({ width, height: 1000 })
+  const entries = [
+    ['学校', 'Danh từ'], ['先生', 'Danh từ'], ['行く', 'Động từ nhóm 1'], ['食べる', 'Động từ loại II'],
+    ['する', 'Động từ nhóm 3'], ['高い', 'Tính từ đuôi い'], ['静か', 'Tính từ đuôi な'],
+    ['私', 'Đại từ'], ['きれい', 'Tính từ'],
+  ].map(([surface, partOfSpeech], i) => ({ ...entry, id: String(i), surface, partOfSpeech }))
+  const grammar = { id: 'grammar-1', lessonId, title: 'Mẫu ngữ pháp riêng', pattern: 'N は N です。', explanationVi: 'Giới thiệu.', sortOrder: 0, examples: [] }
+  await page.route('**/api/admin/lessons/**', route => route.fulfill({ json: { lesson, vocabulary: entries.map(entry => ({ entry, sortOrder: 0, category: null })), grammar: [grammar] } }))
+  await page.goto(`/admin/lessons/${lessonId}/content`)
+  const cards = page.locator('.lesson-vocabulary-grid > li')
+  await expect(cards).toHaveCount(9)
+  const boxes = await Promise.all([0, 1, 2].map(i => cards.nth(i).boundingBox()))
+  expect(width > 1100 ? boxes.every(b => Math.abs(b!.y - boxes[0]!.y) < 2) : boxes[1]!.y > boxes[0]!.y).toBe(true)
+  await page.getByLabel('Lọc từ loại', { exact: true }).selectOption('noun')
+  await expect(cards).toHaveCount(2)
+  await page.getByLabel('Lọc từ loại', { exact: true }).selectOption('verb')
+  await expect(cards).toHaveCount(3)
+  for (const [group, surface] of [['1', '行く'], ['2', '食べる'], ['3', 'する']]) {
+    await page.getByLabel('Nhóm động từ', { exact: true }).selectOption(group)
+    await expect(cards).toHaveCount(1)
+    await expect(cards.first()).toContainText(surface)
+  }
+  await page.getByLabel('Lọc từ loại', { exact: true }).selectOption('adjective')
+  await expect(cards).toHaveCount(3)
+  for (const [ending, surface] of [['i', '高い'], ['na', '静か'], ['unspecified', 'きれい']]) {
+    await page.getByLabel('Đuôi tính từ', { exact: true }).selectOption(ending)
+    await expect(cards).toHaveCount(1)
+    await expect(cards.first()).toContainText(surface)
+  }
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+  await page.getByRole('button', { name: 'Xóa bộ lọc', exact: true }).click()
+  await expect(cards).toHaveCount(9)
+  await page.screenshot({ path: `../output/lesson-panel-ui/vocabulary-${width}.png`, fullPage: true })
+  await page.evaluate(() => scrollTo(0, 0))
+  const scroll = await page.evaluate(() => scrollY)
+  await page.getByRole('button', { name: 'Ngữ pháp 1', exact: true }).click()
+  await expect(page.locator('#lesson-vocabulary-panel')).toBeHidden()
+  await expect(page.getByRole('heading', { name: grammar.title, exact: true })).toBeVisible()
+  expect(await page.evaluate(() => scrollY)).toBe(scroll)
+  await expect(page).toHaveURL(/section=grammar/)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: grammar.title, exact: true })).toBeVisible()
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+  await page.screenshot({ path: `../output/lesson-panel-ui/grammar-${width}.png`, fullPage: true })
+  await page.getByRole('button', { name: 'Từ vựng trong bài 9', exact: true }).click()
+  await expect(cards).toHaveCount(9)
+  await expect(page.locator('#lesson-grammar-panel')).toBeHidden()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })

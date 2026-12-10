@@ -32,7 +32,7 @@ def main():
         return
     model = WhisperModel(model_path, device="cpu", compute_type="int8", cpu_threads=4)
     source = root / "resource/JLPT-N5/listening"
-    output = root / "resource/knowledge/JLPT-N5/transcripts/lesson-01"
+    output = root / "resource/knowledge/JLPT-N5/lessons/transcripts/lesson-01"
     output.mkdir(parents=True, exist_ok=True)
     for index in range(1, 4):
         track = f"CD1.{index}"

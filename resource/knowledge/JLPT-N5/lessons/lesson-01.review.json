@@ -1,0 +1,63 @@
+{
+  "reviewDate": "2026-12-10",
+  "reviewer": "Codex editorial review; not independent human or audio verification",
+  "sourceSha256": "262046efb216468a5113a000e9950498c86a9a14830f93720fa8001684b5bb66",
+  "scope": "PDF physical pages 13–20: 47 vocabulary rows and 5 grammar summaries; selected Japanese sentences and Vietnamese translations visually compared with source. Readings/segments are editorial additions. PDF spacing normalized as in Markdown.",
+  "pdfPages": [
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+  ],
+  "usageNotes": {
+    "あなた": "Trong thực tế nên hạn chế sử dụng あなた. Nên gọi đối phương bằng tên riêng kèm ～さん.",
+    "だれ": "Từ để hỏi: ai? Dùng để hỏi danh tính, chẳng hạn あの人はだれですか。"
+  },
+  "unannotatedExample": {
+    "sentenceJa": "佐藤さんは医者です。",
+    "reading": "さとうさんはいしゃです。",
+    "translationVi": "Anh Satou là bác sĩ."
+  },
+  "examples": [
+    {
+      "sentenceJa": "私は会社員です。",
+      "pdfPage": 15
+    },
+    {
+      "sentenceJa": "あの人はベトナムの歌手です。",
+      "pdfPage": 17
+    },
+    {
+      "sentenceJa": "私は教師じゃありません。会社員です。",
+      "pdfPage": 18
+    },
+    {
+      "sentenceJa": "あの人はだれですか。",
+      "pdfPage": 19
+    },
+    {
+      "sentenceJa": "新一くんは学生です。ランさんも学生です。",
+      "pdfPage": 20
+    },
+    {
+      "sentenceJa": "佐藤さんは医者です。",
+      "pdfPage": 15
+    }
+  ],
+  "audioVerified": false,
+  "independentHumanVerified": false,
+  "excluded": "Reading exercises, listening, conversations, quiz answers, media playback, kanji and personal progress remain later tickets.",
+  "sourceRelocations": [
+    {
+      "previousPath": "resource/knowledge/JLPT-N5/lesson-01.md",
+      "path": "resource/knowledge/JLPT-N5/lessons/lesson-01.md",
+      "previousSha256": "0567058cfd83a8157d0b571d39a89ddc2c49129a9989ae080a48407906684ac0",
+      "sha256": "262046efb216468a5113a000e9950498c86a9a14830f93720fa8001684b5bb66",
+      "reason": "Directory reorganization requested by user; relative PDF paths updated, vocabulary/grammar and source line numbers unchanged."
+    }
+  ]
+}

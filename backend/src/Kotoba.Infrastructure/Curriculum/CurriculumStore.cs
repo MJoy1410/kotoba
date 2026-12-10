@@ -9,7 +9,7 @@ using Npgsql;
 
 namespace Kotoba.Infrastructure.Curriculum;
 
-public sealed partial class CurriculumStore(KotobaDbContext db) : ICurriculumStore, ILessonContentStore
+public sealed partial class CurriculumStore(KotobaDbContext db, Kotoba.Application.Media.IMediaFiles mediaFiles) : ICurriculumStore, ILessonContentStore, Kotoba.Application.Kanji.IKanjiStore, Kotoba.Application.Media.IMediaStore
 {
     public async Task<CurriculumResult> CourseAsync(Guid id, CancellationToken ct)
     {
@@ -20,6 +20,7 @@ public sealed partial class CurriculumStore(KotobaDbContext db) : ICurriculumSto
     {
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
         var source = db.Courses.AsNoTracking();
+        if (query.Kind is not null) { var kind = Enum.Parse<CourseKind>(query.Kind); source = source.Where(c => c.Kind == kind); }
         if (!editorial) source = source.Where(c => c.Status == ContentStatus.Published && c.ArchivedAt == null);
         if (query.Query.Length > 0)
         {
@@ -35,7 +36,7 @@ public sealed partial class CurriculumStore(KotobaDbContext db) : ICurriculumSto
     public async Task<CurriculumResult> LessonsAsync(Guid courseId, CurriculumQuery query, bool editorial, CancellationToken ct)
     {
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
-        if (!await db.Courses.AnyAsync(c => c.Id == courseId && (editorial || c.Status == ContentStatus.Published && c.ArchivedAt == null), ct))
+        if (!await db.Courses.AnyAsync(c => c.Id == courseId && c.Kind == CourseKind.Japanese && (editorial || c.Status == ContentStatus.Published && c.ArchivedAt == null), ct))
             return Error("not_found");
         var source = db.Lessons.AsNoTracking().Where(l => l.CourseId == courseId);
         if (!editorial) source = source.Where(l => l.Status == ContentStatus.Published && l.ArchivedAt == null);
@@ -69,12 +70,16 @@ public sealed partial class CurriculumStore(KotobaDbContext db) : ICurriculumSto
         if (course is null) return Error("not_found");
         if (id.HasValue && course.Version != input.Version) return Error("changed");
         if (course.ArchivedAt is not null) return Error("archived");
+        if (id.HasValue && input.Kind is not null && input.Kind != course.Kind.ToString()) return Error("course_kind_locked");
+        if (!id.HasValue) course.Kind = input.Kind == "Kanji" ? CourseKind.Kanji : CourseKind.Japanese;
         course.Slug = input.Slug!;
         course.Title = input.Title!;
         course.Description = input.Description;
         course.JlptLevel = input.JlptLevel!;
         if (id.HasValue && await (from l in db.Lessons join link in db.LessonVocabulary on l.Id equals link.LessonId join v in db.VocabularyEntries on link.VocabularyId equals v.Id
                                  where l.CourseId == course.Id && v.JlptLevel != input.JlptLevel select v.Id).AnyAsync(ct)) return Error("level_mismatch");
+        if (id.HasValue && await (from l in db.KanjiLessons join i in db.KanjiLessonItems on l.Id equals i.KanjiLessonId join k in db.KanjiCharacters on i.KanjiId equals k.Id
+                                 where l.CourseId == course.Id && k.JlptLevel != input.JlptLevel select k.Id).AnyAsync(ct)) return Error("level_mismatch");
         course.SortOrder = input.SortOrder!.Value;
         course.UpdatedAt = DateTime.UtcNow;
         course.Version = Guid.NewGuid();
@@ -94,6 +99,7 @@ public sealed partial class CurriculumStore(KotobaDbContext db) : ICurriculumSto
         if (lesson.Status == ContentStatus.Published && gate.Value is not true) return Error("forbidden");
         var course = await db.Courses.SingleOrDefaultAsync(c => c.Id == lesson.CourseId, ct);
         if (course is null) return Error("not_found");
+        if (course.Kind != CourseKind.Japanese) return Error("course_kind_mismatch");
         if (course.ArchivedAt is not null) return Error("course_unavailable");
         lesson.Slug = input.Slug!;
         lesson.Title = input.Title!;
@@ -170,6 +176,6 @@ public sealed partial class CurriculumStore(KotobaDbContext db) : ICurriculumSto
         { return Error("slug_in_use"); }
     }
     private static CurriculumResult Error(string code) => new(Error: $"curriculum.{code}");
-    private static CourseView View(Course c) => new(c.Id, c.Slug, c.Title, c.Description, c.JlptLevel, c.Status.ToString(), c.SortOrder, c.PublishedAt, c.ArchivedAt, c.CreatedAt, c.UpdatedAt, c.Version);
+    private static CourseView View(Course c) => new(c.Id, c.Slug, c.Title, c.Description, c.JlptLevel, c.Status.ToString(), c.SortOrder, c.PublishedAt, c.ArchivedAt, c.CreatedAt, c.UpdatedAt, c.Version, c.Kind.ToString());
     private static LessonView View(Lesson l) => new(l.Id, l.CourseId, l.Slug, l.Title, l.Summary, l.Status.ToString(), l.SortOrder, l.PublishedAt, l.ArchivedAt, l.CreatedAt, l.UpdatedAt, l.Version);
 }

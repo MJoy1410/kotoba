@@ -14,6 +14,7 @@ namespace Kotoba.IntegrationTests.Fixtures;
 
 public class KotobaApiFactory : WebApplicationFactory<Program>
 {
+    private readonly string mediaRoot = Path.Combine(Path.GetTempPath(), "kotoba-media-tests", Guid.NewGuid().ToString("N"));
     public const string TestDatabaseName = "kotoba_rebuild_check";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -26,6 +27,7 @@ public class KotobaApiFactory : WebApplicationFactory<Program>
                 new Dictionary<string, string?>
                 {
                     ["SeedIdentity"] = "false",
+                    ["Storage:RootPath"] = mediaRoot,
                     ["Authentication:Google:ClientId"] = "kotoba-test-client",
                     ["Authentication:Google:ClientSecret"] = "kotoba-test-secret",
                     ["Jwt:Issuer"] = "Kotoba.IntegrationTests",

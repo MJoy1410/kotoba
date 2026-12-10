@@ -36,6 +36,16 @@ public sealed class BrowserAdminUiTests
     public async Task RealLearnerUiReadsPublishedSourceWithFuriganaAndLookup()
         => await RunAsync("tests/learning-ui-smoke.mjs", "Learning UI checks passed", "kot12-ui");
 
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task RealKanjiUiPublishesAndLinksVocabularyBothWays()
+        => await RunAsync("tests/kanji-ui-smoke.mjs", "Kanji UI checks passed", "kot14-live");
+
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task RealMediaUiUploadsAndProtectsFilesAndRange()
+        => await RunAsync("tests/media-ui-smoke.mjs", "Media UI checks passed", "kot15-live");
+
     private async Task RunAsync(string script, string expected, string artifactFolder)
     {
         var root = GoogleProviderFixture.Root;
@@ -67,7 +77,7 @@ public sealed class BrowserAdminUiTests
                     Assert.True((await users.AddToRoleAsync(user, role)).Succeeded);
                 }
             }
-            using var vite = BrowserSessionTests.StartNodeWithEnvironment(frontend, new Dictionary<string, string> { ["VITE_API_ORIGIN"] = api }, "node_modules/vite/bin/vite.js", "--port", "5174");
+            using var vite = BrowserSessionTests.StartNodeWithEnvironment(frontend, new Dictionary<string, string> { ["VITE_API_ORIGIN"] = api }, "node_modules/vite/bin/vite.js", "--port", "5174", "--bypass-lock");
             var viteOutput = vite.StandardOutput.ReadToEndAsync();
             var viteError = vite.StandardError.ReadToEndAsync();
             try
@@ -102,6 +112,18 @@ public sealed class BrowserAdminUiTests
             var courseIds = db.Courses.Where(c => ids.Contains(c.CreatedBy)).Select(c => c.Id);
             var vocabularyIds = db.VocabularyEntries.Where(v => v.UsageNote == $"BrowserContent-{suffix}").Select(v => v.Id);
             var lessonIds = db.Lessons.Where(l => courseIds.Contains(l.CourseId)).Select(l => l.Id);
+            var kanjiIds = db.KanjiCharacters.Where(k => k.Mnemonic == $"BrowserKanji-{suffix}").Select(k => k.Id);
+            var kanjiLessonIds = db.KanjiLessons.Where(l => courseIds.Contains(l.CourseId)).Select(l => l.Id);
+            var media = await db.MediaAssets.Where(a => ids.Contains(a.UploadedBy)).ToArrayAsync();
+            await db.DocumentAttachments.Where(d => d.LessonId != null && lessonIds.Contains(d.LessonId.Value) || d.KanjiLessonId != null && kanjiLessonIds.Contains(d.KanjiLessonId.Value)).ExecuteDeleteAsync();
+            await db.LessonAudioTracks.Where(a => lessonIds.Contains(a.LessonId)).ExecuteDeleteAsync();
+            await db.MediaAssets.Where(a => ids.Contains(a.UploadedBy)).ExecuteDeleteAsync();
+            var mediaFiles = scope.ServiceProvider.GetRequiredService<Kotoba.Application.Media.IMediaFiles>();
+            foreach (var asset in media) mediaFiles.Remove(asset.StorageKey);
+            await db.KanjiLessonItems.Where(i => kanjiLessonIds.Contains(i.KanjiLessonId)).ExecuteDeleteAsync();
+            await db.KanjiLessons.Where(l => courseIds.Contains(l.CourseId)).ExecuteDeleteAsync();
+            await db.VocabularyKanji.Where(l => kanjiIds.Contains(l.KanjiId) || vocabularyIds.Contains(l.VocabularyId)).ExecuteDeleteAsync();
+            await db.KanjiCharacters.Where(k => kanjiIds.Contains(k.Id)).ExecuteDeleteAsync();
             var grammarIds = db.GrammarPoints.Where(g => lessonIds.Contains(g.LessonId)).Select(g => g.Id);
             var grammarExamples = db.GrammarExamples.Where(e => grammarIds.Contains(e.GrammarPointId)).Select(e => e.Id);
             var vocabularyExamples = db.VocabularyExamples.Where(e => vocabularyIds.Contains(e.VocabularyId)).Select(e => e.Id);
