@@ -39,8 +39,8 @@ jobs:
           MAIL_EXCLUDE: ${{ vars.MAIL_EXCLUDE }}
         run: |
           set -euo pipefail
-          to_list=$(printf '%s' "${MAIL_TO:-}" | tr ',;' '\n\n' | tr -d '[:blank:]' | sed '/^$/d')
-          exclude_list=$(printf '%s' "${MAIL_EXCLUDE:-}" | tr ',;' '\n\n' | tr -d '[:blank:]' | sed '/^$/d')
+          to_list=$(printf '%s' "${MAIL_TO:-}" | tr ',;' '\n' | tr -d '[:blank:]' | sed '/^$/d')
+          exclude_list=$(printf '%s' "${MAIL_EXCLUDE:-}" | tr ',;' '\n' | tr -d '[:blank:]' | sed '/^$/d')
           recipients=''
           kept=0
           dropped=0
