@@ -31,6 +31,11 @@ public sealed class BrowserAdminUiTests
     public async Task RealLessonContentUiEditsAnnotationsAndEnforcesSharedPermissions()
         => await RunAsync("tests/lesson-content-ui-smoke.mjs", "Lesson content UI checks passed", "kot11-ui");
 
+    [Fact]
+    [Trait("Category", "Browser")]
+    public async Task RealLearnerUiReadsPublishedSourceWithFuriganaAndLookup()
+        => await RunAsync("tests/learning-ui-smoke.mjs", "Learning UI checks passed", "kot12-ui");
+
     private async Task RunAsync(string script, string expected, string artifactFolder)
     {
         var root = GoogleProviderFixture.Root;

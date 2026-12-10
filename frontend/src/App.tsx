@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import {
   AuthPage,
   GoogleCallbackPage,
@@ -7,7 +8,6 @@ import {
 } from './features/auth/AuthPages'
 import {
   AccountPage,
-  LearningPage,
   MemberLayout,
 } from './features/auth/MemberPages'
 import { useAuth } from './features/auth/use-auth'
@@ -21,6 +21,15 @@ import { Brand } from './shared/ui/Brand'
 import './shared/styles/components.css'
 import './shared/layout/member-shell.css'
 import { RouteFocus } from './shared/layout/RouteFocus'
+import { LoadingState } from './shared/ui/Feedback'
+
+const CoursesPage = lazy(() => import('./features/lessons/CoursesPage').then(m => ({ default: m.CoursesPage })))
+const CourseLessonsPage = lazy(() => import('./features/lessons/CourseLessonsPage').then(m => ({ default: m.CourseLessonsPage })))
+const LessonPage = lazy(() => import('./features/lessons/LessonPage').then(m => ({ default: m.LessonPage })))
+
+function LearningBoundary() {
+  return <Suspense fallback={<LoadingState>Đang mở góc học tập…</LoadingState>}><Outlet /></Suspense>
+}
 
 function Home() {
   const auth = useAuth()
@@ -50,7 +59,11 @@ export default function App() {
         <Route path="/auth/callback" element={<GoogleCallbackPage />} />
         <Route element={<RequireAuth />}>
           <Route element={<MemberLayout />}>
-            <Route path="/learn" element={<LearningPage />} />
+            <Route element={<LearningBoundary />}>
+              <Route path="/learn" element={<CoursesPage />} />
+              <Route path="/learn/courses/:courseId" element={<CourseLessonsPage />} />
+              <Route path="/learn/lessons/:lessonId" element={<LessonPage />} />
+            </Route>
             <Route path="/account" element={<AccountPage />} />
             <Route path="/admin/users" element={<AdminUsersPage />} />
             <Route path="/admin/courses" element={<CurriculumAdminPage key="courses" />} />

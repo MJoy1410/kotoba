@@ -4,7 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { authSession } from './auth-session'
 import { MemberNavigation } from '../../shared/layout/MemberNavigation'
 import { Button } from '../../shared/ui/Button'
-import { Feedback, EmptyState } from '../../shared/ui/Feedback'
+import { Feedback } from '../../shared/ui/Feedback'
 import { AuthError } from './types'
 import { useAuth } from './use-auth'
 
@@ -57,47 +57,6 @@ export function MemberLayout() {
         <span>{user?.roles.join(', ')}</span>
       </footer>
     </div>
-  )
-}
-
-export function LearningPage() {
-  const { user } = useAuth()
-  useEffect(() => {
-    document.title = 'Góc học tập · Kotoba'
-  }, [])
-  return (
-    <>
-      <div className="member-welcome">
-        <p className="form-greeting" lang="ja">
-          こんにちは！
-        </p>
-        <h1>
-          Chào {user?.displayName},<br />
-          mừng bạn đến với Kotoba.
-        </h1>
-        <p>Góc học tiếng Nhật của bạn đã có một chỗ riêng.</p>
-      </div>
-      <EmptyState
-        className="learning-empty"
-        title="Bài học đang được chuẩn bị"
-        illustration={
-          <div className="empty-kana" lang="ja">
-            あ
-          </div>
-        }
-        action={
-          <Link className="text-link" to="/account">
-            Xem tài khoản của bạn
-          </Link>
-        }
-      >
-        Khi nội dung được xuất bản, bạn sẽ tìm thấy bài học, từ vựng và bài
-        luyện tập tại đây.
-      </EmptyState>
-      <p className="member-note">
-        Hôm nay, bạn đã bắt đầu bằng việc tạo một nơi để học.
-      </p>
-    </>
   )
 }
 

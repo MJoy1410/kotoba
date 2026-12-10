@@ -15,6 +15,7 @@ interface Marker {
 }
 
 export function safeReturnTo(path: string | null | undefined) {
+  if (path && /^\/learn\/(?:courses|lessons)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(path)) return path
   return path === '/account' || path === '/admin/users' ? path : '/learn'
 }
 

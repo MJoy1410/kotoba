@@ -71,7 +71,7 @@ Bụi mực theo vị trí ký tự đang sửa, không neo vào cuối ô: đo 
 
 ## Layout và navigation
 
-- Learner/Moderator: Góc học tập và Tài khoản. Chưa có menu lesson/biên soạn giả vì nội dung thuộc KOT-10 trở đi.
+- Learner/Moderator: Góc học tập và Tài khoản; KOT-12 dẫn tới course → map/list lesson → reader. Admin/Moderator có Biên soạn nội dung theo permission từ KOT-10/11.
 - Admin/users.manage: thêm Quản lý tài khoản; vùng Admin có nav phụ riêng. FE visibility không thay policy backend.
 - Từ 800px trở xuống: menu disclosure trong luồng trang, aria-expanded/aria-controls, Enter/Space mở, Escape đóng và trả focus về nút. Đăng xuất nằm trong menu mobile, tránh header tràn ở 320px. Đổi route remount nav về trạng thái đóng.
 - Admin sidebar thu thành vùng link ngang/wrap từ 1000px trở xuống. Bảng được cuộn ngang trong region focus được, có tên và hướng dẫn; toàn trang không tràn ngang.
@@ -87,3 +87,12 @@ Form giữ input khi lỗi, label/description/error ID rõ ràng, password toggl
 Bộ `tests/foundation` chạy với dữ liệu/API **mô phỏng**, không kết nối database. Axe quét WCAG 2 A/AA, 2.1 AA và 2.2 AA trên các trạng thái đã kiểm; không coi đó là chứng nhận đầy đủ WCAG. Có kiểm bàn phím/focus/overflow/modal thực tế ngoài axe. Bốn luồng Chrome HTTPS với backend/PostgreSQL thật vẫn do xUnit chạy riêng. Xem [CI và lệnh kiểm tra](../ci.md).
 
 Đã áp dụng frontend-design, ui-ux-pro-max, web-design-guidelines và vercel-react-best-practices: giữ theme được duyệt, tra hướng dẫn focus không bị che, semantic HTML, reduced motion, cleanup listener/timer, shared styles/brand, không chia JWT vào UI và không thêm fetch waterfall để dựng layout.
+
+
+## Reader và bản đồ lesson — KOT-12
+
+Route learner lazy-loaded trong `src/features/lessons`, giữ theme/Shiba hiện có. Bản đồ HTML links trên SVG/CSS trạm nổi có lựa chọn danh sách, lấy đúng lesson Published và mở tự do. Không suy tiến độ từ thứ tự bài; KOT-17 nối dữ liệu cá nhân thật.
+
+Reader có tab Từ vựng/Ngữ pháp, tìm từ, ruby Nhật bật/tắt và bản dịch Việt. Từ gắn trong câu dùng button tối thiểu 44px, focus-visible; native dialog fetch lại quyền, có Đóng/Escape/trap Tab/trả focus và chi tiết/ví dụ tại chỗ. Annotation sai/thiếu giữ câu gốc; lỗi lookup không dùng dữ liệu cached thay phản hồi mới. Tab hỗ trợ mũi tên/Home/End; URL giữ tab/query/furigana.
+
+Đã kiểm 320/375/768/1440px, axe, overflow và keyboard trong 37 UI cases mô phỏng. Chrome HTTPS/API/PostgreSQL thật kiểm lesson 1 trong test DB; không publish dev. Xem [KOT-12](../lesson-learning-ui.md).

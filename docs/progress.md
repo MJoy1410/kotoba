@@ -12,15 +12,15 @@
 - **KOT-09 Done**: tokens/shared UI, navigation mobile và layout learner/admin, focus/modal/error/empty/loading states; giữ Shiba/Góc bàn học. FE build/lint deny-warnings đạt; **11 Playwright foundation tests** với axe/API mô phỏng đạt. Workflow GitHub Actions có FE build/lint/UI và BE build/unit/PostgreSQL HTTP; actionlint sạch, migration từ DB trống + 142 non-browser integration đã đạt trên container tạm. Full local regression vẫn 26 unit + 146 integration. Kết quả CI GitHub theo dõi riêng ở Actions; không coi local checks là run Ubuntu đã đạt. Tài liệu: docs/design/design-system.md và docs/ci.md.
 - Refactor theo yêu cầu mới nhất: HTTP layer đã chuyển hoàn toàn sang **ASP.NET Core Controllers**, giữ URL/method/DTO/status/cookie/policy. Hồi quy mới nhất **26 unit + 152 integration passed**, gồm 4 Chrome HTTPS và 6 binding/normalization cases bổ sung; không đổi frontend, use case hoặc database. Xem docs/controllers.md; được đóng gói cùng commit tuần 2 sau 797ceba.
 - Workspace hiện tại: `D:/Software Learning/personal-project`.
-- Repo GitHub chính đã được người dùng chỉ định: `https://github.com/MJoy1410/kotoba.git`; dùng workspace hiện tại làm checkout chính và branch `main`. Người dùng đã yêu cầu commit/push tài liệu và nội dung liên quan Kotoba. Không đẩy vào kho Site của prototype hoặc repo cũ khác.
+- Repo GitHub chính đã được người dùng chỉ định: `https://github.com/MJoy1410/kotoba.git`; dùng workspace hiện tại làm checkout chính; KOT-12 ở branch riêng `feat/kot-12-lesson-learning`, tách từ main `44f38eb`. Người dùng đã yêu cầu commit/push tài liệu và nội dung liên quan Kotoba. Không đẩy vào kho Site của prototype hoặc repo cũ khác.
 - Đã dọn `sites/kotoba` (prototype HTML cũ), `tmp/`, `output/` (gồm các file aws-fpt cũ) và `dbml-error.log` khỏi workspace theo yêu cầu người dùng ngày 2026-12-05. Giữ backend/frontend chính, cấu hình build và ảnh tham chiếu đã chọn trong `docs/design/`; không cần phục hồi prototype để tiếp tục ticket.
-- KOT-01–11 Done; KOT-12–34 Todo. Tuần 3 InProgress: Course/Lesson + vocabulary/examples/grammar/annotation, API có phân quyền và UI biên soạn. Migration `20261209170710_AddLessonContent` thêm 6 bảng trên dev/test; giữ InitialIdentity và AddCurriculum. Hồi quy cuối **32 unit + 189 integration passed**, gồm 6 Chrome HTTPS, trên PostgreSQL tạm migrate từ trống; **25 UI tests với API mô phỏng passed**, FE build/lint sạch. Lesson 1 dev đã có **47 từ/5 grammar ở Draft**, chưa publish/gate KOT-13; đọc docs/lesson-content-api.md. Người dùng yêu cầu mỗi KOT một commit và push: KOT-10 là `e8695e5`, KOT-11 đóng gói ở commit liền sau; xem Git log/remote để xác minh SHA và trạng thái push cuối.
+- **KOT-01–12 Done; KOT-13–34 Todo.** Tuần 3 InProgress: API/UI biên soạn và UI learner course/lesson map/list, vocabulary/grammar, furigana/tra từ đã có. KOT-12: **32 unit + 190 integration passed**, gồm **7 Chrome HTTPS**; **37 UI tests với API mô phỏng passed**, FE build/lint sạch. Không đổi production API/schema/migration. Lesson 1 dev vẫn **Draft/Draft, 47 từ/5 grammar**, chưa gate nội dung KOT-13. KOT-10 `e8695e5`, KOT-11 `44f38eb`; KOT-12 đóng gói một commit trên branch riêng theo yêu cầu, xem Git log/remote để xác minh SHA/push. Chi tiết: docs/lesson-learning-ui.md.
 - Google ClientId/ClientSecret ở User Secrets local đã dùng đăng nhập Google live thành công. Chưa có API key AI được xác nhận; không ghi secrets vào tài liệu.
 - Gemini model đã chọn: `gemini-4-hydrogen`; Ollama local chưa chọn model/phần cứng.
 
 ## Quyết định phải giữ khi chuyển chat
 
-- Bổ sung yêu cầu 2026-12-09: tuần 3/KOT-11–13 có furigana bật/tắt và bấm từ gắn sẵn trong ví dụ để tra nhanh; tuần 4/KOT-14–16 nối chi tiết kanji, tuần 6/KOT-23 mới thêm vào ôn. KOT-11 đã triển khai dữ liệu đoạn/reading/FK và validation trước schema; tương tác Learner KOT-12 và kiểm chứng nội dung KOT-13 chưa làm. Xem requirement.md FR-READING-UI, backlog và docs/lesson-content-api.md; không tokenizer hoặc tự import nguồn ngoài. Hiện hai người cộng tác; giờ gốc cần review khi phân công.
+- Bổ sung yêu cầu 2026-12-09: tuần 3/KOT-11–13 có furigana bật/tắt và bấm từ gắn sẵn trong ví dụ để tra nhanh; tuần 4/KOT-14–16 nối chi tiết kanji, tuần 6/KOT-23 mới thêm vào ôn. KOT-11 đã triển khai dữ liệu đoạn/reading/FK và validation trước schema; tương tác Learner KOT-12 đã xong; kiểm chứng nội dung và xuất bản KOT-13 chưa làm. Xem requirement.md FR-READING-UI, backlog và docs/lesson-content-api.md; không tokenizer hoặc tự import nguồn ngoài. Hiện hai người cộng tác; giờ gốc cần review khi phân công.
 
 - Cách học BE từ sau KOT-01: người dùng tự gõ code theo từng bước; agent đưa code, giải thích flow và review sau khi người dùng báo xong/lỗi. Không tự sửa BE hoặc chạy migration khi chưa được yêu cầu làm giúp. Bước tiếp theo cần hướng dẫn HTTPS local trước luồng xác thực; xem session-guide.md.
 - React + TypeScript; ASP.NET Core Web API; PostgreSQL + EF Core Code First, provider Npgsql.
@@ -47,7 +47,7 @@ Lưu ý nguồn ngày 2026-12-05: đã xác minh đủ 25 lesson có mục Nghe 
 | --- | --- | --- | --- | --- |
 | 1 | KOT-01–05 | Done | 26 unit + 85 integration passed; PostgreSQL/HTTP/Chrome HTTPS; gate KOT-05 có ma trận bằng chứng | Chờ người dùng bắt đầu tuần 2/KOT-06; đọc auth-verification.md và auth-api.md |
 | 2 | KOT-06–09 | Done | Google thật, React auth/Góc bàn học, quản trị quyền, design system/layout; 26 unit + 146 integration, 11 UI tests; workflow CI lint + các lệnh local đạt | Chưa push/quan sát GitHub CI. Khi người dùng bắt đầu tuần 3: đọc bàn giao KOT-09 và prerequisite KOT-10, không tự triển khai ở chat tuần 2 |
-| 3 | KOT-10–13 | InProgress | KOT-10/11 Done; 32 unit/189 integration/25 UI tests đạt; lesson 1 Draft 47 từ/5 grammar | KOT-12: UI học từ API thật, bật/tắt furigana và thẻ tra từ đúng quyền; chưa coi gate tuần 3 đạt |
+| 3 | KOT-10–13 | InProgress | KOT-10–12 Done; 32 unit/190 integration/37 UI tests đạt; learner map/list/reader/furigana/lookup | KOT-13: đối chiếu nội dung rồi xuất bản và kiểm learner; lesson 1 dev vẫn Draft 47 từ/5 grammar |
 | 4 | KOT-14–17 | Todo | Chưa có | Đọc bàn giao tuần 3 trước khi làm |
 | 5 | KOT-18–21 | Todo | Chưa có | Đọc bàn giao tuần 4 trước khi làm |
 | 6 | KOT-22–25 | Todo | Chưa có | Đọc bàn giao tuần 5 trước khi làm |
@@ -68,6 +68,14 @@ Trạng thái dùng: Todo, InProgress, Blocked, Done. Một tuần chỉ Done kh
 8. Nếu người dùng mở hai chat cùng lúc, xác định chat nào đang thực hiện thay đổi và tránh ghi đè; không tự tạo worktree hoặc khởi động tuần sau chỉ vì chat đã tồn tại.
 
 ## Nhật ký bàn giao
+
+### KOT-12 — giao diện học tự do trên branch riêng — 2026-12-10
+
+- Done: branch `feat/kot-12-lesson-learning` từ main `44f38eb`; course Published, map/list lesson có tìm kiếm/phân trang, reader vocabulary/grammar và tìm từ. Native ruby bật/tắt, tra từ GET lại khi mở, chi tiết/ví dụ trong dialog; mobile/bàn phím/focus/loading/error/empty/deep link qua login. Không thêm dependency hoặc đổi production API/schema.
+- Quyền: bỏ phản hồi cũ khi route/user đổi; lỗi lookup 403/404/500 không fallback dữ liệu thành công trước. Annotation sai/mất trả nguyên câu; target ngoài lesson hoặc không khớp surface không bấm được; từ kana vẫn tra được. Token/học liệu không ghi storage; route lazy-loaded, không có tiến độ/khóa giả.
+- Verification: FE build/lint sạch; **37/37 UI cases** với API mô phỏng (12 mới), axe/overflow 320/375/768/1440px, keyboard/focus/URL/quyền/lỗi. Full backend **32 unit + 190 integration passed, 0 failed/0 skipped**, gồm 7 Chrome HTTPS. Chrome mới dùng API/PostgreSQL thật, đưa lesson 1 **47 từ/5 grammar** vào DB test, kiểm Draft 404 → publish test → đọc/tra/toggle → unpublish 404; fixture dọn dữ liệu test. Không coi test xuất bản là gate biên tập KOT-13 hoặc GitHub CI đã đạt.
+- Môi trường: Docker/PostgreSQL ban đầu chưa chạy, đã bật lại để kiểm thật. Truy vấn read-only xác nhận lesson 1 dev/course vẫn Draft và 47 từ; không publish dev, sửa nguồn Markdown/transcripts hoặc tải model. Chi tiết và bằng chứng local: docs/lesson-learning-ui.md.
+- Remaining/Next: **KOT-13 Todo**: đối chiếu câu gốc/cách đọc/nghĩa/ví dụ/annotation với nguồn, rà ghi chú biên soạn trước public, rồi publish và kiểm learner theo gate tuần 3. KOT-17 mới lưu tiến độ; media/kanji/ôn/AI theo ticket sau. Không tự merge main hoặc chuyển ticket/chat.
 
 ### Đóng gói riêng KOT-10 và KOT-11 theo yêu cầu commit/push — 2026-12-10
 

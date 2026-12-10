@@ -1,6 +1,6 @@
 # Kotoba — backlog triển khai 8 tuần
 
-Trạng thái ngày 2026-12-10: KOT-01–11 Done; KOT-12–34 Todo; tuần 1–2 Done, tuần 3 InProgress. KOT-11 có vocabulary/examples/grammar/annotation và UI biên soạn; lesson 1 dev Draft 47 từ/5 grammar, chưa gate nội dung KOT-13. Regression 32 unit + 189 integration passed trên DB migrate từ trống (6 Chrome HTTPS); 25 UI foundation tests với API mô phỏng, FE build/lint đạt. Kết quả CI GitHub xem riêng ở Actions. Xem [nội dung lesson](lesson-content-api.md), [design system](design/design-system.md), [progress.md](progress.md).
+Trạng thái ngày 2026-12-10: KOT-01–12 Done; KOT-13–34 Todo; tuần 1–2 Done, tuần 3 InProgress. KOT-12 có learner map/list/reader, furigana và tra từ trên branch `feat/kot-12-lesson-learning`. Lesson 1 dev vẫn Draft 47 từ/5 grammar, chưa gate KOT-13. Regression **32 unit + 190 integration passed** (7 Chrome HTTPS); **37 UI tests với API mô phỏng**, FE build/lint đạt. CI GitHub xem riêng ở Actions. Xem [UI học lesson](lesson-learning-ui.md), [progress.md](progress.md).
 
 Nguồn phạm vi: [architecture.md](architecture.md), [database-design.md](database-design.md), [kotoba.dbml](kotoba.dbml).
 
@@ -64,7 +64,7 @@ Các mã KOT-xx là mã nội bộ trong tài liệu, chưa phải GitHub Issue 
 | --- | --- | ---: | --- | --- |
 | KOT-10 | **Done** — Course/lesson: quản trị, Draft/Published và học tự do | 3 | 08, 09 | Admin quản lý course; Moderator tạo/sửa draft và xuất bản lesson trực tiếp; learner chỉ đọc nội dung hợp lệ; lesson không bị khóa theo thứ tự; có phân trang/tìm kiếm phù hợp. API learner + UI biên soạn metadata đã kiểm; UI học nội dung thuộc KOT-12 |
 | KOT-11 | **Done** — Vocabulary, examples, grammar và dữ liệu annotation | 4 (baseline trước bổ sung scope) | 10 | Nhập/sửa từ, kana, nghĩa, loại từ, ví dụ/cách đọc/bản dịch, grammar; dùng entry nhiều lesson, bảo vệ shared Published; đoạn furigana/FK vocabulary có validation và rollback. Đã có UI biên soạn và lesson 1 Draft, chưa tính KOT-12/13 |
-| KOT-12 | FE danh sách và chi tiết lesson | 3 | 11 | Hiển thị dữ liệu từ API, tìm từ, xem chi tiết và ví dụ; tab lesson có trạng thái tải/rỗng/lỗi; bộ ký tự Nhật và tiếng Việt đọc rõ trên desktop/mobile |
+| KOT-12 | **Done** — FE danh sách và chi tiết lesson | 3 (baseline trước bổ sung scope) | 11 | API thật, map/list, reader vocabulary/grammar, tìm từ; toggle furigana và tra từ/chi tiết/ví dụ trong lesson; fallback annotation, quyền, mobile/bàn phím/focus/tải/rỗng/lỗi. 37 UI cases và Chrome HTTPS thật với 47 từ/5 grammar đạt; chưa tính gate KOT-13 |
 | KOT-13 | Lesson mẫu đầu tiên và vòng kiểm tra nội dung | 2 | 12 | Một lesson từ nguồn PDF đã đối chiếu dùng được trên web; có ví dụ và bản dịch đã kiểm tra; xuất bản rồi đăng nhập learner thấy đúng nội dung; không dùng phản hồi giả thay nội dung thực |
 
 **Gate tuần 3:** demo được một lát cắt thực: Moderator đăng nhập → soạn draft → xuất bản → learner đăng nhập → học lesson. Tài liệu N4 chưa có thì course N4 vẫn Draft, không seed nội dung giả.

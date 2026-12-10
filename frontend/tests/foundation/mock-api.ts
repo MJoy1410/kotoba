@@ -56,6 +56,7 @@ export async function mockApi(
       user = null
       return route.fulfill({ status: 204 })
     }
+    if (path === '/api/courses') return respond({ items: [], page: 1, pageSize: 12, total: 0 })
     if (path === '/api/admin/users') {
       if (list === 'loading') {
         await loading
