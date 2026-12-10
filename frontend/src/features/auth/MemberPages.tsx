@@ -8,6 +8,7 @@ import { Feedback } from '../../shared/ui/Feedback'
 import { AuthError } from './types'
 import { useAuth } from './use-auth'
 import { useReducedMotion } from 'motion/react'
+import { AccountDropdown } from '../../shared/layout/AccountDropdown'
 
 export function MemberLayout() {
   const { user, message } = useAuth()
@@ -38,7 +39,6 @@ export function MemberLayout() {
         busy={busy}
         onLogout={logout}
         playful={playful}
-        displayName={user?.displayName}
       />
       <div className={`member-body ${inAdmin ? 'is-admin' : ''}`}>
         {inAdmin && (
@@ -53,9 +53,9 @@ export function MemberLayout() {
           </aside>
         )}
         <main id="main" tabIndex={-1} className="member-main">
-          {playful && <div className="study-toolbar"><span><span className="study-sun" aria-hidden="true" />{pathname === '/account' ? 'Góc của bạn' : 'Hôm nay, học một điều mới.'}</span><Button className="study-motion-toggle" aria-pressed={effects && !reduced} disabled={!!reduced} onClick={() => setEffects(value => !value)}>{reduced ? 'Đã giảm chuyển động' : `Hiệu ứng: ${effects ? 'bật' : 'tắt'}`}</Button></div>}
+          {playful && <div className="study-toolbar"><span><span className="study-sun" aria-hidden="true" />{pathname === '/account' ? 'Góc của bạn' : 'Hôm nay, học một điều mới.'}</span><AccountDropdown key={pathname} displayName={user?.displayName} busy={busy} onLogout={logout} /></div>}
           {message && <Feedback>{message}</Feedback>}
-          <Outlet />
+          <Outlet context={{ enabled: effects && !reduced, reduced: !!reduced, toggle: () => setEffects(value => !value) }} />
         </main>
       </div>
       <footer className="member-footer">

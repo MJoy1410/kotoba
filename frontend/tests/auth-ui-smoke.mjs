@@ -1,3 +1,7 @@
+async function openAccountMenu(page) {
+  const dropdown = page.locator('.account-dropdown')
+  if (await dropdown.count() && !await dropdown.evaluate(el => el.open)) await dropdown.locator('summary').click()
+}
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import path from 'node:path'
@@ -214,6 +218,7 @@ try {
     path: path.join(artifacts, 'learning-empty.png'),
     fullPage: true,
   })
+  await openAccountMenu(page)
   await page.getByRole('link', { name: 'Tài khoản', exact: true }).click()
   await expect(accountHeading(page)).toBeVisible()
   await expect(page.locator('.profile-details')).toContainText('Learner')
@@ -310,6 +315,7 @@ try {
   await login(page)
   await expect(accountHeading(second)).toBeVisible()
   await expect(memberHeading(third)).toBeVisible()
+  await openAccountMenu(page)
   await page.getByRole('link', { name: 'Tài khoản', exact: true }).click()
   await expect(accountHeading(page)).toBeVisible()
 
@@ -335,6 +341,7 @@ try {
     .getByRole('button', { name: 'Kiểm tra phiên', exact: true })
     .click()
   await started
+  await openAccountMenu(second)
   await second.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
   await expect(loginHeading(page)).toBeVisible()
   await expect(loginHeading(second)).toBeVisible()
@@ -387,6 +394,7 @@ try {
     .getByRole('link', { name: 'Đăng nhập lại', exact: true })
     .click()
   await login(lostPage)
+  await openAccountMenu(lostPage)
   await lostPage.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
   await expect(loginHeading(lostPage)).toBeVisible()
   await lost.close()
@@ -541,12 +549,14 @@ try {
     .getByRole('button', { name: 'Tiếp tục với Google', exact: true })
     .click()
   await expect(memberHeading(googlePage)).toBeVisible()
+  await openAccountMenu(googlePage)
   await googlePage.getByRole('link', { name: 'Tài khoản', exact: true }).click()
   await expect(googlePage.locator('.profile-details')).toContainText(
     'Bạn học Google',
   )
   await expect(googlePage.locator('.profile-details')).toContainText('Learner')
   await noSecrets(googlePage)
+  await openAccountMenu(googlePage)
   await googlePage
     .getByRole('button', { name: 'Đăng xuất', exact: true })
     .click()
@@ -564,6 +574,7 @@ try {
     'đã có tài khoản Kotoba',
   )
   await login(googlePage)
+  await openAccountMenu(googlePage)
   await googlePage.getByRole('link', { name: 'Tài khoản', exact: true }).click()
   await googlePage
     .getByLabel('Xác nhận mật khẩu Kotoba', { exact: true })
@@ -583,6 +594,7 @@ try {
     path: path.join(artifacts, 'account-desktop.png'),
     fullPage: true,
   })
+  await openAccountMenu(googlePage)
   await googlePage
     .getByRole('button', { name: 'Đăng xuất', exact: true })
     .click()

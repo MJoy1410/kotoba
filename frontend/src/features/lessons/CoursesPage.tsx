@@ -10,6 +10,7 @@ import './learning.css'
 import { StudyScene } from './StudyScene'
 import { StudyIcon } from '../../shared/layout/StudyIcon'
 import { StudyPreview } from './StudyPreview'
+import { MotionToggle } from './MotionToggle'
 
 export function CoursesPage() {
   const { user } = useAuth()
@@ -24,7 +25,7 @@ export function CoursesPage() {
     setParams({ ...(nextQuery ? { q: nextQuery } : {}), ...(nextPage > 1 ? { page: String(nextPage) } : {}) })
   }
   return <section className="learning-home" aria-labelledby="learning-home-heading">
-    <div className="learning-hero"><StudyScene /><div className="learning-hero-copy"><p className="form-greeting" lang="ja">こんにちは！</p>
+    <div className="learning-hero"><MotionToggle /><StudyScene /><div className="learning-hero-copy"><p className="form-greeting" lang="ja">こんにちは！</p>
       <h1 id="learning-home-heading">Chào {user?.displayName}!<br />Hôm nay học gì?</h1>
       <p>Chọn một khóa học và bắt đầu từ bài bạn muốn học hôm nay.</p><a className="button primary hero-start" href="#courses">Khám phá bài học <span aria-hidden="true">↗</span></a></div>
       <div className="learning-mascot"><span key={greeting} className="shiba-speech" role="status">{greeting % 2 ? 'がんばって！ Cố lên nhé!' : 'Cùng học nhé!'}</span><button className="shiba-hello" type="button" aria-label="Chào Shiba" onClick={() => setGreeting(value => value + 1)}><img className="learning-shiba" src={shiba} alt="" width="280" height="210" /></button></div>

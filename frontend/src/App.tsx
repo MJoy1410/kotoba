@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes, useOutletContext } from 'react-router-dom'
 import {
   AuthPage,
   GoogleCallbackPage,
@@ -28,7 +28,8 @@ const CourseLessonsPage = lazy(() => import('./features/lessons/CourseLessonsPag
 const LessonPage = lazy(() => import('./features/lessons/LessonPage').then(m => ({ default: m.LessonPage })))
 
 function LearningBoundary() {
-  return <Suspense fallback={<LoadingState>Đang mở góc học tập…</LoadingState>}><Outlet /></Suspense>
+  const context = useOutletContext()
+  return <Suspense fallback={<LoadingState>Đang mở góc học tập…</LoadingState>}><Outlet context={context} /></Suspense>
 }
 
 function Home() {

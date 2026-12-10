@@ -207,3 +207,7 @@
 .study-word-meaning { background: #ffe4a3; padding: 6px 12px; border-radius: 9px; line-height: 1.6; }
 .study-word-preview > a { color: var(--color-teal); font-size: .85rem; min-height: 44px; display: inline-flex; align-items: center; margin-top: 10px; }
 @media (max-width: 600px) { .study-preview { grid-template-columns: minmax(0, 1fr); } .study-first-lesson { padding: 24px; } .study-word-preview { padding-block: 20px; } }
+.banner-motion-toggle.button { position: absolute; z-index: 3; top: 16px; right: 16px; padding: 8px; width: 44px; height: 44px; min-height: 44px; border: 1px solid #e3c49b; border-radius: 50%; color: #715030; background: #fffcf4; box-shadow: 0 3px 0 #ead1ae; }
+.banner-motion-toggle.button[aria-pressed='true'] { color: var(--color-teal); background: #e0f2e9; border-color: #9ac9b7; }
+.learning-hero-copy { padding-top: 16px; }
+@media (min-width: 1600px) { .learning-hero { min-height: 330px; } .learning-mascot { flex-basis: 320px; } .learning-shiba { width: 320px; height: 250px; } }

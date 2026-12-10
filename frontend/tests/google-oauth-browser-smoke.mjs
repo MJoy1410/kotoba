@@ -1,3 +1,7 @@
+async function openAccountMenu(page) {
+  const dropdown = page.locator('.account-dropdown')
+  if (await dropdown.count() && !await dropdown.evaluate(el => el.open)) await dropdown.locator('summary').click()
+}
 import assert from 'node:assert/strict'
 import { chromium } from '@playwright/test'
 
@@ -39,6 +43,7 @@ try {
     .getByRole('heading', { name: /Chào Google browser learner/ })
     .waitFor()
   assert.equal(page.url(), origin + '/learn')
+  await openAccountMenu(page)
   await page.getByRole('link', { name: 'Tài khoản', exact: true }).click()
   await page
     .getByRole('heading', { name: 'Tài khoản của bạn', exact: true })
@@ -69,6 +74,7 @@ try {
   await page
     .getByRole('heading', { name: 'Tài khoản của bạn', exact: true })
     .waitFor()
+  await openAccountMenu(page)
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
   await page
     .getByRole('heading', { name: 'Chào bạn, lại gặp rồi!', exact: true })

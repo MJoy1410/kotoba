@@ -61,3 +61,6 @@ Bản sửa ở `codex/playful-learning-ui`: desktop có side rail rộng 232px 
 Motion có entrance 420ms, Shiba chào hai nhịp hữu hạn, bong bóng chào khi bấm, phản hồi sách/nút/menu theo thao tác và dialog mở nhẹ. Nút Hiệu ứng bật/tắt theo phiên; prefers-reduced-motion luôn được ưu tiên và cập nhật khi cài đặt hệ thống đổi. Vùng văn bản Nhật đứng yên. Dùng ảnh Shiba WebP hiện có, không tạo mascot mới/dependency/model. Scenery là SVG riêng, không dùng ảnh concept thay HTML.
 
 Sau tự review ảnh, sửa hero từ overflow hidden sang clip để focus/animation không cuộn panel nội bộ và cắt lời chào. Có kiểm vị trí heading/scrollLeft/scrollTop ngoài axe/overflow toàn trang. Chi tiết kiểm chứng cuối buổi ở progress.md. Bản này là implementation để người dùng review; chưa ghi là thẩm mỹ đã được chấp thuận.
+
+
+Điều chỉnh tiếp theo theo ảnh phản hồi: bỏ giới hạn 1540px của learner shell để trải hết viewport, giữ gutter nội bộ 22–40px. Hiệu ứng chuyển thành nút icon nguồn 44px ở góc phải banner; tooltip/aria-pressed mô tả bật/tắt và tôn trọng reduced-motion. Tài khoản/đăng xuất chuyển khỏi sidebar/profile footer lên dropdown avatar/tên/chevron góc phải toolbar. Dropdown đóng khi Escape, click ngoài, focus rời hoặc đổi route; không thêm thông báo/theme mode từ ảnh tham khảo ngoài ba yêu cầu. Mobile giữ avatar gọn và menu điều hướng riêng.

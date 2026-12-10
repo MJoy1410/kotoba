@@ -69,6 +69,13 @@ Trạng thái dùng: Todo, InProgress, Blocked, Done. Một tuần chỉ Done kh
 
 ## Nhật ký bàn giao
 
+### Chỉnh full width, icon motion và account dropdown theo ảnh — 2026-12-10
+
+- Done theo 3 yêu cầu trực tiếp: bỏ max-width 1540px của learner shell, width 100%/margin 0 và gutter nội bộ 22–40px; icon nguồn bật/tắt hiệu ứng đặt góc phải banner (44px, title/aria-label/pressed/reduced-motion); tài khoản/đăng xuất gom vào dropdown avatar/tên/chevron góc phải toolbar, bỏ link và profile trùng ở sidebar.
+- AccountDropdown dùng native details/summary; link/button thật, đóng ngoài/Escape/focus-out/đổi route; Escape trả focus. Mobile giữ avatar gọn và disclosure điều hướng riêng. Motion state giữ tại MemberLayout, truyền qua LearningBoundary/Outlet đến banner; không đổi auth/API/schema hoặc dữ liệu lesson.
+- Verification: build/lint đạt; **40/40 UI cases passed**, thêm 1920px full width/dropdown/outside/Escape/logout và giữ kiểm 320/375/768/1440. **2/2 Chrome HTTPS thật passed** cho auth UI/cross-tab/logout và Google test provider sau đổi cách mở menu tài khoản. Đã xem ảnh output/playful-ui/home-1920-account.png; output không commit. Không chạy lại full BE vì không đổi production BE; không coi local là GitHub CI.
+- Branch hiện tại `codex/playful-learning-ui`, commit follow-up riêng sau `7c16cfe`, không merge main. Frontend 5173 và API 7041 giữ chạy để người dùng review. Trạng thái KOT-01–13 Done/KOT-14–34 Todo giữ nguyên; chưa tự làm tuần 4.
+
 ### Sửa UI học theo phản hồi theme/sidebar/motion — 2026-12-10
 
 - Người dùng phản hồi bản học chưa đúng Playful Japanese, thiếu vui nhộn/motion/sidebar. Đọc lại 4 skill FE và xem concept đã chọn; sửa ở branch `codex/playful-learning-ui` nối KOT-13 `a399240`. Đây là follow-up UI của KOT-12, không phải bắt đầu KOT-14 hoặc đổi tiến độ ticket.

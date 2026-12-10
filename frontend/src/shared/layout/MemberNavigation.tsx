@@ -10,14 +10,12 @@ export function MemberNavigation({
   busy,
   onLogout,
   playful = false,
-  displayName,
 }: {
   admin: boolean
   editorial: boolean
   busy: boolean
   onLogout: () => void
   playful?: boolean
-  displayName?: string
 }) {
   const { pathname, hash } = useLocation()
   const [open, setOpen] = useState(false)
@@ -68,14 +66,14 @@ export function MemberNavigation({
             <span aria-disabled="true"><StudyIcon name="spark" />Trợ lý AI <small>Sắp có</small></span>
           </div>
         </> : <NavLink to="/learn">Góc học tập</NavLink>}
-        <NavLink to="/account">{playful && <StudyIcon name="user" />}Tài khoản</NavLink>
+        {!playful && <NavLink to="/account">Tài khoản</NavLink>}
         {admin && <NavLink to="/admin/users">{playful && <StudyIcon name="user" />}Quản lý tài khoản</NavLink>}
         {editorial && <NavLink to="/admin/courses">{playful && <StudyIcon name="edit" />}Biên soạn nội dung</NavLink>}
-        <Button className="logout-button" onClick={onLogout} busy={busy}>
+        {!playful && <Button className="logout-button" onClick={onLogout} busy={busy}>
           {playful && <StudyIcon name="logout" />}{busy ? 'Đang đăng xuất…' : 'Đăng xuất'}
-        </Button>
+        </Button>}
       </nav>
-      {playful && <div className="study-sidebar-note"><div className="sidebar-fuji" aria-hidden="true" /><p lang="ja">一歩ずつ。</p><p>Từng chút một,<br />tiếng Nhật gần hơn.</p><div className="study-profile"><span aria-hidden="true">{displayName?.slice(0, 1).toLocaleUpperCase('vi')}</span><strong>{displayName}</strong></div></div>}
+      {playful && <div className="study-sidebar-note"><div className="sidebar-fuji" aria-hidden="true" /><p lang="ja">一歩ずつ。</p><p>Từng chút một,<br />tiếng Nhật gần hơn.</p></div>}
     </header>
   )
 }

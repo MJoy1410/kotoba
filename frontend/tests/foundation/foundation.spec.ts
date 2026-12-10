@@ -271,6 +271,7 @@ for (const role of ['Learner', 'Moderator'] as const) {
     await expect(
       page.getByRole('link', { name: 'Quản lý tài khoản', exact: true }),
     ).toHaveCount(0)
+    await page.locator('.account-dropdown > summary').click()
     await page.getByRole('link', { name: 'Tài khoản', exact: true }).click()
     await expect(
       page.getByRole('heading', { name: 'Tài khoản của bạn', exact: true }),
