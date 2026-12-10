@@ -2,7 +2,7 @@ name: kotoba
 
 services:
   postgres:
-    image: postgres:17
+    image: postgres:19
     environment:
       POSTGRES_DB: ${POSTGRES_DB:?Missing POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER:?Missing POSTGRES_USER}
