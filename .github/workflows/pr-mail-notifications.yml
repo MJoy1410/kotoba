@@ -1,0 +1,139 @@
+name: PR mail notifications
+
+# Stage notifications for every pull request into main:
+#
+#   Stage 1  a pull request is opened, reopened or marked ready for review
+#   Stage 2  the Kotoba checks build finished, success and failure both reported
+#   Stage 3  the pull request is merged, or closed without merging
+#
+# Every stage goes to the MAIL_TO secret, minus every address in the
+# MAIL_EXCLUDE repository variable, so an excluded mailbox never receives one.
+# Pull requests from forks are skipped because GitHub withholds secrets there.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, ready_for_review, closed]
+  workflow_run:
+    workflows: [Kotoba checks]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  stage-1-opened:
+    name: Stage 1, pull request opened
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.action != 'closed'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    uses: ./.github/workflows/notify-mail.yml
+    secrets: inherit
+    with:
+      stage: '1'
+      subject: >-
+        [Kotoba][Giai doan 1] PR #${{ github.event.pull_request.number }}
+        vua mo: ${{ github.event.pull_request.title }}
+      body: |
+        GIAI ĐOẠN 1 — Pull request mới cần xem
+
+        PR:        #${{ github.event.pull_request.number }} — ${{ github.event.pull_request.title }}
+        Tác giả:   ${{ github.event.pull_request.user.login }}
+        Nhánh:     ${{ github.event.pull_request.head.ref }} -> ${{ github.event.pull_request.base.ref }}
+        Thay đổi:  ${{ github.event.pull_request.changed_files }} tệp, +${{ github.event.pull_request.additions }} / -${{ github.event.pull_request.deletions }}
+        Nháp:      ${{ github.event.pull_request.draft && 'có, đang là draft' || 'không' }}
+
+        Mở PR:     ${{ github.event.pull_request.html_url }}
+        Theo dõi CI: ${{ github.server_url }}/${{ github.repository }}/actions
+
+        CI đang chạy. Khi build xong sẽ có mail giai đoạn 2.
+
+        -- Kotoba CI
+
+  stage-2-build-passed:
+    name: Stage 2, build passed
+    if: >-
+      github.event_name == 'workflow_run'
+      && github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.conclusion == 'success'
+    uses: ./.github/workflows/notify-mail.yml
+    secrets: inherit
+    with:
+      stage: '2'
+      subject: >-
+        [Kotoba][Giai doan 2] Build THANH CONG — PR
+        #${{ github.event.workflow_run.pull_requests[0].number }}
+        ${{ github.event.workflow_run.head_branch }}
+      body: |
+        GIAI ĐOẠN 2 — Build và test đã PASS
+
+        PR:       #${{ github.event.workflow_run.pull_requests[0].number }}
+        Tiêu đề:  ${{ github.event.workflow_run.display_title }}
+        Nhánh:    ${{ github.event.workflow_run.head_branch }}
+        Commit:   ${{ github.event.workflow_run.head_sha }}
+        Kết quả:  success (frontend, backend, migration drift, workflow lint)
+
+        Chi tiết run: ${{ github.event.workflow_run.html_url }}
+
+        PR đã sẵn sàng để review và merge.
+
+        -- Kotoba CI
+
+  stage-2-build-failed:
+    name: Stage 2, build failed
+    if: >-
+      github.event_name == 'workflow_run'
+      && github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.conclusion != 'success'
+      && github.event.workflow_run.conclusion != 'cancelled'
+      && github.event.workflow_run.conclusion != 'skipped'
+    uses: ./.github/workflows/notify-mail.yml
+    secrets: inherit
+    with:
+      stage: '2'
+      subject: >-
+        [Kotoba][Giai doan 2] Build THAT BAI — PR
+        #${{ github.event.workflow_run.pull_requests[0].number }}
+        ${{ github.event.workflow_run.head_branch }}
+      body: |
+        GIAI ĐOẠN 2 — Build hoặc test đã FAIL
+
+        PR:       #${{ github.event.workflow_run.pull_requests[0].number }}
+        Tiêu đề:  ${{ github.event.workflow_run.display_title }}
+        Nhánh:    ${{ github.event.workflow_run.head_branch }}
+        Commit:   ${{ github.event.workflow_run.head_sha }}
+        Kết quả:  ${{ github.event.workflow_run.conclusion }}
+
+        Log lỗi: ${{ github.event.workflow_run.html_url }}
+
+        Cần sửa rồi push lại; mỗi lần push mới sẽ chạy lại CI và gửi lại mail
+        giai đoạn 2.
+
+        -- Kotoba CI
+
+  stage-3-closed:
+    name: Stage 3, pull request closed
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.action == 'closed'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    uses: ./.github/workflows/notify-mail.yml
+    secrets: inherit
+    with:
+      stage: '3'
+      subject: >-
+        [Kotoba][Giai doan 3] PR #${{ github.event.pull_request.number }}
+        ${{ github.event.pull_request.merged && 'da MERGE' || 'da dong' }}:
+        ${{ github.event.pull_request.title }}
+      body: |
+        GIAI ĐOẠN 3 — Pull request đã kết thúc
+
+        PR:        #${{ github.event.pull_request.number }} — ${{ github.event.pull_request.title }}
+        Trạng thái: ${{ github.event.pull_request.merged && 'đã merge vào main' || 'đã đóng, không merge' }}
+        Tác giả:   ${{ github.event.pull_request.user.login }}
+        Nhánh:     ${{ github.event.pull_request.head.ref }} -> ${{ github.event.pull_request.base.ref }}
+        Merge bởi: ${{ github.event.pull_request.merged_by.login }}
+
+        Xem PR:    ${{ github.event.pull_request.html_url }}
+
+        -- Kotoba CI

@@ -1,0 +1,137 @@
+name: Notification mail
+
+# Reusable mail sender behind the pull request stage notifications.
+#
+# Recipients come from the MAIL_TO secret. Every address listed in the
+# MAIL_EXCLUDE repository variable is removed before anything is sent, so an
+# address that must never receive these mails stays out even if someone adds
+# it to MAIL_TO by mistake. SMTP is spoken directly with curl, so no
+# third-party action ever sees the mailbox credentials.
+
+on:
+  workflow_call:
+    inputs:
+      stage:
+        description: Label of the stage being reported.
+        required: true
+        type: string
+      subject:
+        description: Mail subject line.
+        required: true
+        type: string
+      body:
+        description: Plain text mail body.
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  send:
+    name: Send stage mail
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Resolve the recipients and drop every excluded address
+        id: recipients
+        env:
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          MAIL_EXCLUDE: ${{ vars.MAIL_EXCLUDE }}
+        run: |
+          set -euo pipefail
+          to_list=$(printf '%s' "${MAIL_TO:-}" | tr ',;' '\n' | tr -d '[:blank:]' | sed '/^$/d')
+          exclude_list=$(printf '%s' "${MAIL_EXCLUDE:-}" | tr ',;' '\n' | tr -d '[:blank:]' | sed '/^$/d')
+          recipients=''
+          kept=0
+          dropped=0
+          while IFS= read -r address; do
+            [ -n "$address" ] || continue
+            excluded='no'
+            while IFS= read -r forbidden; do
+              [ -n "$forbidden" ] || continue
+              if [ "${address,,}" = "${forbidden,,}" ]; then
+                excluded='yes'
+              fi
+            done <<< "$exclude_list"
+            if [ "$excluded" = 'yes' ]; then
+              dropped=$((dropped + 1))
+              continue
+            fi
+            recipients="${recipients:+$recipients,}$address"
+            kept=$((kept + 1))
+          done <<< "$to_list"
+          echo "list=$recipients" >> "$GITHUB_OUTPUT"
+          echo "Recipients kept: $kept, excluded by MAIL_EXCLUDE: $dropped"
+
+      - name: Send the stage mail over SMTP
+        if: steps.recipients.outputs.list != ''
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          RECIPIENTS: ${{ steps.recipients.outputs.list }}
+          STAGE: ${{ inputs.stage }}
+          SUBJECT: ${{ inputs.subject }}
+          BODY: ${{ inputs.body }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SMTP_HOST:-}" ] || [ -z "${SMTP_USERNAME:-}" ] || [ -z "${SMTP_PASSWORD:-}" ]; then
+            {
+              echo "### Stage $STAGE mail skipped"
+              echo
+              echo 'SMTP_HOST, SMTP_USERNAME or SMTP_PASSWORD is not configured for'
+              echo 'this repository, so no mail could be sent.'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          sender="${MAIL_FROM:-$SMTP_USERNAME}"
+          port="${SMTP_PORT:-465}"
+          if [ "$port" = '465' ]; then
+            url="smtps://$SMTP_HOST:$port"
+          else
+            url="smtp://$SMTP_HOST:$port"
+          fi
+          {
+            printf 'From: Kotoba CI <%s>\r\n' "$sender"
+            printf 'To: %s\r\n' "$RECIPIENTS"
+            printf 'Subject: =?UTF-8?B?%s?=\r\n' "$(printf '%s' "$SUBJECT" | base64 -w 0)"
+            printf 'MIME-Version: 1.0\r\n'
+            printf 'Content-Type: text/plain; charset=UTF-8\r\n'
+            printf 'Content-Transfer-Encoding: base64\r\n'
+            printf '\r\n'
+            printf '%s\n' "$BODY" | base64 -w 76
+          } > mail.eml
+          umask 077
+          printf 'machine %s login %s password %s\n' "$SMTP_HOST" "$SMTP_USERNAME" "$SMTP_PASSWORD" > .netrc
+          recipient_args=()
+          IFS=',' read -r -a addresses <<< "$RECIPIENTS"
+          for address in "${addresses[@]}"; do
+            [ -n "$address" ] || continue
+            recipient_args+=(--mail-rcpt "$address")
+          done
+          curl --silent --show-error --fail --ssl-reqd \
+            --url "$url" \
+            --netrc-file .netrc \
+            --mail-from "$sender" \
+            "${recipient_args[@]}" \
+            --upload-file mail.eml
+          rm -f .netrc mail.eml
+          {
+            echo "### Stage $STAGE mail sent"
+            echo
+            echo 'The notification was accepted by the SMTP server.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Record that no recipient was left
+        if: steps.recipients.outputs.list == ''
+        env:
+          STAGE: ${{ inputs.stage }}
+        run: |
+          {
+            echo "### Stage $STAGE mail skipped"
+            echo
+            echo 'No recipient remained after the exclusion list was applied, or'
+            echo 'the MAIL_TO secret is not configured.'
+          } >> "$GITHUB_STEP_SUMMARY"
