@@ -1,6 +1,6 @@
 # Kotoba — backlog triển khai 8 tuần
 
-Trạng thái ngày 2026-12-10: **KOT-01–13 Done; KOT-14–34 Todo; tuần 1–3 Done theo gate local**. Lesson 1 dev/course Published 47 từ/5 grammar/6 ví dụ grammar đã đối chiếu PDF; Moderator xuất bản và Learner đọc/ruby/kana/fallback/Draft protection đạt. KOT-13 gate dev + Chrome cách ly 1/1 passed, FE lint/syntax đạt; baseline KOT-12 32 unit/190 integration/37 UI cases không chạy lại toàn bộ ở KOT-13. Branch `codex/kot-13-lesson-one` nối KOT-12, chưa merge main. Xem [gate tuần 3](lesson-one-acceptance.md), [progress.md](progress.md); CI GitHub xem riêng.
+Trạng thái ngày 2026-12-10: **KOT-01–13 Done; KOT-14–34 Todo; tuần 1–3 Done theo gate local**. Lesson 1 dev/course Published 47 từ/5 grammar/6 ví dụ grammar đã đối chiếu PDF; Moderator xuất bản và Learner đọc/ruby/kana/fallback/Draft protection đạt. KOT-13 gate dev + Chrome cách ly 1/1 passed, FE lint/syntax đạt; baseline KOT-12 32 unit/190 integration/37 UI cases không chạy lại toàn bộ ở KOT-13. Toàn bộ KOT-12/13 và follow-up UI đã merge vào main theo yêu cầu ngày 2026-12-10; xem progress.md và GitHub Actions theo HEAD. Xem [gate tuần 3](lesson-one-acceptance.md), [progress.md](progress.md); CI GitHub xem riêng.
 
 Nguồn phạm vi: [architecture.md](architecture.md), [database-design.md](database-design.md), [kotoba.dbml](kotoba.dbml).
 
