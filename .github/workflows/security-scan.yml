@@ -1,0 +1,399 @@
+name: Continuous security scan
+
+# Code scanning only tells you about the code that was scanned, so this workflow
+# is deliberately not pull-request-only: a dependency that becomes vulnerable
+# days after a branch merged is invisible until something re-scans the committed
+# tree. The schedule is what turns these scanners into continuous monitoring,
+# and the push/pull_request triggers keep the same findings in front of the
+# author while the change is still cheap to fix.
+on:
+  schedule:
+    # Every six hours. GitHub queues the whole platform's cron jobs on the hour,
+    # which delays or drops scheduled runs, so this fires at :23 past instead.
+    - cron: '23 */6 * * *'
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-scan-${{ github.ref }}
+  # Not cancel-in-progress: a scanner that is interrupted part way through
+  # uploads nothing, and GitHub then keeps serving the previous SARIF for that
+  # category. Stale "no alerts" is worse than a duplicated run, so queued runs
+  # are allowed to finish.
+  cancel-in-progress: false
+
+jobs:
+  osv-scanner:
+    name: OSV-Scanner dependency vulnerabilities
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      # github/codeql-action/upload-sarif reads the workflow run it is called
+      # from, which needs actions: read on a private-by-default token.
+      actions: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # Nothing here pushes, so the checkout credentials would only sit in
+          # .git/config for the rest of the job.
+          persist-credentials: false
+      - name: Scan every manifest in the repository against the OSV database
+        id: scan
+        # osv-scanner exits non-zero both for "vulnerabilities found" and for
+        # "the scan broke", so the exit code alone cannot gate the job. The
+        # reporter step below owns the gating decision instead.
+        continue-on-error: true
+        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        env:
+          GOTOOLCHAIN: auto
+        with:
+          scan-args: |-
+            --output=osv-results.json
+            --format=json
+            --recursive
+            ./
+      - name: Fail when the scan itself did not complete
+        if: steps.scan.outcome == 'failure'
+        env:
+          OSV_RESULTS: osv-results.json
+        run: |
+          set -euo pipefail
+          # A broken scan writes no results, and the reporter reads a missing
+          # results file as "nothing found" and exits 0. Without this check a
+          # crashed scanner would show up as a green security check.
+          if [ ! -s "$OSV_RESULTS" ]; then
+            echo "::error::OSV-Scanner exited non-zero without writing $OSV_RESULTS. Failing instead of reporting a clean scan; see the scan step log." >&2
+            exit 1
+          fi
+      - name: Convert the findings to SARIF and decide the gate
+        uses: google/osv-scanner-action/osv-reporter-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        with:
+          # On push and schedule a vulnerable dependency on main is a real
+          # regression and fails the run. On a pull request the finding is
+          # reported in the Security tab and as a check annotation instead, so
+          # an advisory published against an unrelated dependency cannot block
+          # an unrelated review.
+          scan-args: |-
+            --output=osv-results.sarif
+            --new=osv-results.json
+            --gh-annotations=false
+            --fail-on-vuln=${{ github.event_name == 'push' || github.event_name == 'schedule' }}
+      - name: Upload the OSV-Scanner SARIF
+        # always(), so the findings are recorded even though the step above
+        # failed the job on them. hashFiles guards the case where the scan died
+        # before writing anything, which would otherwise add a second,
+        # misleading failure.
+        if: always() && hashFiles('osv-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        with:
+          sarif_file: osv-results.sarif
+          category: osv-scanner
+
+  trivy-filesystem:
+    name: Trivy dependencies, misconfiguration and secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Report every severity to code scanning
+        # severity is left at the action default here. For SARIF output the
+        # action clears the severity filter unless limit-severities-for-sarif is
+        # set, so the Security tab gets the complete picture, including the low
+        # and medium findings that are context for the gate below.
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          format: sarif
+          output: trivy-results.sarif
+          exit-code: '0'
+          # .cache is where this action keeps the Trivy database it just
+          # downloaded, so scanning it would only scan Trivy's own data.
+          skip-dirs: .cache,frontend/node_modules
+          hide-progress: 'true'
+      - name: Upload the Trivy SARIF
+        if: always() && hashFiles('trivy-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        with:
+          sarif_file: trivy-results.sarif
+          category: trivy-filesystem
+      - name: Fail on high and critical findings
+        # A second pass rather than a severity filter on the first one, so the
+        # SARIF above stays complete while only the severities worth waking
+        # someone up for break the build. Trivy is already installed and cached
+        # by the step above.
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          skip-dirs: .cache,frontend/node_modules
+          hide-progress: 'true'
+          skip-setup-trivy: 'true'
+
+  gitleaks:
+    name: Gitleaks full history secret scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      # Reading the commit list of the pull request being scanned.
+      pull-requests: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          # The whole history, because a secret that was committed and then
+          # deleted is still in the pack files and still has to be rotated. The
+          # TruffleHog job in pr-checks.yml only sees the pull request range, so
+          # this scheduled full-history pass is what covers everything before it.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan the repository history for secrets
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # No GITLEAKS_LICENSE: the action only demands a key for repositories
+          # owned by an organisation account, and this repository belongs to a
+          # personal account.
+          #
+          # Pinned so a new rule set arrives as a deliberate bump rather than
+          # silently changing what the scheduled scan reports.
+          GITLEAKS_VERSION: 8.30.1
+          # Review comments would need pull-requests: write, and every finding
+          # is already in the Security tab and the job summary.
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+          # The action's own artifact upload uploads the SARIF from the wrong
+          # root directory; the SARIF goes to code scanning in the next step.
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
+      - name: Upload the Gitleaks SARIF
+        # The step above exits non-zero on a leak, which is the gate; the SARIF
+        # still has to reach code scanning so the finding is triageable.
+        if: always() && hashFiles('results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        with:
+          sarif_file: results.sarif
+          category: gitleaks
+
+  semgrep:
+    name: Semgrep SAST second opinion
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Run Semgrep over the backend and the frontend
+        env:
+          # Digest pinned, so the rule engine cannot change under a moving tag.
+          SEMGREP_IMAGE: semgrep/semgrep@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
+        run: |
+          set -euo pipefail
+          # Explicit public rule packs rather than --config auto: auto resolves
+          # the rule set through semgrep.dev and needs a logged-in account, which
+          # a scheduled scan on a public repository must not depend on. No
+          # SEMGREP_APP_TOKEN is used or needed.
+          #
+          # CodeQL already runs on this repository; Semgrep is here as an
+          # independent engine whose pattern-based rules catch different things,
+          # so it is a second opinion rather than a replacement.
+          status=0
+          docker run --rm \
+            -v "${PWD}:/src" \
+            --workdir /src \
+            "$SEMGREP_IMAGE" \
+            semgrep scan \
+              --config p/default \
+              --config p/security-audit \
+              --config p/secrets \
+              --config p/csharp \
+              --config p/typescript \
+              --sarif \
+              --output semgrep-results.sarif \
+              --metrics off || status=$?
+          # 0 is a clean scan and 1 is "findings written". Anything above that is
+          # Semgrep itself failing, which must not be reported as a clean scan.
+          if [ "$status" -gt 1 ]; then
+            echo "::error::Semgrep exited with status $status, which means the scan failed rather than found something." >&2
+            exit "$status"
+          fi
+          echo "Semgrep finished with status $status."
+      - name: Upload the Semgrep SARIF
+        # Findings are reported, not gated. Semgrep's broad packs have a higher
+        # false positive rate than CodeQL's, and a new upstream rule landing in
+        # p/default would otherwise turn every scheduled run red on code nobody
+        # touched. Triage happens in the Security tab; only Semgrep crashing
+        # (handled above) fails this job.
+        if: always() && hashFiles('semgrep-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        with:
+          sarif_file: semgrep-results.sarif
+          category: semgrep
+
+  sbom:
+    name: CycloneDX software bill of materials
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+      # The CycloneDX tool multi-targets older runtimes; roll forward so it runs
+      # on whichever .NET the SDK above installed.
+      DOTNET_ROLL_FORWARD: LatestMajor
+      # Exact versions, because an SBOM is only useful if you can say which
+      # generator produced it.
+      CYCLONEDX_DOTNET_VERSION: 6.3.2
+      CYCLONEDX_NPM_VERSION: 7.0.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Backend bill of materials
+        run: |
+          set -euo pipefail
+          # The scanners above answer "is anything vulnerable today". The SBOM
+          # answers "does release X contain package Y", which is the question
+          # that actually gets asked when the next advisory lands, and it cannot
+          # be answered retroactively unless the inventory was captured here.
+          mkdir -p sbom
+          dotnet tool install --global CycloneDX --version "$CYCLONEDX_DOTNET_VERSION"
+          "$HOME/.dotnet/tools/dotnet-CycloneDX" backend/Kotoba.slnx \
+            --output sbom \
+            --filename kotoba-backend.cdx.json \
+            --output-format Json
+      - name: Frontend bill of materials
+        working-directory: frontend
+        run: |
+          set -euo pipefail
+          # npm ci first, so the SBOM records the resolved tree rather than only
+          # what the lock file happens to name.
+          npm ci
+          npx --yes "@cyclonedx/cyclonedx-npm@${CYCLONEDX_NPM_VERSION}" \
+            --output-format JSON \
+            --output-file ../sbom/kotoba-frontend.cdx.json
+      - name: Upload both bills of materials
+        if: always() && hashFiles('sbom/*.cdx.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kotoba-sbom-${{ github.sha }}
+          path: sbom/*.cdx.json
+          if-no-files-found: error
+          # Long enough to cover triage of an advisory published well after the
+          # commit, short enough not to keep inventories of every scheduled run
+          # forever.
+          retention-days: 90
+
+  scorecard:
+    name: OpenSSF Scorecard supply-chain posture
+    # Scorecard grades the repository itself (branch protection, pinned actions,
+    # token permissions, dangerous workflow patterns), which needs repository
+    # level tokens and the default branch. A pull request run would neither have
+    # the token nor describe the repository's real posture, so it is skipped.
+    if: github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+      # The OIDC token is how Scorecard publishes to the public OpenSSF API
+      # without a personal access token.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Grade the repository's supply-chain posture
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: scorecard-results.sarif
+          results_format: sarif
+          # Allowed because this repository is public: the score feeds the public
+          # OpenSSF dashboard and the badge, which is also what lets anyone
+          # depending on this code see the same grade.
+          publish_results: true
+      - name: Upload the Scorecard SARIF
+        if: always() && hashFiles('scorecard-results.sarif') != ''
+        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        with:
+          sarif_file: scorecard-results.sarif
+          category: scorecard
+
+  security-scan-summary:
+    name: Security scan summary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: always()
+    needs: [osv-scanner, trivy-filesystem, gitleaks, semgrep, sbom, scorecard]
+    # No checkout and no uploads, so this job needs no token at all.
+    permissions: {}
+    steps:
+      - name: Write the scanner status table
+        env:
+          OSV_RESULT: ${{ needs.osv-scanner.result }}
+          TRIVY_RESULT: ${{ needs.trivy-filesystem.result }}
+          GITLEAKS_RESULT: ${{ needs.gitleaks.result }}
+          SEMGREP_RESULT: ${{ needs.semgrep.result }}
+          SBOM_RESULT: ${{ needs.sbom.result }}
+          SCORECARD_RESULT: ${{ needs.scorecard.result }}
+        run: |
+          set -euo pipefail
+          # One table, because six separate check names tell you nothing about
+          # which layer of the scan actually broke.
+          {
+            echo '### Continuous security scan'
+            echo
+            echo '| Scanner | Covers | Behaviour on findings | Result |'
+            echo '| --- | --- | --- | --- |'
+            echo "| OSV-Scanner | npm, NuGet and Python manifests against the OSV advisory database | fails on push and schedule, reports on pull requests | ${OSV_RESULT} |"
+            echo "| Trivy filesystem | dependency advisories plus misconfiguration and secret patterns in config files | fails on HIGH and CRITICAL, reports every severity | ${TRIVY_RESULT} |"
+            echo "| Gitleaks | secrets across the entire git history | fails on any leak | ${GITLEAKS_RESULT} |"
+            echo "| Semgrep | C# and TypeScript SAST next to CodeQL | reports only, fails solely if Semgrep itself errors | ${SEMGREP_RESULT} |"
+            echo "| CycloneDX SBOM | inventory of both stacks for later advisory triage | fails only if the inventory cannot be produced | ${SBOM_RESULT} |"
+            echo "| OpenSSF Scorecard | this repository's own supply-chain posture | reports only, skipped on pull requests | ${SCORECARD_RESULT} |"
+            echo
+            echo 'Findings are in the repository Security tab under the matching code scanning tool.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Fail when a scanner did not succeed
+        # skipped is not a failure: the Scorecard job is skipped by design on
+        # every pull request.
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          set -euo pipefail
+          echo "One or more security scanners failed or were cancelled. See the summary table above." >&2
+          exit 1
+      - name: All security scanners succeeded
+        run: echo "Dependency, filesystem, secret, SAST, SBOM and posture scans all completed."
