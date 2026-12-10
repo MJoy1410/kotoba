@@ -137,3 +137,47 @@ jobs:
         Xem PR:    ${{ github.event.pull_request.html_url }}
 
         -- Kotoba CI
+
+  always-notify-teammate:
+    name: Always notify the teammate through GitHub
+    # Second delivery path, independent of SMTP: a review request makes GitHub
+    # mail the teammate from its own servers, so a new pull request reaches
+    # them even while the SMTP secrets are still missing. The login comes from
+    # the REVIEW_NOTIFY_LOGIN repository variable.
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.action != 'closed'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Request a review from the teammate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          REVIEWER: ${{ vars.REVIEW_NOTIFY_LOGIN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${REVIEWER:-}" ]; then
+            echo "::warning title=No reviewer configured::Set the REVIEW_NOTIFY_LOGIN repository variable to the login that should be notified."
+            exit 0
+          fi
+          if [ "${PR_AUTHOR,,}" = "${REVIEWER,,}" ]; then
+            echo 'The teammate opened this pull request, so GitHub cannot request their own review.'
+            exit 0
+          fi
+          requested=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER/requested_reviewers" \
+            --jq '[.users[].login] | join(" ")')
+          for login in $requested; do
+            if [ "${login,,}" = "${REVIEWER,,}" ]; then
+              echo 'A review is already requested from the teammate, who has been mailed by GitHub.'
+              exit 0
+            fi
+          done
+          gh api --method POST "repos/$REPOSITORY/pulls/$PR_NUMBER/requested_reviewers" \
+            --raw-field "reviewers[]=$REVIEWER" > /dev/null
+          echo 'Review requested, so GitHub has mailed the teammate.'
