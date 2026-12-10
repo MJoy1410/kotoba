@@ -39,7 +39,10 @@ jobs:
             chore
             revert
           requireScope: false
-          subjectPattern: ^(?![A-Z])[^.]+[^. ]$
+          # Only a leading capital and a trailing period are rejected. Periods
+          # inside the subject are allowed, so dependency bump titles such as
+          # "bump oxlint from 1.96.0 to 1.97.0" are valid.
+          subjectPattern: ^(?![A-Z]).*[^. ]$
           subjectPatternError: >-
             The pull request subject "{subject}" must start with a lowercase
             letter and must not end with a period.
