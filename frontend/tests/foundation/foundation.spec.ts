@@ -288,6 +288,7 @@ for (const role of ['Learner', 'Moderator'] as const) {
     await noOverflow(page)
     await accessible(page)
     await page.getByRole('button', { name: 'Mở menu', exact: true }).click()
+    await page.locator('.account-dropdown > summary').click()
     await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click()
     await expect(
       page.getByRole('heading', { name: 'Chào bạn, lại gặp rồi!' }),

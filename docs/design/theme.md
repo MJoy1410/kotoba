@@ -64,3 +64,6 @@ Sau tự review ảnh, sửa hero từ overflow hidden sang clip để focus/ani
 
 
 Điều chỉnh tiếp theo theo ảnh phản hồi: bỏ giới hạn 1540px của learner shell để trải hết viewport, giữ gutter nội bộ 22–40px. Hiệu ứng chuyển thành nút icon nguồn 44px ở góc phải banner; tooltip/aria-pressed mô tả bật/tắt và tôn trọng reduced-motion. Tài khoản/đăng xuất chuyển khỏi sidebar/profile footer lên dropdown avatar/tên/chevron góc phải toolbar. Dropdown đóng khi Escape, click ngoài, focus rời hoặc đổi route; không thêm thông báo/theme mode từ ảnh tham khảo ngoài ba yêu cầu. Mobile giữ avatar gọn và menu điều hướng riêng.
+
+
+Khu Admin/Moderator đã được yêu cầu đồng bộ UI/UX sau learner. Dùng cùng shell full-width, sidebar và account dropdown; nội dung quản trị giảm cảnh trang trí, ưu tiên thao tác, badge trạng thái, nhóm search/reload, card/library và form dài có nút lưu dễ tìm. Không áp dụng cảnh Shiba chuyển động trong vùng biên tập văn bản. Xem design-system.md phần Admin/Moderator workspace; đây là implementation để review, không tự đánh dấu người dùng đã duyệt thiết kế.

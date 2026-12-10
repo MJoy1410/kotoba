@@ -52,15 +52,14 @@ export function CurriculumAdminPage() {
   }
   function destination(row: ContentRow) { return course ? `admin/courses/${row.id}` : `admin/lessons/${row.id}` }
   return <section className="curriculum" aria-labelledby="curriculum-title">
-    {!course && <Link className="text-link" to="/admin/courses">Về danh sách khóa học</Link>}
-    <Link className="text-link vocabulary-library-link" to="/admin/vocabulary">Thư viện từ vựng</Link>
+    <nav className="editorial-breadcrumb" aria-label="Đường dẫn biên soạn">{!course && <Link className="text-link" to="/admin/courses">Về danh sách khóa học</Link>}<Link className="text-link vocabulary-library-link" to="/admin/vocabulary">Thư viện từ vựng</Link></nav>
     <div className="content-heading"><div><h1 id="curriculum-title">{course ? 'Khóa học' : parent?.title ?? 'Biên soạn bài học'}</h1>
       <p>{course ? 'Sắp xếp khóa học và mở từng bài để biên soạn.' : 'Chuẩn bị bản nháp rồi xuất bản bài học cho học viên.'}</p></div>
       {(admin || !course) && <Button variant="primary" disabled={busy || needsReload || !!error || !!parent?.archivedAt} onClick={() => setEditor({ row: null })}>{course ? 'Tạo khóa học' : 'Tạo bài học'}</Button>}
     </div>
     {parent && <p className="content-parent-state">Khóa học: {parent.archivedAt ? 'Đã lưu trữ' : parent.status === 'Published' ? 'Đã xuất bản' : 'Bản nháp — cần Admin xuất bản khóa học trước khi xuất bản bài.'}</p>}
-    <form className="content-search" onSubmit={search}><div className="field"><label htmlFor="content-query">Tìm theo tiêu đề hoặc đường dẫn</label><input id="content-query" name="query" type="search" maxLength={100} defaultValue={query} key={query} /></div><Button type="submit" disabled={busy}>Tìm kiếm</Button></form>
-    <Button onClick={() => { setEditor(null); setReload(x => x + 1) }} disabled={busy}>Tải lại danh sách</Button>
+    <form className="content-search" onSubmit={search}><div className="field"><label htmlFor="content-query">Tìm theo tiêu đề hoặc đường dẫn</label><input id="content-query" name="query" type="search" maxLength={100} defaultValue={query} key={query} autoComplete="off" placeholder={course ? 'Ví dụ: Tiếng Nhật N5…' : 'Ví dụ: Bài 1…'} /></div><Button type="submit" variant="secondary" disabled={busy}>Tìm kiếm</Button><Button onClick={() => { setEditor(null); setReload(x => x + 1) }} disabled={busy}>Tải lại danh sách</Button></form>
+    {data && <p className="editorial-result-count" role="status">{data.total} {course ? 'khóa học' : 'bài học'}{query ? ` khớp với “${query}”` : ''}<span>Nháp để biên soạn · Xuất bản để học viên truy cập</span></p>}
     {notice && <Feedback>{notice}</Feedback>}
     {needsReload && <Feedback kind="error">Hãy đóng hộp chỉnh sửa và tải lại danh sách trước khi thao tác tiếp.</Feedback>}
     {busy && <LoadingState>Đang tải {course ? 'khóa học' : 'bài học'}…</LoadingState>}

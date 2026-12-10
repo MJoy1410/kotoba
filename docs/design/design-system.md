@@ -108,3 +108,14 @@ Motion CSS chỉ transform/opacity, finite và theo thao tác; setting data-moti
 
 
 Theo phản hồi wide-screen: learner shell width 100%, không max-width/auto margin hai bên. AccountDropdown dùng native details/summary + link/button, có đóng ngoài/Escape/focus-out, không giả role menu/select cho điều hướng. Avatar/tên + chevron ở toolbar trên cùng; sidebar không lặp account/logout/profile. MotionToggle lấy context MemberLayout qua LearningBoundary/Outlet, chỉ icon 44px trong hero với aria-label/title/pressed, không còn nút text ở toolbar. Kiểm 1920px và mobile, kích thước shell bám viewport, dropdown keyboard/outside/logout, motion/fallback còn nguyên.
+
+
+## Admin/Moderator workspace — 2026-12-10
+
+Theo yêu cầu sửa UI/UX khu quản trị, mọi route member nay dùng cùng shell full-width/sidebar/dropdown tài khoản. Route `/admin/*` dùng biến thể editorial, nền sage/paper nhẹ và trạng thái/toolbar đậm rõ; không còn hai cụm navigation chồng nhau hoặc Moderator bị thiếu sidebar. Điều hướng Quản lý tài khoản chỉ có khi Admin/users.manage; mục Khóa học/bài học và Thư viện từ theo content.draft.write. Vai trò ở toolbar phản ánh quyền hiện có, không phải bộ chọn nâng quyền.
+
+Curriculum/library có breadcrumb riêng, heading + CTA tạo, search/reload trong cùng toolbar, total từ API, thẻ nội dung và badge Draft/Published có chữ. Không thêm thống kê tổng Published giả, filter không có backend hoặc workflow duyệt Moderator mới. Library dạng hai cột khi rộng/một cột khi hẹp. Lesson editor có trạng thái và số từ/grammar thực, link nhảy giữa hai mục; các nút sửa vẫn theo editable/blocked như trước.
+
+Form metadata/từ/grammar/annotation có bề mặt phân đoạn rõ, ruby preview, title và footer Đóng/Lưu sticky trong dialog để form dài dùng được trên mobile; scroll-padding giữ focus ngoài vùng bị che. Giữ native dialog, Escape/focus restore và logic busy/stale/uncertain không retry mutation. Không thay request/response, validation, quyền API hoặc schema. Người dùng tiếp tục sửa dữ liệu thật qua API hiện có.
+
+Các component: MemberLayout, MemberNavigation, editorial-shell.css; pages CurriculumAdminPage/VocabularyAdminPage/LessonContentAdminPage và dialogs ContentEditor/MutationDialog. Hướng FE theo bốn skill đã chốt; đã review bằng ảnh desktop/mobile, axe và checks bàn phím ngoài axe. Chi tiết checks cuối buổi ghi tại progress.md.

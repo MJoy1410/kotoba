@@ -72,7 +72,7 @@ export function ContentEditor({ row, course, endpoint, action, onClose, onSaved,
           {fields[course ? 'description' : 'summary'] && <p id="description-error" className="field-error">{fields[course ? 'description' : 'summary']}</p>}
         </div>
       </fieldset>}
-      <div className="content-actions"><Button type="button" onClick={onClose} disabled={busy}>Đóng</Button><Button type="submit" variant="primary" busy={busy} disabled={busy || blocked}>{label}</Button></div>
+      <div className="content-actions editor-dialog-footer"><Button type="button" onClick={onClose} disabled={busy}>Đóng</Button><Button type="submit" variant="primary" busy={busy} disabled={busy || blocked}>{label}</Button></div>
     </form>
   </dialog>
 }

@@ -7,15 +7,11 @@ import { StudyIcon } from './StudyIcon'
 export function MemberNavigation({
   admin,
   editorial,
-  busy,
-  onLogout,
-  playful = false,
+  workspace = false,
 }: {
   admin: boolean
   editorial: boolean
-  busy: boolean
-  onLogout: () => void
-  playful?: boolean
+  workspace?: boolean
 }) {
   const { pathname, hash } = useLocation()
   const [open, setOpen] = useState(false)
@@ -53,10 +49,15 @@ export function MemberNavigation({
       </Button>
       <nav
         id="member-navigation"
-        aria-label="Điều hướng chính"
+        aria-label={workspace ? 'Điều hướng quản trị' : 'Điều hướng chính'}
         className={open ? 'navigation-open' : ''}
       >
-        {playful ? <>
+        {workspace ? <>
+          <span className="workspace-nav-label">Biên soạn & quản lý</span>
+          {admin && <NavLink to="/admin/users"><StudyIcon name="user" />Quản lý tài khoản</NavLink>}
+          {editorial && <><Link to="/admin/courses" aria-current={pathname.startsWith('/admin/courses') || pathname.startsWith('/admin/lessons') ? 'page' : undefined}><StudyIcon name="book" />Khóa học và bài học</Link><NavLink to="/admin/vocabulary"><StudyIcon name="kanji" />Thư viện từ vựng</NavLink></>}
+          <Link className="workspace-back" to="/learn"><StudyIcon name="home" />Về góc học tập</Link>
+        </> : <>
           <Link to="/learn" aria-current={pathname === '/learn' && !hash ? 'page' : undefined}><StudyIcon name="home" />Góc học tập</Link>
           <Link to="/learn#courses" aria-current={pathname.startsWith('/learn/') || hash === '#courses' ? 'page' : undefined}><StudyIcon name="book" />Bài học</Link>
           <div className="study-coming" aria-label="Các mục sắp có">
@@ -65,15 +66,11 @@ export function MemberNavigation({
             <span aria-disabled="true"><StudyIcon name="listen" />Luyện nghe <small>Sắp có</small></span>
             <span aria-disabled="true"><StudyIcon name="spark" />Trợ lý AI <small>Sắp có</small></span>
           </div>
-        </> : <NavLink to="/learn">Góc học tập</NavLink>}
-        {!playful && <NavLink to="/account">Tài khoản</NavLink>}
-        {admin && <NavLink to="/admin/users">{playful && <StudyIcon name="user" />}Quản lý tài khoản</NavLink>}
-        {editorial && <NavLink to="/admin/courses">{playful && <StudyIcon name="edit" />}Biên soạn nội dung</NavLink>}
-        {!playful && <Button className="logout-button" onClick={onLogout} busy={busy}>
-          {playful && <StudyIcon name="logout" />}{busy ? 'Đang đăng xuất…' : 'Đăng xuất'}
-        </Button>}
+          {admin && <NavLink to="/admin/users"><StudyIcon name="user" />Quản lý tài khoản</NavLink>}
+          {editorial && <NavLink to="/admin/courses"><StudyIcon name="edit" />Biên soạn nội dung</NavLink>}
+        </>}
       </nav>
-      {playful && <div className="study-sidebar-note"><div className="sidebar-fuji" aria-hidden="true" /><p lang="ja">一歩ずつ。</p><p>Từng chút một,<br />tiếng Nhật gần hơn.</p></div>}
+      <div className="study-sidebar-note"><div className="sidebar-fuji" aria-hidden="true" /><p lang="ja">一歩ずつ。</p><p>{workspace ? <>Chăm chút từng bài,<br />gửi thêm một điều hay.</> : <>Từng chút một,<br />tiếng Nhật gần hơn.</>}</p></div>
     </header>
   )
 }

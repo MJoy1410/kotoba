@@ -36,7 +36,7 @@ export function MutationDialog({ title, saveLabel = 'Lưu nội dung', children,
       <h2 id="lesson-editor-heading">{title}</h2>
       {error && <Feedback ref={alert} kind="error" focusable>{error}</Feedback>}
       <fieldset disabled={busy || blocked}>{children}</fieldset>
-      <div className="content-actions"><Button type="button" disabled={busy} onClick={onClose}>Đóng</Button><Button type="submit" variant="primary" busy={busy} disabled={busy || blocked}>{saveLabel}</Button></div>
+      <div className="content-actions editor-dialog-footer"><Button type="button" disabled={busy} onClick={onClose}>Đóng</Button><Button type="submit" variant="primary" busy={busy} disabled={busy || blocked}>{saveLabel}</Button></div>
     </form>
   </dialog>
 }

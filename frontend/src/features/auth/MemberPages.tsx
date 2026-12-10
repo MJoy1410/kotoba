@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import { authSession } from './auth-session'
 import { MemberNavigation } from '../../shared/layout/MemberNavigation'
 import { Button } from '../../shared/ui/Button'
@@ -9,16 +9,16 @@ import { AuthError } from './types'
 import { useAuth } from './use-auth'
 import { useReducedMotion } from 'motion/react'
 import { AccountDropdown } from '../../shared/layout/AccountDropdown'
+import '../../shared/layout/editorial-shell.css'
 
 export function MemberLayout() {
   const { user, message } = useAuth()
   const { pathname } = useLocation()
-  const playful = !pathname.startsWith('/admin/')
+  const editorial = pathname.startsWith('/admin/')
   const reduced = useReducedMotion()
   const [effects, setEffects] = useState(true)
   const canAdmin =
     !!user?.roles.includes('Admin') && user.permissions.includes('users.manage')
-  const inAdmin = canAdmin && pathname.startsWith('/admin/')
   const [busy, setBusy] = useState(false)
   async function logout() {
     setBusy(true)
@@ -31,29 +31,16 @@ export function MemberLayout() {
     }
   }
   return (
-    <div className={`member-layout ${playful ? 'is-playful' : ''}`} data-motion={effects && !reduced ? 'on' : 'off'}>
+    <div className={`member-layout is-playful ${editorial ? 'is-editorial' : ''}`} data-motion={effects && !reduced ? 'on' : 'off'}>
       <MemberNavigation
         key={pathname}
         admin={canAdmin}
         editorial={!!user?.permissions.includes('content.draft.write')}
-        busy={busy}
-        onLogout={logout}
-        playful={playful}
+        workspace={editorial}
       />
-      <div className={`member-body ${inAdmin ? 'is-admin' : ''}`}>
-        {inAdmin && (
-          <aside className="admin-sidebar">
-            <p>Quản trị Kotoba</p>
-            <nav aria-label="Điều hướng quản trị">
-              <NavLink to="/admin/users">Tài khoản người dùng</NavLink>
-              {user?.permissions.includes('content.draft.write') && <NavLink to="/admin/courses">Khóa học và bài học</NavLink>}
-              {user?.permissions.includes('content.draft.write') && <NavLink to="/admin/vocabulary">Thư viện từ vựng</NavLink>}
-              <Link to="/learn">Về góc học tập</Link>
-            </nav>
-          </aside>
-        )}
+      <div className="member-body">
         <main id="main" tabIndex={-1} className="member-main">
-          {playful && <div className="study-toolbar"><span><span className="study-sun" aria-hidden="true" />{pathname === '/account' ? 'Góc của bạn' : 'Hôm nay, học một điều mới.'}</span><AccountDropdown key={pathname} displayName={user?.displayName} busy={busy} onLogout={logout} /></div>}
+          <div className="study-toolbar"><span><span className="study-sun" aria-hidden="true" />{editorial ? <><span className="workspace-role">{canAdmin ? 'Admin' : user?.permissions.includes('content.draft.write') ? 'Moderator' : 'Kotoba'}</span><span className="workspace-caption">Không gian quản trị</span></> : pathname === '/account' ? 'Góc của bạn' : 'Hôm nay, học một điều mới.'}</span><AccountDropdown key={pathname} displayName={user?.displayName} busy={busy} onLogout={logout} /></div>
           {message && <Feedback>{message}</Feedback>}
           <Outlet context={{ enabled: effects && !reduced, reduced: !!reduced, toggle: () => setEffects(value => !value) }} />
         </main>

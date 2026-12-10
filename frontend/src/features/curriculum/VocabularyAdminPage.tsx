@@ -39,10 +39,10 @@ export function VocabularyAdminPage() {
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); const query = String(new FormData(event.currentTarget).get('query') ?? '').trim(); setParams(query ? { query } : {}); setReload(x => x + 1)
   }
-  return <section className="curriculum"><Link to="/admin/courses" className="text-link">Về khóa học và bài học</Link>
+  return <section className="curriculum vocabulary-workspace"><nav className="editorial-breadcrumb" aria-label="Đường dẫn biên soạn"><Link to="/admin/courses" className="text-link">Về khóa học và bài học</Link></nav>
     <div className="content-heading"><div><h1>Thư viện từ vựng</h1><p>Biên soạn một lần, liên kết cùng một từ vào nhiều bài học.</p></div><Button variant="primary" disabled={busy || blocked} onClick={() => setEditor({ entry: null })}>Thêm từ vựng</Button></div>
-    <form className="content-search" onSubmit={search}><div className="field"><label htmlFor="vocabulary-query">Tìm cách viết, kana hoặc nghĩa</label><input id="vocabulary-query" name="query" type="search" key={query} defaultValue={query} maxLength={100} /></div><Button type="submit" disabled={busy}>Tìm kiếm</Button></form>
-    <Button disabled={busy} onClick={() => { setEditor(null); setReload(x => x + 1) }}>Tải lại thư viện</Button>
+    <form className="content-search" onSubmit={search}><div className="field"><label htmlFor="vocabulary-query">Tìm cách viết, kana hoặc nghĩa</label><input id="vocabulary-query" name="query" type="search" key={query} defaultValue={query} maxLength={100} autoComplete="off" placeholder="Ví dụ: 私, わたし hoặc tôi…" /></div><Button type="submit" variant="secondary" disabled={busy}>Tìm kiếm</Button><Button disabled={busy} onClick={() => { setEditor(null); setReload(x => x + 1) }}>Tải lại thư viện</Button></form>
+    {data && <p className="editorial-result-count" role="status">{data.total} từ vựng<span>Cùng một từ có thể được dùng trong nhiều bài học</span></p>}
     {notice && <Feedback>{notice}</Feedback>}{blocked && <Feedback kind="error">Hãy đóng hộp biên soạn và tải lại thư viện trước khi sửa tiếp.</Feedback>}
     {busy ? <LoadingState /> : result.error ? <Feedback kind="error">{result.error}</Feedback> : null}
     {data && !data.items.length && <EmptyState title="Chưa có từ phù hợp">Thử từ khóa khác hoặc thêm một entry mới.</EmptyState>}

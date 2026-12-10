@@ -39,12 +39,14 @@ export function LessonContentAdminPage() {
   if (!allowed) return <section><h1>Bạn không có quyền biên soạn nội dung</h1><Link to="/learn">Về góc học tập</Link></section>
   const callbacks = { onClose: () => setEditor(null), onUncertain: () => setBlocked(true), onSaved: () => { setEditor(null); setNotice('Đã lưu nội dung bài học.'); setReload(x => x + 1) } }
   return <section className="curriculum lesson-content-admin">
-    <Link className="text-link" to={data ? `/admin/courses/${data.lesson.courseId}/lessons` : '/admin/courses'}>Về danh sách bài học</Link>
+    <nav className="editorial-breadcrumb" aria-label="Đường dẫn biên soạn"><Link className="text-link" to={data ? `/admin/courses/${data.lesson.courseId}/lessons` : '/admin/courses'}>Về danh sách bài học</Link></nav>
     <div className="content-heading"><div><h1>{data?.lesson.title ?? 'Biên soạn nội dung bài học'}</h1><p>Thư viện từ dùng chung, ví dụ và ngữ pháp của bài.</p></div><Link className="button secondary" to="/admin/vocabulary">Mở thư viện từ vựng</Link></div>
     <Button disabled={busy} onClick={() => { setEditor(null); setReload(x => x + 1) }}>Tải lại nội dung</Button>
     {notice && <Feedback>{notice}</Feedback>}{blocked && <Feedback kind="error">Cần tải lại nội dung trước khi sửa tiếp.</Feedback>}
     {busy ? <LoadingState /> : result.error ? <Feedback kind="error">{result.error}</Feedback> : null}
     {data && <>
+      <div className="editorial-lesson-strip"><span className={`content-badge ${data.lesson.status === 'Published' && !data.lesson.archivedAt ? 'is-published' : ''}`}>{data.lesson.archivedAt ? 'Đã lưu trữ' : data.lesson.status === 'Published' ? 'Đã xuất bản' : 'Bản nháp'}</span><span>{data.vocabulary.length} từ vựng</span><span>{data.grammar.length} mục ngữ pháp</span></div>
+      <nav className="editorial-section-nav" aria-label="Mục nội dung bài"><a href="#lesson-vocabulary-heading">Từ vựng trong bài <span>{data.vocabulary.length}</span></a><a href="#lesson-grammar-heading">Ngữ pháp <span>{data.grammar.length}</span></a></nav>
       {!editable && <Feedback>Bài đã xuất bản hoặc lưu trữ. Moderator chỉ sửa nội dung bài nháp.</Feedback>}
       <section aria-labelledby="lesson-vocabulary-heading"><div className="content-heading"><h2 id="lesson-vocabulary-heading">Từ vựng trong bài</h2><Button disabled={!editable || blocked} onClick={() => setEditor({ kind: 'links' })}>Chọn và sắp xếp từ</Button></div>
         {!data.vocabulary.length && <EmptyState title="Chưa gắn từ vựng">Thêm từ trong thư viện rồi chọn từ cho bài học này.</EmptyState>}
