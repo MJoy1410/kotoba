@@ -108,3 +108,18 @@ jobs:
             npm audit --audit-level=high || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  required-pr-checks:
+    name: PR checks passed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: always()
+    needs: [pr-title, dependency-review, secret-scan]
+    steps:
+      - name: Fail unless every required job succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: |
+          echo "One or more required pull request checks did not succeed." >&2
+          exit 1
+      - name: All required checks succeeded
+        run: echo "PR title, dependency review and secret scan all passed."
