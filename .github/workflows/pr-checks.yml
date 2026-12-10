@@ -1,0 +1,149 @@
+name: PR checks
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    name: Conventional Commit PR title
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Validate the pull request title
+        uses: amannn/action-semantic-pull-request@66e72920af32222769c386d81f89656ebcb6d6d5 # v6.1.4
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          types: |
+            feat
+            fix
+            docs
+            style
+            refactor
+            perf
+            test
+            build
+            ci
+            chore
+            revert
+          requireScope: false
+          subjectPattern: ^(?![A-Z])[^.]+[^. ]$
+          subjectPatternError: >-
+            The pull request subject "{subject}" must start with a lowercase
+            letter and must not end with a period.
+
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # The dependency review API answers Forbidden until the dependency graph is
+    # enabled for this repository (Settings -> Code security -> Dependency
+    # graph), which needs admin rights. Until then the review cannot gate a
+    # merge, so its outcome is recorded in the run summary instead of failing
+    # the job. Once the graph is on, drop continue-on-error from the step below
+    # and add this job back to the required-pr-checks needs list.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Block newly introduced vulnerable dependencies
+        id: review
+        continue-on-error: true
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: never
+      - name: Record the dependency review outcome
+        if: always()
+        env:
+          REVIEW_OUTCOME: ${{ steps.review.outcome }}
+        run: |
+          {
+            echo '### Dependency review'
+            echo
+            if [ "$REVIEW_OUTCOME" = 'success' ]; then
+              echo 'No new dependency with a high or critical advisory.'
+            else
+              echo 'The review did not complete. A Forbidden response means the'
+              echo 'repository dependency graph is still disabled; see the job log'
+              echo 'for the exact reason.'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+      - name: Scan the pull request range for verified secrets
+        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
+          extra_args: --only-verified
+
+  dependency-audit:
+    name: Known vulnerable dependencies (informational)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    continue-on-error: true
+    env:
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: NuGet advisory report
+        run: |
+          dotnet restore backend/Kotoba.slnx
+          {
+            echo '### NuGet packages with known advisories'
+            echo '```text'
+            dotnet list backend/Kotoba.slnx package --vulnerable --include-transitive
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: npm advisory report
+        working-directory: frontend
+        run: |
+          npm ci
+          {
+            echo '### npm packages with known advisories'
+            echo '```text'
+            npm audit --audit-level=high || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  required-pr-checks:
+    name: PR checks passed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    if: always()
+    needs: [pr-title, secret-scan]
+    steps:
+      - name: Fail unless every required job succeeded
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
+        run: |
+          echo "One or more required pull request checks did not succeed." >&2
+          exit 1
+      - name: All required checks succeeded
+        run: echo "PR title and secret scan all passed."
