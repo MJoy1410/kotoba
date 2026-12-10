@@ -39,3 +39,6 @@ Native dialog: focus khi mở, trap Tab, Escape/Đóng, trả focus về opener 
 `safeReturnTo` mở rộng allowlist UUID learner course/lesson, giữ policy auth hiện có; không thêm URL ngoài hoặc đổi backend OAuth. Snapshot gắn route/user/quyền; dialog mất context không tự mở lại từ cũ.
 
 Lesson 1 **dev vẫn Draft**, course Draft, 47 từ/5 grammar đã kiểm read-only. Learner dev có thể thấy chưa có khóa học trước gate xuất bản. KOT-13 đối chiếu nguồn/cách đọc/nghĩa/ví dụ/annotation, rà ghi chú biên soạn trước public, rồi xuất bản và kiểm learner. Không dùng publish trong DB test thay kiểm nội dung. Audio/kanji/progress/review/AI theo ticket sau; không đặt nút giả.
+
+
+Cập nhật KOT-13 ngày 2026-12-10: trạng thái Draft ở trên là mốc lịch sử KOT-12. Lesson 1/course dev đã Published sau đối chiếu nguồn và gate Moderator → Learner thật. Xem [kết quả KOT-13](lesson-one-acceptance.md).

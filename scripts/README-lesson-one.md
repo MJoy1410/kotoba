@@ -15,3 +15,8 @@ Ba canonical `.context.json` transcript được giữ dưới dạng tham chi�
 CreateOnly theo marker `[source:n5-l01-...]` ở usageNote/explanation; rerun giữ các entry/grammar đã có thay vì ghi đè chỉnh sửa tay. Đã kiểm hai lượt apply vẫn cùng lesson ID, 47 từ/5 grammar. Nếu lỗi giữa chừng, review Draft trước khi chạy lại; script không tự retry. Đây chưa là transaction toàn bộ file hoặc import preview/confirm tổng quát.
 
 Trạng thái dev sau KOT-11: lesson `ce80744e-d9a3-4088-8251-8c0b2a2de83b` vẫn Draft. Mở `/admin/lessons/ce80744e-d9a3-4088-8251-8c0b2a2de83b/content` sau đăng nhập để review. Không coi là KOT-13 Done; cần kiểm nội dung, đọc/furigana/tra từ trên màn Learner ở KOT-12–13.
+
+
+## KOT-13 — bản đã review/xuất bản
+
+Xem [gate và cách chạy](../docs/lesson-one-acceptance.md). `lesson-01.review.json` khóa SHA nguồn, giữ ghi chú sử dụng cho learner và thêm ví dụ nguồn không annotation; converter hiện tạo 6 ví dụ grammar, vẫn 47 từ/5 grammar. Tên file/template vẫn Draft, status dev quản lý riêng qua API. `apply-lesson-one-draft.mjs` chỉ tạo mới; từ chối existing reviewed lesson có nội dung để tránh duplicate sau khi bỏ marker. Bảo trì bản hiện có dùng `frontend/tests/lesson-one-dev-gate.mjs`: mặc định preflight, `--apply` rõ ràng cho cập nhật/xuất bản local. Khi Published chỉ kiểm đọc; không ghi đè live. Dev lesson/course đã Published sau gate KOT-13 ngày 2026-12-10.

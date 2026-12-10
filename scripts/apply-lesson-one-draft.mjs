@@ -29,6 +29,10 @@ try {
   let lesson = lessons.items.find(l => l.slug === prepared.lesson.slug)
   if (!lesson) lesson = await request(`admin/courses/${course.id}/lessons`, 'POST', prepared.lesson)
   if (lesson.status !== 'Draft' || lesson.archivedAt) throw new Error('Refusing to modify a published or archived lesson.')
+  if (prepared.source.editorialReview) {
+    const existing = await request(`admin/lessons/${lesson.id}/content`)
+    if (existing.vocabulary.length || existing.grammar.length) throw new Error('Reviewed lesson already has content. Use lesson-one-dev-gate.mjs preflight; source markers may have been removed. Refusing duplicate import.')
+  }
   const library = []
   for (let page = 1; ; page++) {
     const result = await request(`admin/vocabulary?pageSize=100&page=${page}`)

@@ -33,6 +33,7 @@ async function request(page, token, endpoint, method = 'GET', body) {
 }
 try {
   const admin = await login('Admin')
+  const moderator = await login('Moderator')
   stage = 'prepare isolated source lesson, not the dev database'
   let course = await request(admin.page, admin.token, '/api/admin/courses', 'POST', { ...source.course, slug: `learn-${suffix}` })
   let lesson = await request(admin.page, admin.token, `/api/admin/courses/${course.id}/lessons`, 'POST', source.lesson)
@@ -60,7 +61,7 @@ try {
   await page.goto(`${origin}/learn/lessons/${lesson.id}`)
   await expect(page.getByRole('alert')).toContainText('chưa được xuất bản')
   await expect(page.getByRole('tab')).toHaveCount(0)
-  lesson = await request(admin.page, admin.token, `/api/admin/lessons/${lesson.id}/publish`, 'POST', { version: content.lesson.version })
+  lesson = await request(moderator.page, moderator.token, `/api/admin/lessons/${lesson.id}/publish`, 'POST', { version: content.lesson.version })
   await page.getByRole('button', { name: 'Thử tải lại', exact: true }).click()
   await expect(page.getByRole('heading', { name: source.lesson.title, exact: true })).toBeVisible()
   await expect(page.getByRole('tab', { name: 'Từ vựng (47)', exact: true })).toBeVisible()
@@ -90,6 +91,9 @@ try {
   stage = 'grammar kana lookup and free lesson selection'
   await page.getByRole('tab', { name: /^Từ vựng/ }).focus(); await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('tab', { name: 'Ngữ pháp (5)', exact: true })).toHaveAttribute('aria-selected', 'true')
+  const fallback = page.locator('#lesson-grammar-panel .example-japanese').filter({ hasText: '佐藤さんは医者です。' })
+  await expect(fallback).toHaveText('佐藤さんは医者です。')
+  await expect(fallback.locator('rt, button')).toHaveCount(0)
   await page.getByRole('button', { name: 'Tra từ ベトナム', exact: true }).click()
   await expect(page.getByRole('dialog').locator('.lookup-surface')).toHaveText('ベトナム')
   await page.keyboard.press('Escape')

@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { existsSync } from 'node:fs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const relativeSource = 'resource/knowledge/JLPT-N5/lesson-01.md'
@@ -53,6 +54,19 @@ const prepared = {
   course: { slug: 'jlpt-n5', title: 'Tiếng Nhật N5', jlptLevel: 'N5', description: 'Khóa N5 — nội dung đang biên soạn từ học liệu được cung cấp.', sortOrder: 0 },
   lesson: { slug: 'bai-01-ten-cua-ban-la-gi', title: 'Bài 1: Tên của bạn là gì?', summary: 'Giới thiệu bản thân và chào hỏi cơ bản trong lần đầu gặp gỡ.', sortOrder: 1 },
   vocabulary, grammar, transcriptReferences,
+}
+const reviewPath = path.join(root, 'resource/knowledge/JLPT-N5/lesson-01.review.json')
+if (existsSync(reviewPath)) {
+  const review = JSON.parse(await readFile(reviewPath, 'utf8'))
+  if (review.sourceSha256 !== prepared.source.sha256) throw new Error('Reviewed source changed; repeat editorial review before preparing content.')
+  prepared.source.editorialReview = review
+  prepared.source.editorialNote = 'KOT-13: selected vocabulary/grammar content visually compared with PDF pages 13–20; sentence readings and annotations reviewed editorially. See lesson-01.review.json. Audio and independent human verification remain false.'
+  prepared.course.description = 'Tiếng Nhật N5: từ vựng và ngữ pháp, học tự do theo từng bài.'
+  for (const word of vocabulary) word.usageNote = review.usageNotes[word.surface] ?? null
+  const fallback = review.unannotatedExample
+  if (!source.includes(fallback.sentenceJa) || !source.includes(fallback.translationVi)) throw new Error('Reviewed fallback no longer matches source.')
+  grammar[0].examples.push({ ...fallback, sortOrder: 1, segments: [] })
+  vocabulary.find(v => v.surface === '医者').examples.push({ ...fallback, sortOrder: 0, segments: [] })
 }
 const output = path.join(root, 'resource/knowledge/JLPT-N5/lesson-01.curriculum-draft.json')
 await writeFile(output, JSON.stringify(prepared, null, 2) + '\n', 'utf8')

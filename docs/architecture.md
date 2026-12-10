@@ -2,6 +2,8 @@
 
 Trạng thái 2026-12-09: KOT-01–09 Done; Google live, React auth/phiên và quản trị tài khoản đã có. Regression 26 unit + 152 integration cases; KOT-09 bổ sung 11 UI foundation tests, shared design system/layout và workflow CI nền. Workflow mới đã lint/kiểm lệnh local, kết quả chạy GitHub được theo dõi riêng ở Actions. Xem design/design-system.md, ci.md, admin-accounts.md, auth-api.md và google-oauth.md. Các module học/quản trị nội dung bên dưới vẫn là thiết kế.
 
+KOT-12/13 đã có learner map/list/reader, furigana/tra từ và lesson 1 Published trên dev theo gate local. Xem [lesson-one-acceptance.md](lesson-one-acceptance.md); kanji/media/progress/practice/review/AI vẫn theo ticket sau.
+
 ## 1. Mục tiêu và giới hạn
 
 KOT-10 bổ sung Course/Lesson (Controllers, Application validation, EF/persistence và UI biên soạn metadata). Contract và giới hạn nằm ở [curriculum-api.md](curriculum-api.md); vocabulary/grammar/annotation và màn học nội dung vẫn thuộc KOT-11–13.
