@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const prepared = JSON.parse(await readFile(path.join(root, 'resource/knowledge/JLPT-N5/lesson-01.curriculum-draft.json'), 'utf8'))
+const prepared = JSON.parse(await readFile(path.join(root, 'resource/knowledge/JLPT-N5/lessons/lesson-01.curriculum-draft.json'), 'utf8'))
 let input = ''
 for await (const part of process.stdin) input += part
 const credentials = JSON.parse(input)

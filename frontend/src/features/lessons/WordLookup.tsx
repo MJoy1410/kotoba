@@ -5,6 +5,7 @@ import { EmptyState, LoadingState } from '../../shared/ui/Feedback'
 import { AnnotatedExample } from './AnnotatedExample'
 import { LearningError } from './LearningFeedback'
 import { readLearningEntry, useLearningRead } from './learning-api'
+import { WordKanjiLinks } from '../kanji/WordKanjiLinks'
 
 export function WordLookup({ id, opener, furigana, words, onClose }: {
   id: string; opener: HTMLElement; furigana: boolean; words: ReadonlyMap<string, VocabularyEntry>; onClose: () => void
@@ -34,6 +35,7 @@ export function WordLookup({ id, opener, furigana, words, onClose }: {
       <p className="lookup-meaning">{entry.meaningVi}</p><p className="learning-muted">{entry.partOfSpeech} · {entry.jlptLevel}</p>
       <Button variant="secondary" aria-expanded={details} aria-controls="lookup-details" onClick={() => setDetails(x => !x)}>{details ? 'Thu gọn chi tiết' : 'Xem chi tiết'}</Button>
       {details && <section id="lookup-details" className="lookup-details" aria-label="Chi tiết từ vựng">
+        <WordKanjiLinks id={entry.id} onNavigate={onClose} />
         {entry.usageNote && <><h3>Cách dùng và ghi chú</h3><p className="learning-prose">{entry.usageNote}</p></>}
         <h3>Ví dụ</h3>
         {entry.examples.length ? entry.examples.map((example, index) => <AnnotatedExample key={example.id ?? index} example={example} furigana={furigana} words={words} onLookup={target => { setNested(target); setDetails(false) }} />)

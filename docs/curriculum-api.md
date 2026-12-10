@@ -1,5 +1,13 @@
 # KOT-10 — Course/Lesson
 
+Cập nhật 2026-12-10 / KOT-14: CourseInput và CourseView thêm `kind` (`Japanese`/`Kanji`).
+Create bỏ trống mặc định Japanese; update bỏ trống giữ loại đã có. Loại khóa cố định
+sau khi tạo (đổi loại trả 409 curriculum.course_kind_locked). GET learner/admin courses
+có filter `kind`, áp trước count/paging; không filter trả cả hai. Khóa Japanese chỉ
+chứa lesson thường; khóa Kanji chỉ chứa bài kanji (thêm sai loại trả 409
+curriculum.course_kind_mismatch). Mỗi khóa xuất bản/ẩn/archive độc lập. Xem
+[contract và migration tách khóa](kanji-api.md).
+
 Contract local ngày 2026-12-09. HTTP Controllers → Application validation/use case → Infrastructure/EF/PostgreSQL. Không tạo dữ liệu mẫu hoặc nhập PDF trong ticket này.
 
 ## Contract

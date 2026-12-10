@@ -55,13 +55,13 @@ export function MemberNavigation({
         {workspace ? <>
           <span className="workspace-nav-label">Biên soạn & quản lý</span>
           {admin && <NavLink to="/admin/users"><StudyIcon name="user" />Quản lý tài khoản</NavLink>}
-          {editorial && <><Link to="/admin/courses" aria-current={pathname.startsWith('/admin/courses') || pathname.startsWith('/admin/lessons') ? 'page' : undefined}><StudyIcon name="book" />Khóa học và bài học</Link><NavLink to="/admin/vocabulary"><StudyIcon name="kanji" />Thư viện từ vựng</NavLink></>}
+          {editorial && <><Link to="/admin/courses" aria-current={pathname.startsWith('/admin/courses') || pathname.startsWith('/admin/lessons') ? 'page' : undefined}><StudyIcon name="book" />Khóa học và bài học</Link><NavLink to="/admin/vocabulary"><StudyIcon name="book" />Thư viện từ vựng</NavLink><NavLink to="/admin/kanji"><StudyIcon name="kanji" />Thư viện kanji</NavLink></>}
           <Link className="workspace-back" to="/learn"><StudyIcon name="home" />Về góc học tập</Link>
         </> : <>
           <Link to="/learn" aria-current={pathname === '/learn' && !hash ? 'page' : undefined}><StudyIcon name="home" />Góc học tập</Link>
-          <Link to="/learn#courses" aria-current={pathname.startsWith('/learn/') || hash === '#courses' ? 'page' : undefined}><StudyIcon name="book" />Bài học</Link>
-          <div className="study-coming" aria-label="Các mục sắp có">
-            <span aria-disabled="true"><StudyIcon name="kanji" />Kanji <small>Sắp có</small></span>
+          <Link to="/learn#courses" aria-current={pathname.startsWith('/learn/') && !pathname.startsWith('/learn/kanji') || hash === '#courses' ? 'page' : undefined}><StudyIcon name="book" />Bài học</Link>
+          <NavLink to="/learn/kanji"><StudyIcon name="kanji" />Kanji</NavLink><div className="study-coming" aria-label="Các mục sắp có">
+
             <span aria-disabled="true"><StudyIcon name="review" />Ôn tập <small>Sắp có</small></span>
             <span aria-disabled="true"><StudyIcon name="listen" />Luyện nghe <small>Sắp có</small></span>
             <span aria-disabled="true"><StudyIcon name="spark" />Trợ lý AI <small>Sắp có</small></span>

@@ -21,7 +21,24 @@
 }
 .lesson-editor-dialog textarea[lang="ja"] { font-family: var(--font-japanese); }
 .vocabulary-library-link { display: inline-block; margin-inline-end: var(--space-4); }
+.lesson-content-admin .editorial-section-nav button { display: inline-flex; align-items: center; gap: .75rem; }
+.lesson-content-admin .editorial-section-nav button[aria-pressed='true'] { background: var(--color-teal); border-color: var(--color-teal); color: white; }
+.lesson-content-admin [hidden] { display: none; }
+.lesson-content-admin .lesson-vocabulary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.lesson-content-admin .lesson-vocabulary-grid > li { display: flex; flex-direction: column; align-items: stretch; min-width: 0; gap: 1rem; margin: 0; padding: 1.25rem; }
+.lesson-vocabulary-grid .vocabulary-reading { display: block; margin: .4rem 0 0; }
+.lesson-vocabulary-grid .content-row-main h3 { margin-top: 0; }
+.lesson-vocabulary-grid .button { align-self: flex-start; max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.lesson-word-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+.lesson-word-filters .field { margin: 0; min-width: min(100%, 12rem); }
+.lesson-word-filters select { width: 100%; min-height: var(--control-height); padding: .65rem .85rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font: inherit; }
+.lesson-word-filters select:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 3px; }
+.lesson-word-filters > p { margin: 0; padding-block: .75rem; }
+@media (max-width: 1100px) {
+  .lesson-content-admin .lesson-vocabulary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (max-width: 600px) {
+  .lesson-content-admin .lesson-vocabulary-grid { grid-template-columns: minmax(0, 1fr); }
   .content-dialog .segment-editor, .example-editor { padding: var(--space-3); }
   .membership-list .content-actions { justify-content: start; }
 }

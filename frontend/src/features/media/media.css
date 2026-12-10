@@ -1,0 +1,18 @@
+.media-workspace .content-actions { justify-content: flex-start; }
+.media-workspace .content-list { overflow-wrap: anywhere; }
+.media-editor-item { margin-block: 1rem; padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); }
+.media-editor-item label { display: block; margin-block: .75rem; }
+.media-page-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.media-file-picker { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; }
+.media-file-picker .button { overflow-wrap: anywhere; white-space: normal; max-width: 100%; }
+.media-upload-picker { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; min-height: 200px; padding: 1.5rem; text-align: center; border: 2px dashed #a7c6ba; border-radius: 15px; background: #f1f8f3; color: var(--color-teal); }
+.media-upload-picker:hover { border-color: var(--color-teal); background: #e8f4ed; }
+.media-upload-picker:focus-within { outline: 3px solid var(--color-teal); outline-offset: 4px; }
+.media-upload-picker.has-file { border-style: solid; }
+.media-upload-cta { display: inline-flex; justify-content: center; padding: .65rem 1.2rem; border-radius: var(--radius-control); background: var(--color-teal); color: white; font-weight: 800; }
+.media-upload-hint { font-size: .875rem; color: var(--color-ink); }
+.member-layout.is-editorial .content-dialog .media-upload-input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.media-upload-selection { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; margin: .9rem 0 0; font-size: .875rem; color: var(--color-muted); }
+.media-upload-selection strong { min-width: 0; overflow-wrap: anywhere; color: var(--color-ink); }
+.media-upload-selection.has-file { padding: .85rem 1rem; background: #edf4ed; border-radius: var(--radius-control); }
+@media (max-width: 600px) { .media-page-range { grid-template-columns: minmax(0, 1fr); } }

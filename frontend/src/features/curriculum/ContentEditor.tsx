@@ -7,8 +7,8 @@ import { Button } from '../../shared/ui/Button'
 import { Feedback } from '../../shared/ui/Feedback'
 import type { ContentRow } from './types'
 
-export function ContentEditor({ row, course, endpoint, action, onClose, onSaved, onUncertain }: {
-  row: ContentRow | null; course: boolean; endpoint: string; action?: string
+export function ContentEditor({ row, course, endpoint, action, courseKind = 'Japanese', onClose, onSaved, onUncertain }: {
+  row: ContentRow | null; course: boolean; endpoint: string; action?: string; courseKind?: 'Japanese' | 'Kanji'
   onClose: () => void; onSaved: () => void; onUncertain: () => void
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -31,7 +31,7 @@ export function ContentEditor({ row, course, endpoint, action, onClose, onSaved,
     const data = new FormData(event.currentTarget)
     const body = action ? { version: row?.version } : {
       slug: data.get('slug'), title: data.get('title'), sortOrder: Number(data.get('sortOrder')),
-      ...(course ? { description: data.get('description'), jlptLevel: data.get('jlptLevel') } : { summary: data.get('summary') }),
+      ...(course ? { description: data.get('description'), jlptLevel: data.get('jlptLevel'), kind: row?.kind ?? data.get('kind') } : { summary: data.get('summary') }),
       ...(row ? { version: row.version } : {}),
     }
     setBusy(true); setError(''); setFields({})
@@ -63,6 +63,7 @@ export function ContentEditor({ row, course, endpoint, action, onClose, onSaved,
         {field('title', 'Tiêu đề', row?.title ?? '', 200)}
         {field('slug', 'Đường dẫn', row?.slug ?? '', 100)}
         <p className="field-hint">Dùng chữ thường không dấu và gạch nối, ví dụ: tieng-nhat-n5.</p>
+        {course && <div className="field"><label htmlFor="content-kind">Loại khóa học</label><select id="content-kind" name="kind" defaultValue={row?.kind ?? courseKind} disabled={!!row} aria-describedby="course-kind-hint"><option value="Japanese">Tiếng Nhật — từ vựng và ngữ pháp</option><option value="Kanji">Kanji — bài học chữ Hán</option></select><p id="course-kind-hint" className="field-hint">Loại được chọn khi tạo khóa học. Mỗi khóa biên soạn và xuất bản riêng.</p></div>}
         {course && <div className="field"><label htmlFor="content-level">Trình độ</label><select id="content-level" name="jlptLevel" defaultValue={row?.jlptLevel ?? 'N5'}><option>N5</option><option>N4</option></select></div>}
         {field('sortOrder', 'Thứ tự hiển thị', row?.sortOrder ?? 0)}
         <div className="field"><label htmlFor="content-description">{course ? 'Mô tả' : 'Tóm tắt'}</label>

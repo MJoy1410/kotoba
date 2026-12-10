@@ -12,6 +12,9 @@ public static class DependencyInjection
         services.AddScoped<Kotoba.Application.Curriculum.LessonContentUseCases>();
         services.AddScoped<Kotoba.Application.Authentication.Login.LoginUseCase>();
 
+        services.AddScoped<Kotoba.Application.Kanji.KanjiUseCases>();
+
+        services.AddScoped<Kotoba.Application.Media.MediaUseCases>();
         return services;
     }
 }

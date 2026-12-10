@@ -15,6 +15,10 @@ public static class DependencyInjection
         services.AddScoped<Kotoba.Application.Curriculum.ICurriculumStore>(sp => sp.GetRequiredService<Kotoba.Infrastructure.Curriculum.CurriculumStore>());
         services.AddScoped<Kotoba.Application.Curriculum.ILessonContentStore>(sp => sp.GetRequiredService<Kotoba.Infrastructure.Curriculum.CurriculumStore>());
 
+        services.AddScoped<Kotoba.Application.Kanji.IKanjiStore>(sp => sp.GetRequiredService<Kotoba.Infrastructure.Curriculum.CurriculumStore>());
+
+        services.AddSingleton<Kotoba.Application.Media.IMediaFiles, Kotoba.Infrastructure.Media.LocalMediaFiles>();
+        services.AddScoped<Kotoba.Application.Media.IMediaStore>(sp => sp.GetRequiredService<Kotoba.Infrastructure.Curriculum.CurriculumStore>());
         return services;
     }
 }

@@ -1,0 +1,49 @@
+.kanji-glyph { font-family: 'Yu Mincho', 'Noto Serif JP', serif; font-size: 2.5rem; line-height: 1.4; }
+.kanji-library li { overflow-wrap: anywhere; }
+.kanji-selected { padding-inline-start: 1.5rem; }
+.kanji-selected li { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; margin-block: .5rem; }
+.kanji-selected li > span:first-child { font-size: 1.75rem; min-width: 2rem; }
+.kanji-picker-results { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; }
+.kanji-reader { max-width: 70rem; margin-inline: auto; overflow-wrap: anywhere; }
+.kanji-reader h1 { text-wrap: balance; }
+.kanji-detail-glyph { display: block; font-family: 'Yu Mincho', 'Noto Serif JP', serif; font-size: clamp(4rem, 15vw, 7rem); line-height: 1.5; color: var(--color-ink); }
+.kanji-readings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.kanji-readings dt { font-weight: 800; }
+.kanji-readings dd { margin: .5rem 0; font-size: 1.2rem; }
+.kanji-links { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
+.kanji-links a { display: inline-flex; align-items: center; min-height: 44px; gap: .5rem; }
+.kanji-reader .content-list { list-style: none; padding: 0; }
+.kanji-reader .content-list li { padding: 1rem 0; border-bottom: 1px solid var(--color-border); }
+.kanji-reader p { white-space: pre-wrap; }
+.kanji-reader .content-list > li { display: block; }
+.kanji-group-nav { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1.5rem; }
+.kanji-group-nav [aria-pressed='true'] { background: var(--color-teal); color: var(--color-surface); }
+.kanji-compounds { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 1rem; }
+.kanji-compounds li { padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); min-width: 0; }
+.kanji-compounds .button { display: flex; flex-wrap: wrap; gap: .5rem; text-align: start; }
+.kanji-compound-reading { font-weight: 500; }
+.kanji-compound-editor, .kanji-example-editor { padding: 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); margin-block: 1rem; }
+.kanji-source-sentence { white-space: pre-wrap; font-size: 1.25rem; }
+.kanji-content-workspace figure { margin-inline: 0; padding: 1rem; border-left: 3px solid var(--color-teal); overflow-wrap: anywhere; }
+.kanji-reading-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.kanji-reading-panel { min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-control); overflow: hidden; background: var(--color-surface); }
+.kanji-reading-panel > header { padding: 1rem 1.25rem; border-bottom: 1px solid var(--color-border); background: #fff5dc; }
+.kanji-reading-kun > header { background: #ffebe5; }
+.kanji-reading-panel h3 { margin: 0; }
+.kanji-reading-panel header p { margin: .5rem 0 0; font-size: 1.3rem; }
+.kanji-reading-panel .kanji-reading-words { margin: 0; padding: 0 1.25rem; list-style: none; }
+.kanji-reading-panel .kanji-reading-words > li { display: block; padding: 1rem 0; margin: 0; border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; }
+.kanji-reading-panel .kanji-reading-words > li:last-child { border-bottom: 0; }
+.kanji-content-workspace .kanji-reading-panel .kanji-reading-words > li { border: 0; border-bottom: 1px solid var(--color-border); border-radius: 0; box-shadow: none; background: transparent; }
+.kanji-content-workspace .kanji-reading-panel .kanji-reading-words > li:last-child { border-bottom: 0; }
+.kanji-reading-words a { display: inline-flex; align-items: center; min-height: 44px; }
+.kanji-reading-empty { padding: 0 1.25rem; }
+.kanji-memory, .kanji-content-workspace .kanji-memory { margin: 0; padding: .75rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: white; width: fit-content; max-width: 100%; }
+.kanji-memory img { display: block; width: 160px; height: 214px; max-width: 100%; object-fit: contain; }
+.kanji-memory figcaption { max-width: 160px; margin-top: .5rem; font-size: .75rem; color: var(--color-ink); }
+.kanji-character-heading { align-items: center; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .kanji-reading-columns { grid-template-columns: minmax(0, 1fr); }
+  .kanji-character-heading { gap: 1rem; }
+  .kanji-character-heading h2 { margin-block: 0; }
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { authSession } from '../auth/auth-session'
 import { useAuth } from '../auth/use-auth'
 import { Button } from '../../shared/ui/Button'
@@ -11,11 +11,17 @@ import { readContent, readVocabularyPage, exampleInput, assertExamples } from '.
 import type { ContentExample, GrammarPoint, LessonContent, VocabularyEntry, VocabularyLink, VocabularyPage } from './content-types'
 import './curriculum.css'
 import './lesson-content.css'
+import { vocabularyType } from './vocabulary-filters'
+import type { WordType } from './vocabulary-filters'
 
 type Editor = { kind: 'links' } | { kind: 'word'; entry: VocabularyEntry } | { kind: 'grammar'; grammar: GrammarPoint | null } | { kind: 'remove'; grammar: GrammarPoint }
 
 export function LessonContentAdminPage() {
   const { lessonId } = useParams()
+  const [params, setParams] = useSearchParams()
+  const section = params.get('section') === 'grammar' ? 'grammar' : 'vocabulary'
+  const [wordType, setWordType] = useState<WordType>('all')
+  const [subtype, setSubtype] = useState('all')
   const { user } = useAuth()
   const allowed = !!user?.permissions.includes('content.draft.write')
   const [reload, setReload] = useState(0)
@@ -27,6 +33,10 @@ export function LessonContentAdminPage() {
   const busy = key !== result.key
   const data = busy ? undefined : result.data
   const editable = !!data && !data.lesson.archivedAt && (data.lesson.status === 'Draft' || user?.roles.includes('Admin'))
+  const visibleVocabulary = data?.vocabulary.filter(({ entry }) => {
+    const classification = vocabularyType(entry.partOfSpeech)
+    return (wordType === 'all' || classification.type === wordType) && (subtype === 'all' || classification.subtype === subtype)
+  }) ?? []
   useEffect(() => { document.title = 'Biên soạn nội dung bài · Kotoba' }, [])
   useEffect(() => {
     if (!allowed) return
@@ -40,19 +50,26 @@ export function LessonContentAdminPage() {
   const callbacks = { onClose: () => setEditor(null), onUncertain: () => setBlocked(true), onSaved: () => { setEditor(null); setNotice('Đã lưu nội dung bài học.'); setReload(x => x + 1) } }
   return <section className="curriculum lesson-content-admin">
     <nav className="editorial-breadcrumb" aria-label="Đường dẫn biên soạn"><Link className="text-link" to={data ? `/admin/courses/${data.lesson.courseId}/lessons` : '/admin/courses'}>Về danh sách bài học</Link></nav>
-    <div className="content-heading"><div><h1>{data?.lesson.title ?? 'Biên soạn nội dung bài học'}</h1><p>Thư viện từ dùng chung, ví dụ và ngữ pháp của bài.</p></div><Link className="button secondary" to="/admin/vocabulary">Mở thư viện từ vựng</Link></div>
+    <div className="content-heading"><div><h1>{data?.lesson.title ?? 'Biên soạn nội dung bài học'}</h1><p>Thư viện từ dùng chung, ví dụ và ngữ pháp của bài.</p></div><div className="content-actions"><Link className="button secondary" to="/admin/vocabulary">Mở thư viện từ vựng</Link><Link className="button secondary" to={`/admin/lessons/${lessonId}/media`}>PDF và audio</Link></div></div>
     <Button disabled={busy} onClick={() => { setEditor(null); setReload(x => x + 1) }}>Tải lại nội dung</Button>
     {notice && <Feedback>{notice}</Feedback>}{blocked && <Feedback kind="error">Cần tải lại nội dung trước khi sửa tiếp.</Feedback>}
     {busy ? <LoadingState /> : result.error ? <Feedback kind="error">{result.error}</Feedback> : null}
     {data && <>
       <div className="editorial-lesson-strip"><span className={`content-badge ${data.lesson.status === 'Published' && !data.lesson.archivedAt ? 'is-published' : ''}`}>{data.lesson.archivedAt ? 'Đã lưu trữ' : data.lesson.status === 'Published' ? 'Đã xuất bản' : 'Bản nháp'}</span><span>{data.vocabulary.length} từ vựng</span><span>{data.grammar.length} mục ngữ pháp</span></div>
-      <nav className="editorial-section-nav" aria-label="Mục nội dung bài"><a href="#lesson-vocabulary-heading">Từ vựng trong bài <span>{data.vocabulary.length}</span></a><a href="#lesson-grammar-heading">Ngữ pháp <span>{data.grammar.length}</span></a></nav>
+      <nav className="editorial-section-nav" aria-label="Mục nội dung bài"><Button aria-pressed={section === 'vocabulary'} aria-controls="lesson-vocabulary-panel" onClick={() => setParams(p => { p.set('section', 'vocabulary'); return p }, { preventScrollReset: true })}>Từ vựng trong bài <span>{data.vocabulary.length}</span></Button><Button aria-pressed={section === 'grammar'} aria-controls="lesson-grammar-panel" onClick={() => setParams(p => { p.set('section', 'grammar'); return p }, { preventScrollReset: true })}>Ngữ pháp <span>{data.grammar.length}</span></Button></nav>
       {!editable && <Feedback>Bài đã xuất bản hoặc lưu trữ. Moderator chỉ sửa nội dung bài nháp.</Feedback>}
-      <section aria-labelledby="lesson-vocabulary-heading"><div className="content-heading"><h2 id="lesson-vocabulary-heading">Từ vựng trong bài</h2><Button disabled={!editable || blocked} onClick={() => setEditor({ kind: 'links' })}>Chọn và sắp xếp từ</Button></div>
+      <section id="lesson-vocabulary-panel" hidden={section !== 'vocabulary'} aria-labelledby="lesson-vocabulary-heading"><div className="content-heading"><h2 id="lesson-vocabulary-heading">Từ vựng trong bài</h2><Button disabled={!editable || blocked} onClick={() => setEditor({ kind: 'links' })}>Chọn và sắp xếp từ</Button></div>
+        <div className="lesson-word-filters"><div className="field"><label htmlFor="lesson-word-type">Lọc từ loại</label><select id="lesson-word-type" value={wordType} onChange={e => { setWordType(e.target.value as WordType); setSubtype('all') }}><option value="all">Tất cả từ loại</option><option value="noun">Danh từ</option><option value="verb">Động từ</option><option value="adjective">Tính từ</option><option value="other">Loại khác</option></select></div>
+          {wordType === 'verb' && <div className="field"><label htmlFor="lesson-verb-group">Nhóm động từ</label><select id="lesson-verb-group" value={subtype} onChange={e => setSubtype(e.target.value)}><option value="all">Tất cả nhóm</option><option value="1">Nhóm 1</option><option value="2">Nhóm 2</option><option value="3">Nhóm 3</option><option value="unspecified">Chưa ghi nhóm</option></select></div>}
+          {wordType === 'adjective' && <div className="field"><label htmlFor="lesson-adjective-ending">Đuôi tính từ</label><select id="lesson-adjective-ending" value={subtype} onChange={e => setSubtype(e.target.value)}><option value="all">Tất cả đuôi</option><option value="i">Đuôi い (i)</option><option value="na">Đuôi な (na)</option><option value="unspecified">Chưa ghi đuôi</option></select></div>}
+          <p role="status">Hiển thị {visibleVocabulary.length} / {data.vocabulary.length} từ</p>
+          {wordType !== 'all' && <Button onClick={() => { setWordType('all'); setSubtype('all') }}>Xóa bộ lọc</Button>}
+        </div>
         {!data.vocabulary.length && <EmptyState title="Chưa gắn từ vựng">Thêm từ trong thư viện rồi chọn từ cho bài học này.</EmptyState>}
-        <ul className="content-list">{data.vocabulary.map(link => <li key={link.entry.id}><div className="content-row-main"><h3 lang="ja">{link.entry.surface} <span className="vocabulary-reading">{link.entry.reading}</span></h3><p>{link.entry.meaningVi}</p><p className="content-meta">{link.category} · {link.entry.partOfSpeech} · {link.entry.examples.length} ví dụ</p></div><Button disabled={!editable || blocked} onClick={() => setEditor({ kind: 'word', entry: link.entry })}>Sửa từ: {link.entry.surface}</Button></li>)}</ul>
+        {!!data.vocabulary.length && !visibleVocabulary.length && <EmptyState title="Không có từ khớp bộ lọc">Chọn từ loại khác hoặc xóa bộ lọc để xem lại toàn bộ từ trong bài.</EmptyState>}
+        <ul className="content-list lesson-vocabulary-grid">{visibleVocabulary.map(link => <li key={link.entry.id}><div className="content-row-main"><h3 lang="ja">{link.entry.surface} <span className="vocabulary-reading">{link.entry.reading}</span></h3><p>{link.entry.meaningVi}</p><p className="content-meta">{link.category} · {link.entry.partOfSpeech} · {link.entry.examples.length} ví dụ</p></div><Button disabled={!editable || blocked} onClick={() => setEditor({ kind: 'word', entry: link.entry })}>Sửa từ: {link.entry.surface}</Button></li>)}</ul>
       </section>
-      <section aria-labelledby="lesson-grammar-heading"><div className="content-heading"><h2 id="lesson-grammar-heading">Ngữ pháp</h2><Button variant="primary" disabled={!editable || blocked} onClick={() => setEditor({ kind: 'grammar', grammar: null })}>Thêm ngữ pháp</Button></div>
+      <section id="lesson-grammar-panel" hidden={section !== 'grammar'} aria-labelledby="lesson-grammar-heading"><div className="content-heading"><h2 id="lesson-grammar-heading">Ngữ pháp</h2><Button variant="primary" disabled={!editable || blocked} onClick={() => setEditor({ kind: 'grammar', grammar: null })}>Thêm ngữ pháp</Button></div>
         {!data.grammar.length && <EmptyState title="Chưa có ngữ pháp">Thêm mẫu cấu trúc, giải thích và ví dụ cho bài.</EmptyState>}
         <ul className="content-list">{data.grammar.map(grammar => <li key={grammar.id}><div className="content-row-main"><h3>{grammar.title}</h3><p className="japanese-pattern" lang="ja">{grammar.pattern}</p><p className="preserve-lines">{grammar.explanationVi}</p><p className="content-meta">{grammar.examples.length} ví dụ</p></div><div className="content-actions"><Button disabled={!editable || blocked} onClick={() => setEditor({ kind: 'grammar', grammar })}>Sửa ngữ pháp</Button><Button disabled={!editable || blocked} onClick={() => setEditor({ kind: 'remove', grammar })}>Bỏ ngữ pháp</Button></div></li>)}</ul>
       </section>

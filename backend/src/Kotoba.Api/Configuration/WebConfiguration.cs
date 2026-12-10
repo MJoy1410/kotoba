@@ -23,8 +23,8 @@ public static class WebConfiguration
         services.AddCors();
         services.AddOptions<Microsoft.AspNetCore.Cors.Infrastructure.CorsOptions>()
             .Configure<IOptions<WebOptions>>((cors, web) => cors.AddPolicy(CorsPolicy, policy =>
-                policy.WithOrigins(web.Value.AllowedOrigins).WithMethods("GET", "POST", "PUT")
-                    .WithHeaders("Content-Type", "Authorization").AllowCredentials()));
+                policy.WithOrigins(web.Value.AllowedOrigins).WithMethods("GET", "HEAD", "POST", "PUT")
+                    .WithHeaders("Content-Type", "Authorization", "Range").WithExposedHeaders("Content-Range", "Accept-Ranges", "Content-Length", "Content-Disposition").AllowCredentials()));
         return services;
     }
 }

@@ -14,8 +14,8 @@ public sealed class CurriculumAdminController(CurriculumUseCases curriculum) : C
     [HttpGet("courses/{id:guid}")]
     public async Task<IActionResult> Course(Guid id, CancellationToken ct) => Respond(await curriculum.CourseAsync(id, ct));
     [HttpGet("courses")]
-    public async Task<IActionResult> Courses([FromQuery] int? page, [FromQuery] int? pageSize, [FromQuery] string? query, CancellationToken ct)
-        => Respond(await curriculum.CoursesAsync(Query(page, pageSize, query), true, ct));
+    public async Task<IActionResult> Courses([FromQuery] int? page, [FromQuery] int? pageSize, [FromQuery] string? query, [FromQuery] string? kind, CancellationToken ct)
+        => Respond(await curriculum.CoursesAsync(Query(page, pageSize, query) with { Kind = kind }, true, ct));
 
     [HttpGet("courses/{courseId:guid}/lessons")]
     public async Task<IActionResult> Lessons(Guid courseId, [FromQuery] int? page, [FromQuery] int? pageSize, [FromQuery] string? query, CancellationToken ct)

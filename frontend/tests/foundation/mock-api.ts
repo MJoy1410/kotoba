@@ -10,7 +10,7 @@ export function testUser(role: Role) {
     permissions: [
       'learning.use',
       'ai.use',
-      ...(role !== 'Learner' ? ['content.draft.write', 'content.publish'] : []),
+      ...(role !== 'Learner' ? ['content.draft.write', 'content.publish', 'media.upload'] : []),
       ...(role === 'Admin' ? ['users.manage', 'roles.manage'] : []),
     ],
   }

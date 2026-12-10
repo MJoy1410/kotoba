@@ -11,8 +11,8 @@ namespace Kotoba.Api.Controllers;
 public sealed class CoursesController(CurriculumUseCases curriculum) : CurriculumControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> List([FromQuery] int? page, [FromQuery] int? pageSize, [FromQuery] string? query, CancellationToken ct)
-        => Respond(await curriculum.CoursesAsync(Query(page, pageSize, query), false, ct));
+    public async Task<IActionResult> List([FromQuery] int? page, [FromQuery] int? pageSize, [FromQuery] string? query, [FromQuery] string? kind, CancellationToken ct)
+        => Respond(await curriculum.CoursesAsync(Query(page, pageSize, query) with { Kind = kind }, false, ct));
 
     [HttpGet("{courseId:guid}/lessons")]
     public async Task<IActionResult> Lessons(Guid courseId, [FromQuery] int? page, [FromQuery] int? pageSize, [FromQuery] string? query, CancellationToken ct)

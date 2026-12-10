@@ -79,6 +79,7 @@ try {
   await page.getByRole('button', { name: 'Chọn từ: 私', exact: true }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Lưu nội dung', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Ngữ pháp 0', exact: true }).click()
   await page.getByRole('button', { name: 'Thêm ngữ pháp', exact: true }).click()
   await page.getByLabel('Tên ngữ pháp', { exact: true }).fill('N1 là N2')
   await page.getByLabel('Mẫu cấu trúc', { exact: true }).fill('N1 は N2 です。')

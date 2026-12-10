@@ -21,6 +21,17 @@ public class KotobaDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     public DbSet<Kotoba.Domain.Curriculum.GrammarExample> GrammarExamples => Set<Kotoba.Domain.Curriculum.GrammarExample>();
     public DbSet<Kotoba.Domain.Curriculum.ExampleAnnotation> ExampleAnnotations => Set<Kotoba.Domain.Curriculum.ExampleAnnotation>();
 
+    public DbSet<Kotoba.Domain.Kanji.KanjiCharacter> KanjiCharacters => Set<Kotoba.Domain.Kanji.KanjiCharacter>();
+    public DbSet<Kotoba.Domain.Kanji.KanjiLesson> KanjiLessons => Set<Kotoba.Domain.Kanji.KanjiLesson>();
+    public DbSet<Kotoba.Domain.Kanji.VocabularyKanji> VocabularyKanji => Set<Kotoba.Domain.Kanji.VocabularyKanji>();
+    public DbSet<Kotoba.Domain.Kanji.KanjiLessonItem> KanjiLessonItems => Set<Kotoba.Domain.Kanji.KanjiLessonItem>();
+    public DbSet<Kotoba.Domain.Kanji.KanjiLessonVocabulary> KanjiLessonVocabulary => Set<Kotoba.Domain.Kanji.KanjiLessonVocabulary>();
+    public DbSet<Kotoba.Domain.Kanji.KanjiLessonExample> KanjiLessonExamples => Set<Kotoba.Domain.Kanji.KanjiLessonExample>();
+
+    public DbSet<Kotoba.Domain.Media.MediaAsset> MediaAssets => Set<Kotoba.Domain.Media.MediaAsset>();
+    public DbSet<Kotoba.Domain.Media.DocumentAttachment> DocumentAttachments => Set<Kotoba.Domain.Media.DocumentAttachment>();
+    public DbSet<Kotoba.Domain.Media.LessonAudioTrack> LessonAudioTracks => Set<Kotoba.Domain.Media.LessonAudioTrack>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

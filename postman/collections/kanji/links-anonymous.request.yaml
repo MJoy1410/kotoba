@@ -1,0 +1,11 @@
+$kind: http-request
+name: Anonymous cannot read vocabulary kanji links
+method: GET
+url: '{{baseUrl}}/api/vocabulary/00000000-0000-0000-0000-000000000014/kanji'
+order: 3000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Vocabulary kanji links require login', () => pm.response.to.have.status(401));
+      pm.test('Kanji links are not cached', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

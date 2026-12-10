@@ -108,7 +108,7 @@ Phiên bản SDK/runtime và lệnh chạy thực tế theo [README.md](README.m
 
 ### FR-KANJI — Kanji
 
-- Có bài/lộ trình kanji riêng, độc lập với thứ tự lesson thông thường.
+- Khóa kanji độc lập với khóa tiếng Nhật (quyết định 2026-12-10): mỗi khóa có tên, slug, thứ tự và trạng thái xuất bản riêng. Khóa tiếng Nhật chứa lesson từ vựng/ngữ pháp; khóa kanji chứa bài kanji. Liên kết từ–kanji vẫn dùng chung qua thư viện, không phụ thuộc cùng course.
 - Mỗi chữ có cách đọc On/Kun, nghĩa và thông tin học liên quan.
 - Liên kết hai chiều: từ → chữ kanji và chữ → các từ chứa chữ đó.
 - Theo dõi tiến độ bài kanji, thêm chữ vào flashcard.

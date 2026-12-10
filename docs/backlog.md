@@ -1,6 +1,6 @@
 # Kotoba — backlog triển khai 8 tuần
 
-Trạng thái ngày 2026-12-10: **KOT-01–13 Done; KOT-14–34 Todo; tuần 1–3 Done theo gate local**. Lesson 1 dev/course Published 47 từ/5 grammar/6 ví dụ grammar đã đối chiếu PDF; Moderator xuất bản và Learner đọc/ruby/kana/fallback/Draft protection đạt. KOT-13 gate dev + Chrome cách ly 1/1 passed, FE lint/syntax đạt; baseline KOT-12 32 unit/190 integration/37 UI cases không chạy lại toàn bộ ở KOT-13. Toàn bộ KOT-12/13 và follow-up UI đã merge vào main theo yêu cầu ngày 2026-12-10; xem progress.md và GitHub Actions theo HEAD. Xem [gate tuần 3](lesson-one-acceptance.md), [progress.md](progress.md); CI GitHub xem riêng.
+Trạng thái ngày 2026-12-10: **KOT-01–15 Done; KOT-16–34 Todo; tuần 1–3 Done theo gate local, tuần 4 InProgress**. Lesson 1 dev/course Published 47 từ/5 grammar/6 ví dụ grammar đã đối chiếu PDF; Moderator xuất bản và Learner đọc/ruby/kana/fallback/Draft protection đạt. KOT-13 gate dev + Chrome cách ly 1/1 passed, FE lint/syntax đạt; baseline KOT-12 32 unit/190 integration/37 UI cases không chạy lại toàn bộ ở KOT-13. Toàn bộ KOT-12/13 và follow-up UI đã merge vào main theo yêu cầu ngày 2026-12-10; xem progress.md và GitHub Actions theo HEAD. Xem [gate tuần 3](lesson-one-acceptance.md), [progress.md](progress.md); CI GitHub xem riêng.
 
 Nguồn phạm vi: [architecture.md](architecture.md), [database-design.md](database-design.md), [kotoba.dbml](kotoba.dbml).
 
@@ -81,8 +81,8 @@ Các mã KOT-xx là mã nội bộ trong tài liệu, chưa phải GitHub Issue 
 
 | ID | Việc cần làm | Giờ | Phụ thuộc | Tiêu chí hoàn thành |
 | --- | --- | ---: | --- | --- |
-| KOT-14 | Kanji lessons và liên kết vocabulary | 3 | 11 | Quản lý chữ, On/Kun, nghĩa và bài kanji có thứ tự riêng; tra từ → chữ và chữ → từ; liên kết được nhiều–nhiều, từ kana không bị ép có kanji |
-| KOT-15 | Upload/lưu/cấp quyền file | 3 | 08, 10 | File local ngoài webroot, DB giữ metadata/key; validate loại/kích thước; file draft/import đúng scope; learner chưa đăng nhập không tải file; audio hỗ trợ range; không nhận đường dẫn ổ đĩa từ client |
+| KOT-14 | **Done** — Kanji lessons và liên kết vocabulary | 3 | 11 | Quản lý chữ, On/Kun, nghĩa; khóa Kanji độc lập với khóa tiếng Nhật, xuất bản riêng và có bài/thứ tự riêng; tra từ → chữ và chữ → từ; liên kết được nhiều–nhiều, từ kana không bị ép có kanji. Có UI quản trị/học/tra ngược, từ ghép/ví dụ theo chữ; đã nhập bài 1 Draft 5 chữ/24 từ/5 ví dụ. Kiểm PostgreSQL HTTP và Chrome HTTPS thật, xem kanji-api.md |
+| KOT-15 | **Done** — Upload/lưu/cấp quyền file | 3 | 08, 10 | File local ngoài webroot, DB giữ metadata/key; validate loại/kích thước; file draft/import đúng scope; learner chưa đăng nhập không tải file; audio hỗ trợ range; không nhận đường dẫn ổ đĩa từ client. Có UI upload/gắn file, HTTP/PostgreSQL/Chrome thật và Postman local đạt; xem media-api.md |
 | KOT-16 | FE kanji, audio player và PDF | 2 | 14, 15 | Kanji đọc được trên mobile; audio phát/tua/đổi tốc độ/lặp; PDF mở đúng khoảng trang vật lý; transcript chỉ hiện khi có nội dung đã nhập |
 | KOT-17 | Progress và ghi chú | 3 | 12, 14 | Bắt đầu/tiếp tục/đánh dấu hoàn thành lesson và kanji lesson; note autosave báo lỗi khi thất bại; reload giữ dữ liệu; hai tài khoản không thấy note/progress của nhau; xử lý hai tab ghi đè |
 

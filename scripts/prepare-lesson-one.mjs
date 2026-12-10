@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { existsSync } from 'node:fs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const relativeSource = 'resource/knowledge/JLPT-N5/lesson-01.md'
+const relativeSource = 'resource/knowledge/JLPT-N5/lessons/lesson-01.md'
 const source = await readFile(path.join(root, relativeSource), 'utf8')
 const lines = source.split(/\r?\n/)
 const vocabulary = []
@@ -41,7 +41,7 @@ const grammar = [
 ].map(([title, pattern, explanationVi], i) => ({ key: `n5-l01-g-${i + 1}`, title, pattern, explanationVi, sortOrder: i, examples: [{ ...examples[i], sortOrder: 0 }] }))
 const transcriptReferences = []
 for (const track of ['cd1.1', 'cd1.2', 'cd1.3']) {
-  const relative = `resource/knowledge/JLPT-N5/transcripts/lesson-01/${track}.context.json`
+  const relative = `resource/knowledge/JLPT-N5/lessons/transcripts/lesson-01/${track}.context.json`
   const text = await readFile(path.join(root, relative), 'utf8')
   const { metadata } = JSON.parse(text)
   if (!metadata.canonical || metadata.status !== 'editorial-final') throw new Error('Canonical transcript metadata changed; review before use.')
@@ -55,7 +55,7 @@ const prepared = {
   lesson: { slug: 'bai-01-ten-cua-ban-la-gi', title: 'Bài 1: Tên của bạn là gì?', summary: 'Giới thiệu bản thân và chào hỏi cơ bản trong lần đầu gặp gỡ.', sortOrder: 1 },
   vocabulary, grammar, transcriptReferences,
 }
-const reviewPath = path.join(root, 'resource/knowledge/JLPT-N5/lesson-01.review.json')
+const reviewPath = path.join(root, 'resource/knowledge/JLPT-N5/lessons/lesson-01.review.json')
 if (existsSync(reviewPath)) {
   const review = JSON.parse(await readFile(reviewPath, 'utf8'))
   if (review.sourceSha256 !== prepared.source.sha256) throw new Error('Reviewed source changed; repeat editorial review before preparing content.')
@@ -68,6 +68,6 @@ if (existsSync(reviewPath)) {
   grammar[0].examples.push({ ...fallback, sortOrder: 1, segments: [] })
   vocabulary.find(v => v.surface === '医者').examples.push({ ...fallback, sortOrder: 0, segments: [] })
 }
-const output = path.join(root, 'resource/knowledge/JLPT-N5/lesson-01.curriculum-draft.json')
+const output = path.join(root, 'resource/knowledge/JLPT-N5/lessons/lesson-01.curriculum-draft.json')
 await writeFile(output, JSON.stringify(prepared, null, 2) + '\n', 'utf8')
 console.log(`Prepared ${vocabulary.length} vocabulary entries and ${grammar.length} grammar points as Draft; canonical transcript references retained. No database changes.`)

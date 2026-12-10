@@ -1,10 +1,10 @@
-// Kotoba logical database design v1. InitialIdentity, AddCurriculum and AddLessonContent implement Identity, sessions and Curriculum; remaining tables are planned.
+// Kotoba logical database design v1. Identity, sessions, Curriculum and Kanji/content are implemented; practice/review/AI remain planned; media storage/attachments are implemented.
 // Nullable unless [not null] is specified. Entity PKs are UUID except Identity role_claims IDs; joins may use composite keys.
 // See database-design.md for checks, partial indexes and application invariants.
 
 Project Kotoba {
   database_type: 'PostgreSQL'
-  Note: 'Logical design: 31 application tables + 6 customized Identity tables (37 total). InitialIdentity implements Identity + refresh_tokens; AddCurriculum implements courses/lessons; AddLessonContent implements vocabulary/examples/links/grammar/annotations. Media/kanji/practice/review/AI remain planned. No user_claims; permissions through role_claims.'
+  Note: 'Logical design includes Curriculum, Kanji and separate lesson compound/example tables. InitialIdentity implements Identity + refresh_tokens; AddCurriculum implements courses/lessons; AddLessonContent implements vocabulary/examples/links/grammar/annotations. AddKanji/AddKanjiLessonContent implement Kanji/content. AddMediaAssets implements media_assets/document_attachments/lesson_audio_tracks. Practice/review/AI and import_jobs remain planned. No user_claims; permissions through role_claims.'
 }
 
 Table users {
@@ -95,6 +95,7 @@ Table courses {
   title varchar(200) [not null]
   description varchar(4000)
   jlpt_level varchar(2) [not null, note: 'N5 or N4 in v1']
+  kind varchar(20) [not null, default: 'Japanese', note: 'Japanese or Kanji; immutable after creation. Separate course records and publication lifecycles; Lesson belongs to Japanese, KanjiLesson belongs to Kanji.']
   status varchar(20) [not null, default: 'Draft']
   sort_order integer [not null, default: 0]
   published_at timestamptz
@@ -137,7 +138,7 @@ Table media_assets {
   uploaded_by uuid [not null, ref: > users.id]
   created_at timestamptz [not null]
   archived_at timestamptz
-  Note: 'Storage keys are server generated, relative to a configured root outside wwwroot. Parent publication and user authorization control reads.'
+  Note: 'KOT-15 implemented: UUID storage keys outside wwwroot, immutable bytes. Uploader/Admin private access; learner requires Published lesson/course membership. PDF/MP3/WAV/M4A/CSV limits apply. Duration/page count nullable, not inferred from headers.'
 }
 
 Table vocabulary_entries {
@@ -223,11 +224,11 @@ Table kanji_characters {
   id uuid [pk]
   character varchar(8) [not null, unique]
   han_viet varchar(100) [not null]
-  meaning_vi text [not null]
+  meaning_vi varchar(4000) [not null]
   on_readings "text[]" [not null]
   kun_readings "text[]" [not null]
   stroke_count integer
-  mnemonic text
+  mnemonic varchar(4000)
   jlpt_level varchar(2) [not null]
   archived_at timestamptz
   created_at timestamptz [not null]
@@ -250,7 +251,7 @@ Table kanji_lessons {
   course_id uuid [not null, ref: > courses.id]
   slug varchar(100) [not null]
   title varchar(200) [not null]
-  description text
+  description varchar(4000)
   sort_order integer [not null]
   status varchar(20) [not null, default: 'Draft']
   published_at timestamptz
@@ -274,6 +275,35 @@ Table kanji_lesson_items {
     kanji_id
   }
 }
+
+Table kanji_lesson_vocabulary {
+  kanji_lesson_id uuid [not null]
+  kanji_id uuid [not null]
+  vocabulary_id uuid [not null, ref: > vocabulary_entries.id]
+  sort_order integer [not null]
+  category varchar(80)
+  indexes {
+    (kanji_lesson_id, kanji_id, vocabulary_id) [pk]
+    (kanji_lesson_id, kanji_id, sort_order) [unique]
+    vocabulary_id
+  }
+  Note: 'Explicit lesson publication membership, separate from global vocabulary_kanji. Composite FK to lesson item; cascade only when that item is removed.'
+}
+
+Table kanji_lesson_examples {
+  id uuid [pk]
+  kanji_lesson_id uuid [not null]
+  kanji_id uuid [not null]
+  sentence_ja varchar(2000) [not null]
+  reading varchar(2000) [not null]
+  translation_vi varchar(2000) [not null]
+  sort_order integer [not null]
+  indexes { (kanji_lesson_id, kanji_id, sort_order) [unique] }
+  Note: 'Authored whole-sentence reading and translation owned by a lesson/character group; original Japanese preserved. No per-segment annotation in this view.'
+}
+
+Ref: kanji_lesson_vocabulary.(kanji_lesson_id, kanji_id) > kanji_lesson_items.(kanji_lesson_id, kanji_id) [delete: cascade]
+Ref: kanji_lesson_examples.(kanji_lesson_id, kanji_id) > kanji_lesson_items.(kanji_lesson_id, kanji_id) [delete: cascade]
 
 Table document_attachments {
   id uuid [pk]

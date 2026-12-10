@@ -1,0 +1,1144 @@
+{
+  "metadata": {
+    "id": "n5-l01-cd1-2",
+    "level": "JLPT-N5",
+    "lesson": 1,
+    "track": "CD1.2",
+    "language": "ja",
+    "status": "asr-draft-unreviewed",
+    "human_verified": false,
+    "rag_ready": false,
+    "source_audio": "../../../../../JLPT-N5/listening/File Nghe N5 ĐGQ/Bài 1/CD1.2.mp3",
+    "source_audio_sha256": "f6e21ecf2c62856126b2547af4e95bbf6646bb49d78846b92d87ac602f317ce4",
+    "source_pdf_page": 23,
+    "duration_seconds": 73.656,
+    "engine": "faster-whisper",
+    "engine_version": "1.2.1",
+    "model": "small",
+    "device": "cpu",
+    "compute_type": "int8",
+    "settings": {
+      "language": "ja",
+      "task": "transcribe",
+      "beam_size": 5,
+      "vad_filter": true,
+      "condition_on_previous_text": false,
+      "word_timestamps": true,
+      "initial_prompt": null
+    },
+    "model_repository": "Systran/faster-whisper-small",
+    "model_revision": "536b0662742c02347bc0e980a01041f333bce120"
+  },
+  "segments": [
+    {
+      "id": "n5-l01-cd1-2-s001",
+      "start_seconds": 0.0,
+      "end_seconds": 5.12,
+      "text": "女の人の仕事は a ですか b ですか",
+      "avg_logprob": -0.2423476909662222,
+      "no_speech_prob": 0.3107505142688751,
+      "words": [
+        {
+          "start_seconds": 0.0,
+          "end_seconds": 0.38,
+          "text": "女",
+          "probability": 0.8471018075942993
+        },
+        {
+          "start_seconds": 0.38,
+          "end_seconds": 0.6,
+          "text": "の",
+          "probability": 0.994010329246521
+        },
+        {
+          "start_seconds": 0.6,
+          "end_seconds": 0.76,
+          "text": "人",
+          "probability": 0.9765554070472717
+        },
+        {
+          "start_seconds": 0.76,
+          "end_seconds": 0.98,
+          "text": "の",
+          "probability": 0.9934821724891663
+        },
+        {
+          "start_seconds": 0.98,
+          "end_seconds": 1.16,
+          "text": "仕",
+          "probability": 0.9940317869186401
+        },
+        {
+          "start_seconds": 1.16,
+          "end_seconds": 1.4,
+          "text": "事",
+          "probability": 0.9994663596153259
+        },
+        {
+          "start_seconds": 1.4,
+          "end_seconds": 1.7,
+          "text": "は",
+          "probability": 0.9520077705383301
+        },
+        {
+          "start_seconds": 1.7,
+          "end_seconds": 2.64,
+          "text": " a",
+          "probability": 0.035791099071502686
+        },
+        {
+          "start_seconds": 2.64,
+          "end_seconds": 2.86,
+          "text": " です",
+          "probability": 0.9076362252235413
+        },
+        {
+          "start_seconds": 2.86,
+          "end_seconds": 3.22,
+          "text": "か",
+          "probability": 0.9655269384384155
+        },
+        {
+          "start_seconds": 3.22,
+          "end_seconds": 4.26,
+          "text": " b",
+          "probability": 0.5872381329536438
+        },
+        {
+          "start_seconds": 4.26,
+          "end_seconds": 4.56,
+          "text": " です",
+          "probability": 0.9486457705497742
+        },
+        {
+          "start_seconds": 4.56,
+          "end_seconds": 5.12,
+          "text": "か",
+          "probability": 0.9958332180976868
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s002",
+      "start_seconds": 6.4,
+      "end_seconds": 17.41,
+      "text": "れいはじめましてワットです イギリスから来ました",
+      "avg_logprob": -0.2423476909662222,
+      "no_speech_prob": 0.3107505142688751,
+      "words": [
+        {
+          "start_seconds": 6.4,
+          "end_seconds": 6.88,
+          "text": "れ",
+          "probability": 0.029945923015475273
+        },
+        {
+          "start_seconds": 6.88,
+          "end_seconds": 7.12,
+          "text": "い",
+          "probability": 0.9281841516494751
+        },
+        {
+          "start_seconds": 12.91,
+          "end_seconds": 13.69,
+          "text": "は",
+          "probability": 0.46388500928878784
+        },
+        {
+          "start_seconds": 13.69,
+          "end_seconds": 13.81,
+          "text": "じ",
+          "probability": 0.9988623857498169
+        },
+        {
+          "start_seconds": 13.81,
+          "end_seconds": 13.91,
+          "text": "め",
+          "probability": 0.9985384941101074
+        },
+        {
+          "start_seconds": 13.91,
+          "end_seconds": 14.03,
+          "text": "ま",
+          "probability": 0.9976897239685059
+        },
+        {
+          "start_seconds": 14.03,
+          "end_seconds": 14.25,
+          "text": "して",
+          "probability": 0.9971969127655029
+        },
+        {
+          "start_seconds": 14.25,
+          "end_seconds": 14.95,
+          "text": "ワ",
+          "probability": 0.31832411885261536
+        },
+        {
+          "start_seconds": 14.95,
+          "end_seconds": 15.13,
+          "text": "ット",
+          "probability": 0.725843071937561
+        },
+        {
+          "start_seconds": 15.13,
+          "end_seconds": 15.43,
+          "text": "です",
+          "probability": 0.9443702697753906
+        },
+        {
+          "start_seconds": 16.07,
+          "end_seconds": 16.33,
+          "text": " イ",
+          "probability": 0.9552443027496338
+        },
+        {
+          "start_seconds": 16.33,
+          "end_seconds": 16.39,
+          "text": "ギ",
+          "probability": 0.9959410429000854
+        },
+        {
+          "start_seconds": 16.39,
+          "end_seconds": 16.49,
+          "text": "リ",
+          "probability": 0.9991337656974792
+        },
+        {
+          "start_seconds": 16.49,
+          "end_seconds": 16.63,
+          "text": "ス",
+          "probability": 0.9994074106216431
+        },
+        {
+          "start_seconds": 16.63,
+          "end_seconds": 16.81,
+          "text": "から",
+          "probability": 0.9965606331825256
+        },
+        {
+          "start_seconds": 16.81,
+          "end_seconds": 16.95,
+          "text": "来",
+          "probability": 0.6467618346214294
+        },
+        {
+          "start_seconds": 16.95,
+          "end_seconds": 17.41,
+          "text": "ました",
+          "probability": 0.9977127313613892
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s003",
+      "start_seconds": 18.03,
+      "end_seconds": 24.31,
+      "text": "はじめまして小林です 私は桜大学の教師です",
+      "avg_logprob": -0.2423476909662222,
+      "no_speech_prob": 0.3107505142688751,
+      "words": [
+        {
+          "start_seconds": 18.03,
+          "end_seconds": 18.51,
+          "text": "は",
+          "probability": 0.9574835300445557
+        },
+        {
+          "start_seconds": 18.51,
+          "end_seconds": 18.67,
+          "text": "じ",
+          "probability": 0.9995872378349304
+        },
+        {
+          "start_seconds": 18.67,
+          "end_seconds": 18.79,
+          "text": "め",
+          "probability": 0.999261200428009
+        },
+        {
+          "start_seconds": 18.79,
+          "end_seconds": 18.95,
+          "text": "ま",
+          "probability": 0.9991564750671387
+        },
+        {
+          "start_seconds": 18.95,
+          "end_seconds": 19.23,
+          "text": "して",
+          "probability": 0.9985653758049011
+        },
+        {
+          "start_seconds": 19.23,
+          "end_seconds": 19.71,
+          "text": "小",
+          "probability": 0.5186232328414917
+        },
+        {
+          "start_seconds": 19.71,
+          "end_seconds": 19.89,
+          "text": "林",
+          "probability": 0.8607184886932373
+        },
+        {
+          "start_seconds": 19.89,
+          "end_seconds": 20.41,
+          "text": "です",
+          "probability": 0.9899222254753113
+        },
+        {
+          "start_seconds": 20.59,
+          "end_seconds": 21.81,
+          "text": " 私",
+          "probability": 0.9386813044548035
+        },
+        {
+          "start_seconds": 21.81,
+          "end_seconds": 22.17,
+          "text": "は",
+          "probability": 0.9979252815246582
+        },
+        {
+          "start_seconds": 22.17,
+          "end_seconds": 22.71,
+          "text": "桜",
+          "probability": 0.9237575829029083
+        },
+        {
+          "start_seconds": 22.71,
+          "end_seconds": 22.95,
+          "text": "大",
+          "probability": 0.995771586894989
+        },
+        {
+          "start_seconds": 22.95,
+          "end_seconds": 23.11,
+          "text": "学",
+          "probability": 0.9979023933410645
+        },
+        {
+          "start_seconds": 23.11,
+          "end_seconds": 23.39,
+          "text": "の",
+          "probability": 0.9983674883842468
+        },
+        {
+          "start_seconds": 23.39,
+          "end_seconds": 23.69,
+          "text": "教",
+          "probability": 0.9878461956977844
+        },
+        {
+          "start_seconds": 23.69,
+          "end_seconds": 23.87,
+          "text": "師",
+          "probability": 0.9502314329147339
+        },
+        {
+          "start_seconds": 23.87,
+          "end_seconds": 24.31,
+          "text": "です",
+          "probability": 0.9982428550720215
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s004",
+      "start_seconds": 24.31,
+      "end_seconds": 29.73,
+      "text": "あ私も教師です 富士大学ですどうぞよろしく",
+      "avg_logprob": -0.2423476909662222,
+      "no_speech_prob": 0.3107505142688751,
+      "words": [
+        {
+          "start_seconds": 24.31,
+          "end_seconds": 24.81,
+          "text": "あ",
+          "probability": 0.441843718290329
+        },
+        {
+          "start_seconds": 24.81,
+          "end_seconds": 25.89,
+          "text": "私",
+          "probability": 0.7935866117477417
+        },
+        {
+          "start_seconds": 25.89,
+          "end_seconds": 26.09,
+          "text": "も",
+          "probability": 0.9843209981918335
+        },
+        {
+          "start_seconds": 26.09,
+          "end_seconds": 26.33,
+          "text": "教",
+          "probability": 0.9896742701530457
+        },
+        {
+          "start_seconds": 26.33,
+          "end_seconds": 26.51,
+          "text": "師",
+          "probability": 0.9900451302528381
+        },
+        {
+          "start_seconds": 26.51,
+          "end_seconds": 26.89,
+          "text": "です",
+          "probability": 0.9977118968963623
+        },
+        {
+          "start_seconds": 27.39,
+          "end_seconds": 27.57,
+          "text": " 富",
+          "probability": 0.4776504933834076
+        },
+        {
+          "start_seconds": 27.57,
+          "end_seconds": 27.71,
+          "text": "士",
+          "probability": 0.9393583536148071
+        },
+        {
+          "start_seconds": 27.71,
+          "end_seconds": 27.83,
+          "text": "大",
+          "probability": 0.9941418766975403
+        },
+        {
+          "start_seconds": 27.83,
+          "end_seconds": 28.05,
+          "text": "学",
+          "probability": 0.9992189407348633
+        },
+        {
+          "start_seconds": 28.05,
+          "end_seconds": 28.55,
+          "text": "です",
+          "probability": 0.9983972907066345
+        },
+        {
+          "start_seconds": 28.55,
+          "end_seconds": 29.21,
+          "text": "どう",
+          "probability": 0.8108747005462646
+        },
+        {
+          "start_seconds": 29.21,
+          "end_seconds": 29.37,
+          "text": "ぞ",
+          "probability": 0.9998384714126587
+        },
+        {
+          "start_seconds": 29.37,
+          "end_seconds": 29.73,
+          "text": "よろしく",
+          "probability": 0.9790928363800049
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s005",
+      "start_seconds": 33.67,
+      "end_seconds": 35.93,
+      "text": "初めまして、ワンです。",
+      "avg_logprob": -0.20174047201871873,
+      "no_speech_prob": 0.8916569948196411,
+      "words": [
+        {
+          "start_seconds": 33.67,
+          "end_seconds": 34.15,
+          "text": "初",
+          "probability": 0.14808796346187592
+        },
+        {
+          "start_seconds": 34.15,
+          "end_seconds": 34.63,
+          "text": "め",
+          "probability": 0.971947193145752
+        },
+        {
+          "start_seconds": 34.63,
+          "end_seconds": 34.75,
+          "text": "ま",
+          "probability": 0.9975009560585022
+        },
+        {
+          "start_seconds": 34.75,
+          "end_seconds": 34.95,
+          "text": "して、",
+          "probability": 0.9993221759796143
+        },
+        {
+          "start_seconds": 35.07,
+          "end_seconds": 35.61,
+          "text": "ワ",
+          "probability": 0.4627141058444977
+        },
+        {
+          "start_seconds": 35.61,
+          "end_seconds": 35.69,
+          "text": "ン",
+          "probability": 0.9812873005867004
+        },
+        {
+          "start_seconds": 35.69,
+          "end_seconds": 35.93,
+          "text": "です。",
+          "probability": 0.9896278381347656
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s006",
+      "start_seconds": 36.69,
+      "end_seconds": 38.79,
+      "text": "初めまして、ごとうです。",
+      "avg_logprob": -0.20174047201871873,
+      "no_speech_prob": 0.8916569948196411,
+      "words": [
+        {
+          "start_seconds": 36.69,
+          "end_seconds": 36.99,
+          "text": "初",
+          "probability": 0.20852261781692505
+        },
+        {
+          "start_seconds": 36.99,
+          "end_seconds": 37.25,
+          "text": "め",
+          "probability": 0.9974923133850098
+        },
+        {
+          "start_seconds": 37.25,
+          "end_seconds": 37.39,
+          "text": "ま",
+          "probability": 0.9988874793052673
+        },
+        {
+          "start_seconds": 37.39,
+          "end_seconds": 37.65,
+          "text": "して、",
+          "probability": 0.9995036125183105
+        },
+        {
+          "start_seconds": 38.17,
+          "end_seconds": 38.25,
+          "text": "ご",
+          "probability": 0.8177518248558044
+        },
+        {
+          "start_seconds": 38.25,
+          "end_seconds": 38.41,
+          "text": "とう",
+          "probability": 0.25081667304039
+        },
+        {
+          "start_seconds": 38.41,
+          "end_seconds": 38.79,
+          "text": "です。",
+          "probability": 0.9958951473236084
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s007",
+      "start_seconds": 39.97,
+      "end_seconds": 41.77,
+      "text": "ごとうさんは、先生ですか?",
+      "avg_logprob": -0.20174047201871873,
+      "no_speech_prob": 0.8916569948196411,
+      "words": [
+        {
+          "start_seconds": 39.97,
+          "end_seconds": 40.11,
+          "text": "ご",
+          "probability": 0.8587784767150879
+        },
+        {
+          "start_seconds": 40.11,
+          "end_seconds": 40.29,
+          "text": "とう",
+          "probability": 0.9827783703804016
+        },
+        {
+          "start_seconds": 40.29,
+          "end_seconds": 40.51,
+          "text": "さん",
+          "probability": 0.9895762205123901
+        },
+        {
+          "start_seconds": 40.51,
+          "end_seconds": 40.79,
+          "text": "は、",
+          "probability": 0.986425518989563
+        },
+        {
+          "start_seconds": 41.01,
+          "end_seconds": 41.31,
+          "text": "先生",
+          "probability": 0.948574423789978
+        },
+        {
+          "start_seconds": 41.31,
+          "end_seconds": 41.77,
+          "text": "ですか?",
+          "probability": 0.9908005595207214
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s008",
+      "start_seconds": 42.39,
+      "end_seconds": 44.11,
+      "text": "いいえ、医者です。",
+      "avg_logprob": -0.20174047201871873,
+      "no_speech_prob": 0.8916569948196411,
+      "words": [
+        {
+          "start_seconds": 42.39,
+          "end_seconds": 42.65,
+          "text": "いい",
+          "probability": 0.5763001441955566
+        },
+        {
+          "start_seconds": 42.65,
+          "end_seconds": 42.85,
+          "text": "え、",
+          "probability": 0.9853661060333252
+        },
+        {
+          "start_seconds": 43.45,
+          "end_seconds": 43.55,
+          "text": "医",
+          "probability": 0.9935402870178223
+        },
+        {
+          "start_seconds": 43.55,
+          "end_seconds": 43.75,
+          "text": "者",
+          "probability": 0.9760539531707764
+        },
+        {
+          "start_seconds": 43.75,
+          "end_seconds": 44.11,
+          "text": "です。",
+          "probability": 0.9982308745384216
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s009",
+      "start_seconds": 44.75,
+      "end_seconds": 46.67,
+      "text": "ああ、私も医者です。",
+      "avg_logprob": -0.20174047201871873,
+      "no_speech_prob": 0.8916569948196411,
+      "words": [
+        {
+          "start_seconds": 44.75,
+          "end_seconds": 44.97,
+          "text": "ああ、",
+          "probability": 0.47370052337646484
+        },
+        {
+          "start_seconds": 45.59,
+          "end_seconds": 45.91,
+          "text": "私",
+          "probability": 0.9017150402069092
+        },
+        {
+          "start_seconds": 45.91,
+          "end_seconds": 46.11,
+          "text": "も",
+          "probability": 0.9969512224197388
+        },
+        {
+          "start_seconds": 46.11,
+          "end_seconds": 46.27,
+          "text": "医",
+          "probability": 0.9775495529174805
+        },
+        {
+          "start_seconds": 46.27,
+          "end_seconds": 46.43,
+          "text": "者",
+          "probability": 0.9949153661727905
+        },
+        {
+          "start_seconds": 46.43,
+          "end_seconds": 46.67,
+          "text": "です。",
+          "probability": 0.9993526339530945
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s010",
+      "start_seconds": 48.9,
+      "end_seconds": 49.12,
+      "text": "に。",
+      "avg_logprob": -0.20174047201871873,
+      "no_speech_prob": 0.8916569948196411,
+      "words": [
+        {
+          "start_seconds": 48.9,
+          "end_seconds": 49.12,
+          "text": "に。",
+          "probability": 0.39009571075439453
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s011",
+      "start_seconds": 50.36,
+      "end_seconds": 52.26,
+      "text": "失礼ですが、お名前は?",
+      "avg_logprob": -0.20174047201871873,
+      "no_speech_prob": 0.8916569948196411,
+      "words": [
+        {
+          "start_seconds": 50.36,
+          "end_seconds": 50.56,
+          "text": "失",
+          "probability": 0.9526172280311584
+        },
+        {
+          "start_seconds": 50.56,
+          "end_seconds": 50.78,
+          "text": "礼",
+          "probability": 0.999342143535614
+        },
+        {
+          "start_seconds": 50.78,
+          "end_seconds": 50.98,
+          "text": "です",
+          "probability": 0.9982567429542542
+        },
+        {
+          "start_seconds": 50.98,
+          "end_seconds": 51.24,
+          "text": "が、",
+          "probability": 0.9990813732147217
+        },
+        {
+          "start_seconds": 51.62,
+          "end_seconds": 51.74,
+          "text": "お",
+          "probability": 0.9879240989685059
+        },
+        {
+          "start_seconds": 51.74,
+          "end_seconds": 51.84,
+          "text": "名",
+          "probability": 0.9885289072990417
+        },
+        {
+          "start_seconds": 51.84,
+          "end_seconds": 52.08,
+          "text": "前",
+          "probability": 0.9994702935218811
+        },
+        {
+          "start_seconds": 52.08,
+          "end_seconds": 52.26,
+          "text": "は?",
+          "probability": 0.9988791346549988
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s012",
+      "start_seconds": 53.04,
+      "end_seconds": 55.58,
+      "text": "ミラーです。アメリカから来ました。",
+      "avg_logprob": -0.20174047201871873,
+      "no_speech_prob": 0.8916569948196411,
+      "words": [
+        {
+          "start_seconds": 53.04,
+          "end_seconds": 53.3,
+          "text": "ミ",
+          "probability": 0.8804168105125427
+        },
+        {
+          "start_seconds": 53.3,
+          "end_seconds": 53.44,
+          "text": "ラ",
+          "probability": 0.9870015382766724
+        },
+        {
+          "start_seconds": 53.44,
+          "end_seconds": 53.54,
+          "text": "ー",
+          "probability": 0.9891092777252197
+        },
+        {
+          "start_seconds": 53.54,
+          "end_seconds": 53.72,
+          "text": "です。",
+          "probability": 0.9979543685913086
+        },
+        {
+          "start_seconds": 54.46,
+          "end_seconds": 54.58,
+          "text": "ア",
+          "probability": 0.9683654308319092
+        },
+        {
+          "start_seconds": 54.58,
+          "end_seconds": 54.68,
+          "text": "メ",
+          "probability": 0.998149037361145
+        },
+        {
+          "start_seconds": 54.68,
+          "end_seconds": 54.8,
+          "text": "リ",
+          "probability": 0.999264657497406
+        },
+        {
+          "start_seconds": 54.8,
+          "end_seconds": 54.9,
+          "text": "カ",
+          "probability": 0.9982870221138
+        },
+        {
+          "start_seconds": 54.9,
+          "end_seconds": 55.12,
+          "text": "から",
+          "probability": 0.9973364472389221
+        },
+        {
+          "start_seconds": 55.12,
+          "end_seconds": 55.28,
+          "text": "来",
+          "probability": 0.8670530915260315
+        },
+        {
+          "start_seconds": 55.28,
+          "end_seconds": 55.58,
+          "text": "ました。",
+          "probability": 0.998910665512085
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s013",
+      "start_seconds": 56.5,
+      "end_seconds": 57.82,
+      "text": "私は林です。",
+      "avg_logprob": -0.20174047201871873,
+      "no_speech_prob": 0.8916569948196411,
+      "words": [
+        {
+          "start_seconds": 56.5,
+          "end_seconds": 56.98,
+          "text": "私",
+          "probability": 0.9596861600875854
+        },
+        {
+          "start_seconds": 56.98,
+          "end_seconds": 57.22,
+          "text": "は",
+          "probability": 0.9942880272865295
+        },
+        {
+          "start_seconds": 57.22,
+          "end_seconds": 57.44,
+          "text": "林",
+          "probability": 0.21743083000183105
+        },
+        {
+          "start_seconds": 57.44,
+          "end_seconds": 57.82,
+          "text": "です。",
+          "probability": 0.9986494183540344
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s014",
+      "start_seconds": 58.48,
+      "end_seconds": 60.28,
+      "text": "ミラーさんは会社員ですか?",
+      "avg_logprob": -0.20174047201871873,
+      "no_speech_prob": 0.8916569948196411,
+      "words": [
+        {
+          "start_seconds": 58.48,
+          "end_seconds": 58.66,
+          "text": "ミ",
+          "probability": 0.9610210657119751
+        },
+        {
+          "start_seconds": 58.66,
+          "end_seconds": 58.78,
+          "text": "ラ",
+          "probability": 0.9994627833366394
+        },
+        {
+          "start_seconds": 58.78,
+          "end_seconds": 58.88,
+          "text": "ー",
+          "probability": 0.9992849230766296
+        },
+        {
+          "start_seconds": 58.88,
+          "end_seconds": 59.02,
+          "text": "さん",
+          "probability": 0.9961298704147339
+        },
+        {
+          "start_seconds": 59.02,
+          "end_seconds": 59.28,
+          "text": "は",
+          "probability": 0.9981783628463745
+        },
+        {
+          "start_seconds": 59.28,
+          "end_seconds": 59.54,
+          "text": "会",
+          "probability": 0.5807633399963379
+        },
+        {
+          "start_seconds": 59.54,
+          "end_seconds": 59.74,
+          "text": "社",
+          "probability": 0.999049961566925
+        },
+        {
+          "start_seconds": 59.74,
+          "end_seconds": 59.94,
+          "text": "員",
+          "probability": 0.9866804480552673
+        },
+        {
+          "start_seconds": 59.94,
+          "end_seconds": 60.28,
+          "text": "ですか?",
+          "probability": 0.9934747815132141
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s015",
+      "start_seconds": 61.16,
+      "end_seconds": 61.46,
+      "text": "はい。",
+      "avg_logprob": -0.20174047201871873,
+      "no_speech_prob": 0.8916569948196411,
+      "words": [
+        {
+          "start_seconds": 61.16,
+          "end_seconds": 61.46,
+          "text": "はい。",
+          "probability": 0.9681881666183472
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s016",
+      "start_seconds": 62.02,
+      "end_seconds": 66.12,
+      "text": "IMCの社員です どうぞよろしくお願いします",
+      "avg_logprob": -0.3056373204055585,
+      "no_speech_prob": 0.7266718745231628,
+      "words": [
+        {
+          "start_seconds": 62.02,
+          "end_seconds": 62.5,
+          "text": "IM",
+          "probability": 0.032243210822343826
+        },
+        {
+          "start_seconds": 62.5,
+          "end_seconds": 62.9,
+          "text": "C",
+          "probability": 0.9992363452911377
+        },
+        {
+          "start_seconds": 62.9,
+          "end_seconds": 63.06,
+          "text": "の",
+          "probability": 0.9253795146942139
+        },
+        {
+          "start_seconds": 63.06,
+          "end_seconds": 63.3,
+          "text": "社",
+          "probability": 0.8409313559532166
+        },
+        {
+          "start_seconds": 63.3,
+          "end_seconds": 63.4,
+          "text": "員",
+          "probability": 0.9980949759483337
+        },
+        {
+          "start_seconds": 63.4,
+          "end_seconds": 63.66,
+          "text": "です",
+          "probability": 0.9818457365036011
+        },
+        {
+          "start_seconds": 63.66,
+          "end_seconds": 64.8,
+          "text": " ど",
+          "probability": 0.3715153634548187
+        },
+        {
+          "start_seconds": 64.8,
+          "end_seconds": 64.92,
+          "text": "う",
+          "probability": 0.9906569719314575
+        },
+        {
+          "start_seconds": 64.92,
+          "end_seconds": 65.0,
+          "text": "ぞ",
+          "probability": 0.9994958639144897
+        },
+        {
+          "start_seconds": 65.0,
+          "end_seconds": 65.28,
+          "text": "よろしく",
+          "probability": 0.9331852197647095
+        },
+        {
+          "start_seconds": 65.28,
+          "end_seconds": 66.12,
+          "text": "お願いします",
+          "probability": 0.7669064402580261
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s017",
+      "start_seconds": 66.74,
+      "end_seconds": 70.8,
+      "text": "私も会社員です パワーデンキの社員です",
+      "avg_logprob": -0.3056373204055585,
+      "no_speech_prob": 0.7266718745231628,
+      "words": [
+        {
+          "start_seconds": 66.74,
+          "end_seconds": 67.22,
+          "text": "私",
+          "probability": 0.8819552659988403
+        },
+        {
+          "start_seconds": 67.22,
+          "end_seconds": 67.56,
+          "text": "も",
+          "probability": 0.9947003126144409
+        },
+        {
+          "start_seconds": 67.56,
+          "end_seconds": 67.74,
+          "text": "会",
+          "probability": 0.9542120695114136
+        },
+        {
+          "start_seconds": 67.74,
+          "end_seconds": 67.98,
+          "text": "社",
+          "probability": 0.9992958307266235
+        },
+        {
+          "start_seconds": 67.98,
+          "end_seconds": 68.16,
+          "text": "員",
+          "probability": 0.9979323148727417
+        },
+        {
+          "start_seconds": 68.16,
+          "end_seconds": 68.48,
+          "text": "です",
+          "probability": 0.9966657757759094
+        },
+        {
+          "start_seconds": 68.48,
+          "end_seconds": 69.34,
+          "text": " パ",
+          "probability": 0.7878343462944031
+        },
+        {
+          "start_seconds": 69.34,
+          "end_seconds": 69.5,
+          "text": "ワ",
+          "probability": 0.9633777737617493
+        },
+        {
+          "start_seconds": 69.5,
+          "end_seconds": 69.74,
+          "text": "ーデ",
+          "probability": 0.6619780510663986
+        },
+        {
+          "start_seconds": 69.74,
+          "end_seconds": 69.82,
+          "text": "ン",
+          "probability": 0.980521559715271
+        },
+        {
+          "start_seconds": 69.82,
+          "end_seconds": 69.94,
+          "text": "キ",
+          "probability": 0.9946771860122681
+        },
+        {
+          "start_seconds": 69.94,
+          "end_seconds": 70.08,
+          "text": "の",
+          "probability": 0.9575058221817017
+        },
+        {
+          "start_seconds": 70.08,
+          "end_seconds": 70.3,
+          "text": "社",
+          "probability": 0.9901328086853027
+        },
+        {
+          "start_seconds": 70.3,
+          "end_seconds": 70.5,
+          "text": "員",
+          "probability": 0.9994503855705261
+        },
+        {
+          "start_seconds": 70.5,
+          "end_seconds": 70.8,
+          "text": "です",
+          "probability": 0.9977635145187378
+        }
+      ]
+    },
+    {
+      "id": "n5-l01-cd1-2-s018",
+      "start_seconds": 70.8,
+      "end_seconds": 72.1,
+      "text": "どうぞよろしく",
+      "avg_logprob": -0.3056373204055585,
+      "no_speech_prob": 0.7266718745231628,
+      "words": [
+        {
+          "start_seconds": 70.8,
+          "end_seconds": 71.58,
+          "text": "どう",
+          "probability": 0.35313552618026733
+        },
+        {
+          "start_seconds": 71.58,
+          "end_seconds": 71.74,
+          "text": "ぞ",
+          "probability": 0.9997797608375549
+        },
+        {
+          "start_seconds": 71.74,
+          "end_seconds": 72.1,
+          "text": "よろしく",
+          "probability": 0.9720860719680786
+        }
+      ]
+    }
+  ]
+}

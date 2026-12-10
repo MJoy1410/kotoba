@@ -87,18 +87,49 @@ Thay user-role cần vô hiệu phiên của user bằng security stamp và refr
 
 ### Kanji
 
+KOT-14 đã ánh xạ bốn bảng dưới đây bằng migration `20261210094612_AddKanji`.
+`character` chứa đúng một Unicode scalar Hán tự, hỗ trợ supplementary planes; nghĩa,
+gợi nhớ và mô tả bài giới hạn 4000 ký tự. Âm On/Kun dùng `text[]`, mỗi mảng tối đa 20
+âm, mỗi âm 1–100 ký tự và không trùng sau trim. Bài tối đa 200 chữ với thứ tự duy nhất;
+liên kết từ tối đa 120 chữ và backend kiểm từng chữ có trong surface.
+Mọi thay đổi dùng lock curriculum chung và Version. Chi tiết contract/quyền/visibility:
+[kanji-api.md](kanji-api.md). Không tự seed học liệu kanji vào dev.
+
 | Bảng | PK / FK chính | Dữ liệu quan trọng |
 | --- | --- | --- |
 | kanji_characters | id; unique character | âm Hán Việt, nghĩa, On[], Kun[], số nét, ghi nhớ, level |
 | vocabulary_kanji | vocabulary_id + kanji_id | liên kết hai chiều giữa từ và chữ |
 | kanji_lessons | id; course_id | slug, title, thứ tự riêng, trạng thái xuất bản |
 | kanji_lesson_items | kanji_lesson_id + kanji_id | thứ tự chữ trong bài kanji |
+| kanji_lesson_vocabulary | kanji_lesson_id + kanji_id + vocabulary_id | từ dùng chung theo nhóm chữ; category và thứ tự |
+| kanji_lesson_examples | id; composite FK tới item bài/chữ | câu gốc, cách đọc cả câu, bản dịch và thứ tự |
 
-KanjiLesson và Lesson thuộc chung course/level nhưng có thứ tự và tiến độ độc lập. Không có FK ép bài kanji 1 phải ứng với lesson 1. Thứ tự nét/ảnh minh họa tham khảo PDF đính kèm trong v1; chưa thiết kế trình chấm viết tay hoặc nét hoạt hình.
+Mở rộng KOT-14: migration `20261210124849_AddKanjiLessonContent` thêm hai bảng nội
+dung theo group bài/chữ. FK composite tới kanji_lesson_items, cascade khi bỏ đúng
+item; từ vựng vẫn FK Restrict. Reorder dùng thứ tự tạm còn trống trong miền hợp lệ,
+giữ item/FK/nội dung; không xóa rồi tạo lại mọi item. Một transaction/version lưu
+toàn bộ nhóm từ/ví dụ, validate lại khi sửa Published. Query visibility từ dùng hợp
+các lesson thường và bài kanji Published; không suy ra publication từ vocabulary_kanji.
+Shared-word protection kiểm cả hai loại bài, không phụ thuộc parent course đang ẩn.
+
+Quyết định 2026-12-10 thay thiết kế chung parent: `courses.kind = Japanese | Kanji`.
+Lesson chỉ thuộc khóa Japanese, KanjiLesson chỉ thuộc khóa Kanji. Hai khóa có lifecycle,
+thứ tự, slug và bài riêng; không có FK ép hai khóa hoặc bài tương ứng nhau. Loại khóa
+được cố định sau khi tạo; backend kiểm loại parent khi tạo/sửa bài, lọc/paging course
+theo kind và kiểm visibility độc lập. Thứ tự nét/ảnh minh họa tham khảo PDF đính kèm
+trong v1; chưa thiết kế trình chấm viết tay hoặc nét hoạt hình.
+
+Migration `20261210102719_SplitCourseKinds` thêm kind, giữ course cũ thành Japanese,
+tạo course Kanji riêng và chuyển FK các bài kanji cũ. Giữ ID bài, items, vocabulary links;
+bump Version để từ chối stale clients. Khóa mới chưa có bài bắt đầu Draft. Migration
+Down chỉ bỏ discriminator, giữ course/bài và không tự gộp/xóa dữ liệu đã biên soạn.
 
 `vocabulary_kanji` chỉ biểu diễn chữ có trong từ, không ép ghép âm từng kanji để suy ra cách đọc cả từ. Backend có thể gợi ý liên kết từ ký tự, admin kiểm tra rồi lưu; từ chỉ kana không có liên kết.
 
 ### Media & Import
+
+KOT-15 đã triển khai `media_assets`, `document_attachments`, `lesson_audio_tracks` bằng migration `20261210134926_AddMediaAssets` (đã áp dev/test). File ngoài webroot, key UUID chỉ server biết, SHA-256/metadata trong DB; bytes bất biến. PDF có XOR owner Lesson/KanjiLesson và unique order từng owner, audio thuộc Lesson. API bảo vệ theo uploader/Admin cho file riêng và cả trạng thái khóa/bài cho Learner. Chưa có import_jobs/XLSX/parser hay player; CSV UTF-8 chỉ là nguồn import riêng. Xem [media-api.md](media-api.md).
+
 
 | Bảng | PK / FK chính | Dữ liệu quan trọng |
 | --- | --- | --- |

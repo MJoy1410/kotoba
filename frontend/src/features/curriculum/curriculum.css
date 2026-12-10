@@ -5,6 +5,9 @@
 .content-heading p, .content-row-main p { color: var(--color-muted); overflow-wrap: anywhere; }
 .content-search { display: flex; gap: var(--space-4); align-items: end; margin-block: var(--space-5); }
 .content-search .field { flex: 1; margin: 0; }
+.course-kind-filter { margin-block: var(--space-5); }
+.course-kind-filter select { display: block; width: min(100%, 22rem); min-height: var(--control-height); padding: .65rem .85rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font: inherit; cursor: pointer; }
+.course-kind-filter select:focus-visible { outline: 3px solid var(--color-teal); outline-offset: 3px; }
 .content-list { list-style: none; padding: 0; margin-block: var(--space-5); }
 .content-list > li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); padding-block: var(--space-5); border-bottom: 1px solid var(--color-border); }
 .content-row-main { min-width: 0; flex: 1; }

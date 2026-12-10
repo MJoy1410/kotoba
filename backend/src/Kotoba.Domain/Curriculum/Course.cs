@@ -7,6 +7,7 @@ public sealed class Course
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
     public string JlptLevel { get; set; } = string.Empty;
+    public CourseKind Kind { get; set; } = CourseKind.Japanese;
     public ContentStatus Status { get; set; } = ContentStatus.Draft;
     public int SortOrder { get; set; }
     public DateTime? PublishedAt { get; set; }

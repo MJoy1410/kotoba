@@ -17,7 +17,7 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -50,6 +50,14 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
                         .HasMaxLength(2)
                         .HasColumnType("character varying(2)")
                         .HasColumnName("jlpt_level");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Japanese")
+                        .HasColumnName("kind");
 
                     b.Property<DateTime?>("PublishedAt")
                         .HasColumnType("timestamp with time zone")
@@ -96,6 +104,8 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
 
                     b.ToTable("courses", null, t =>
                         {
+                            t.HasCheckConstraint("ck_courses_kind", "kind IN ('Japanese', 'Kanji')");
+
                             t.HasCheckConstraint("ck_courses_level", "jlpt_level IN ('N5', 'N4')");
 
                             t.HasCheckConstraint("ck_courses_order", "sort_order BETWEEN 0 AND 1000000");
@@ -485,6 +495,485 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
                     b.ToTable("vocabulary_examples", null, t =>
                         {
                             t.HasCheckConstraint("ck_vocabulary_example_order", "sort_order BETWEEN 0 AND 1000000");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Kanji.KanjiCharacter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("ArchivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_at");
+
+                    b.Property<string>("Character")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("character");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("HanViet")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("han_viet");
+
+                    b.Property<string>("JlptLevel")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("character varying(2)")
+                        .HasColumnName("jlpt_level");
+
+                    b.PrimitiveCollection<string[]>("KunReadings")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("kun_readings");
+
+                    b.Property<string>("MeaningVi")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("meaning_vi");
+
+                    b.Property<string>("Mnemonic")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("mnemonic");
+
+                    b.PrimitiveCollection<string[]>("OnReadings")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("on_readings");
+
+                    b.Property<int?>("StrokeCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("stroke_count");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Character")
+                        .IsUnique()
+                        .HasDatabaseName("ux_kanji_characters_character");
+
+                    b.ToTable("kanji_characters", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_kanji_character", "char_length(character) = 1");
+
+                            t.HasCheckConstraint("ck_kanji_level", "jlpt_level IN ('N5', 'N4')");
+
+                            t.HasCheckConstraint("ck_kanji_readings", "cardinality(on_readings) <= 20 AND cardinality(kun_readings) <= 20");
+
+                            t.HasCheckConstraint("ck_kanji_strokes", "stroke_count IS NULL OR stroke_count BETWEEN 1 AND 64");
+
+                            t.HasCheckConstraint("ck_kanji_text", "length(btrim(han_viet)) > 0 AND length(btrim(meaning_vi)) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Kanji.KanjiLesson", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("ArchivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_at");
+
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("course_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("description");
+
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("slug");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_kanji_lessons_course_slug");
+
+                    b.HasIndex("CourseId", "Status", "SortOrder");
+
+                    b.ToTable("kanji_lessons", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_kanji_lessons_order", "sort_order BETWEEN 0 AND 1000000");
+
+                            t.HasCheckConstraint("ck_kanji_lessons_publication", "status <> 'Published' OR published_at IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_kanji_lessons_slug", "slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'");
+
+                            t.HasCheckConstraint("ck_kanji_lessons_status", "status IN ('Draft', 'Published')");
+
+                            t.HasCheckConstraint("ck_kanji_lessons_title", "length(btrim(title)) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Kanji.KanjiLessonExample", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("KanjiId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kanji_id");
+
+                    b.Property<Guid>("KanjiLessonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kanji_lesson_id");
+
+                    b.Property<string>("Reading")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("reading");
+
+                    b.Property<string>("SentenceJa")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("sentence_ja");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("TranslationVi")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("translation_vi");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KanjiLessonId", "KanjiId", "SortOrder")
+                        .IsUnique()
+                        .HasDatabaseName("ux_kanji_lesson_examples_order");
+
+                    b.ToTable("kanji_lesson_examples", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_kanji_lesson_examples_order", "sort_order BETWEEN 0 AND 1000000");
+
+                            t.HasCheckConstraint("ck_kanji_lesson_examples_text", "length(btrim(sentence_ja)) > 0 AND length(btrim(reading)) > 0 AND length(btrim(translation_vi)) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Kanji.KanjiLessonItem", b =>
+                {
+                    b.Property<Guid>("KanjiLessonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kanji_lesson_id");
+
+                    b.Property<Guid>("KanjiId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kanji_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("KanjiLessonId", "KanjiId");
+
+                    b.HasIndex("KanjiId");
+
+                    b.HasIndex("KanjiLessonId", "SortOrder")
+                        .IsUnique()
+                        .HasDatabaseName("ux_kanji_lesson_items_order");
+
+                    b.ToTable("kanji_lesson_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_kanji_lesson_items_order", "sort_order BETWEEN 0 AND 1000000");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Kanji.KanjiLessonVocabulary", b =>
+                {
+                    b.Property<Guid>("KanjiLessonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kanji_lesson_id");
+
+                    b.Property<Guid>("KanjiId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kanji_id");
+
+                    b.Property<Guid>("VocabularyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vocabulary_id");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("category");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("KanjiLessonId", "KanjiId", "VocabularyId");
+
+                    b.HasIndex("VocabularyId");
+
+                    b.HasIndex("KanjiLessonId", "KanjiId", "SortOrder")
+                        .IsUnique()
+                        .HasDatabaseName("ux_kanji_lesson_vocabulary_order");
+
+                    b.ToTable("kanji_lesson_vocabulary", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_kanji_lesson_vocabulary_order", "sort_order BETWEEN 0 AND 1000000");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Kanji.VocabularyKanji", b =>
+                {
+                    b.Property<Guid>("VocabularyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vocabulary_id");
+
+                    b.Property<Guid>("KanjiId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kanji_id");
+
+                    b.HasKey("VocabularyId", "KanjiId");
+
+                    b.HasIndex("KanjiId");
+
+                    b.ToTable("vocabulary_kanji", (string)null);
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Media.DocumentAttachment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<Guid?>("KanjiLessonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kanji_lesson_id");
+
+                    b.Property<Guid?>("LessonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lesson_id");
+
+                    b.Property<int?>("PageEnd")
+                        .HasColumnType("integer")
+                        .HasColumnName("page_end");
+
+                    b.Property<int?>("PageStart")
+                        .HasColumnType("integer")
+                        .HasColumnName("page_start");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("KanjiLessonId", "SortOrder")
+                        .IsUnique()
+                        .HasFilter("kanji_lesson_id IS NOT NULL");
+
+                    b.HasIndex("LessonId", "SortOrder")
+                        .IsUnique()
+                        .HasFilter("lesson_id IS NOT NULL");
+
+                    b.ToTable("document_attachments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_document_order", "sort_order BETWEEN 0 AND 1000000");
+
+                            t.HasCheckConstraint("ck_document_owner", "(lesson_id IS NOT NULL)::int + (kanji_lesson_id IS NOT NULL)::int = 1");
+
+                            t.HasCheckConstraint("ck_document_pages", "(page_start IS NULL AND page_end IS NULL) OR (page_start IS NOT NULL AND page_end IS NOT NULL AND page_start >= 1 AND page_end >= page_start)");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Media.LessonAudioTrack", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AssetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asset_id");
+
+                    b.Property<Guid>("LessonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lesson_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("TranscriptJa")
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)")
+                        .HasColumnName("transcript_ja");
+
+                    b.Property<string>("TranslationVi")
+                        .HasMaxLength(20000)
+                        .HasColumnType("character varying(20000)")
+                        .HasColumnName("translation_vi");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssetId");
+
+                    b.HasIndex("LessonId", "SortOrder")
+                        .IsUnique();
+
+                    b.ToTable("lesson_audio_tracks", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_audio_order", "sort_order BETWEEN 0 AND 1000000");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Media.MediaAsset", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("ArchivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_at");
+
+                    b.Property<long>("ByteSize")
+                        .HasColumnType("bigint")
+                        .HasColumnName("byte_size");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("content_type");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<decimal?>("DurationSeconds")
+                        .HasPrecision(10, 3)
+                        .HasColumnType("numeric(10,3)")
+                        .HasColumnName("duration_seconds");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("OriginalName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("original_name");
+
+                    b.Property<int?>("PageCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("page_count");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sha256");
+
+                    b.Property<string>("StorageKey")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("storage_key");
+
+                    b.Property<Guid>("UploadedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uploaded_by");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StorageKey")
+                        .IsUnique();
+
+                    b.HasIndex("UploadedBy");
+
+                    b.ToTable("media_assets", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_media_kind", "kind IN ('Pdf','Audio','ImportFile')");
+
+                            t.HasCheckConstraint("ck_media_size", "byte_size > 0 AND byte_size <= 52428800");
                         });
                 });
 
@@ -894,6 +1383,112 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
                     b.HasOne("Kotoba.Domain.Curriculum.VocabularyEntry", null)
                         .WithMany()
                         .HasForeignKey("VocabularyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Kanji.KanjiLesson", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Curriculum.Course", null)
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Kanji.KanjiLessonExample", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Kanji.KanjiLessonItem", null)
+                        .WithMany()
+                        .HasForeignKey("KanjiLessonId", "KanjiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Kanji.KanjiLessonItem", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Kanji.KanjiCharacter", null)
+                        .WithMany()
+                        .HasForeignKey("KanjiId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Kotoba.Domain.Kanji.KanjiLesson", null)
+                        .WithMany()
+                        .HasForeignKey("KanjiLessonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Kanji.KanjiLessonVocabulary", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Curriculum.VocabularyEntry", null)
+                        .WithMany()
+                        .HasForeignKey("VocabularyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Kotoba.Domain.Kanji.KanjiLessonItem", null)
+                        .WithMany()
+                        .HasForeignKey("KanjiLessonId", "KanjiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Kanji.VocabularyKanji", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Kanji.KanjiCharacter", null)
+                        .WithMany()
+                        .HasForeignKey("KanjiId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Kotoba.Domain.Curriculum.VocabularyEntry", null)
+                        .WithMany()
+                        .HasForeignKey("VocabularyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Media.DocumentAttachment", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Media.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Kotoba.Domain.Kanji.KanjiLesson", null)
+                        .WithMany()
+                        .HasForeignKey("KanjiLessonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Kotoba.Domain.Curriculum.Lesson", null)
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Media.LessonAudioTrack", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Media.MediaAsset", null)
+                        .WithMany()
+                        .HasForeignKey("AssetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Kotoba.Domain.Curriculum.Lesson", null)
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Media.MediaAsset", b =>
+                {
+                    b.HasOne("Kotoba.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UploadedBy")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

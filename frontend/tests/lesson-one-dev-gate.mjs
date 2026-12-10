@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { chromium, expect } from '@playwright/test'
 
 const root = new URL('../../', import.meta.url)
-const source = JSON.parse(await readFile(new URL('resource/knowledge/JLPT-N5/lesson-01.curriculum-draft.json', root)))
+const source = JSON.parse(await readFile(new URL('resource/knowledge/JLPT-N5/lessons/lesson-01.curriculum-draft.json', root)))
 assert.ok(source.source.editorialReview)
 assert.equal(createHash('sha256').update(await readFile(new URL(source.source.path, root))).digest('hex'), source.source.sha256)
 const apply = process.argv.includes('--apply')

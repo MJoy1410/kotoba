@@ -19,6 +19,7 @@ public sealed partial class CurriculumUseCases(ICurriculumStore store)
         var errors = Validate(input.Slug, input.Title, input.SortOrder, input.Version, id.HasValue);
         if (input.Description?.Length > 4000) errors["description"] = ["Maximum 4000 characters."];
         if (input.JlptLevel is not ("N5" or "N4")) errors["jlptLevel"] = ["Choose N5 or N4."];
+        if (input.Kind is not (null or "Japanese" or "Kanji")) errors["kind"] = ["Choose Japanese or Kanji."];
         return errors.Count > 0 ? Task.FromResult(new CurriculumResult(Error: "validation_failed", Errors: errors)) : store.SaveCourseAsync(actor, id, input, ct);
     }
 
@@ -35,7 +36,7 @@ public sealed partial class CurriculumUseCases(ICurriculumStore store)
             : action is not ("publish" or "unpublish" or "archive") ? Task.FromResult(new CurriculumResult(Error: "curriculum.not_found"))
             : store.TransitionAsync(actor, course, id, action, input.Version.Value, ct);
 
-    private static bool ValidQuery(CurriculumQuery q) => q.Page is >= 1 and <= 100000 && q.PageSize is >= 1 and <= 100 && q.Query.Length <= 100;
+    private static bool ValidQuery(CurriculumQuery q) => q.Page is >= 1 and <= 100000 && q.PageSize is >= 1 and <= 100 && q.Query.Length <= 100 && q.Kind is null or "Japanese" or "Kanji";
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
     private static Task<CurriculumResult> Invalid(string field, string message)
         => Task.FromResult(new CurriculumResult(Error: "validation_failed", Errors: new Dictionary<string, string[]> { [field] = [message] }));

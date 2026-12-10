@@ -6,6 +6,7 @@ import { useAuth } from '../auth/use-auth'
 import { Button } from '../../shared/ui/Button'
 import { EmptyState, Feedback, LoadingState } from '../../shared/ui/Feedback'
 import { VocabularyEditor } from './VocabularyEditor'
+import { VocabularyKanjiEditor } from '../kanji/VocabularyKanjiEditor'
 import { readVocabularyPage } from './content-types'
 import type { VocabularyEntry, VocabularyPage } from './content-types'
 import './curriculum.css'
@@ -22,6 +23,7 @@ export function VocabularyAdminPage() {
   const [result, setResult] = useState<{ key: string; data?: VocabularyPage; error?: string }>({ key: '' })
   const [editor, setEditor] = useState<{ entry: VocabularyEntry | null } | null>(null)
   const [blocked, setBlocked] = useState(false)
+  const [kanjiEntry, setKanjiEntry] = useState<VocabularyEntry | null>(null)
   const [notice, setNotice] = useState('')
   const key = JSON.stringify([query, page, reload, user?.id])
   const busy = key !== result.key
@@ -46,8 +48,9 @@ export function VocabularyAdminPage() {
     {notice && <Feedback>{notice}</Feedback>}{blocked && <Feedback kind="error">Hãy đóng hộp biên soạn và tải lại thư viện trước khi sửa tiếp.</Feedback>}
     {busy ? <LoadingState /> : result.error ? <Feedback kind="error">{result.error}</Feedback> : null}
     {data && !data.items.length && <EmptyState title="Chưa có từ phù hợp">Thử từ khóa khác hoặc thêm một entry mới.</EmptyState>}
-    <ul className="content-list">{data?.items.map(entry => <li key={entry.id}><div className="content-row-main"><h2 lang="ja">{entry.surface} <span className="vocabulary-reading">{entry.reading}</span></h2><p>{entry.meaningVi}</p><p className="content-meta">{entry.partOfSpeech} · {entry.jlptLevel} · {entry.examples.length} ví dụ</p></div><Button disabled={blocked || busy} onClick={() => setEditor({ entry })}>Sửa từ: {entry.surface}</Button></li>)}</ul>
+    <ul className="content-list">{data?.items.map(entry => <li key={entry.id}><div className="content-row-main"><h2 lang="ja">{entry.surface} <span className="vocabulary-reading">{entry.reading}</span></h2><p>{entry.meaningVi}</p><p className="content-meta">{entry.partOfSpeech} · {entry.jlptLevel} · {entry.examples.length} ví dụ</p></div><div className="content-actions"><Button disabled={blocked || busy} onClick={() => setEditor({ entry })}>Sửa từ: {entry.surface}</Button><Button disabled={blocked || busy} onClick={() => setKanjiEntry(entry)}>Liên kết kanji: {entry.surface}</Button></div></li>)}</ul>
     {data && data.total > 0 && <nav className="content-pagination" aria-label="Phân trang thư viện"><Button disabled={page <= 1 || busy} onClick={() => setParams({ query, page: String(page - 1) })}>Trang trước</Button><span>Trang {page} · {data.total} từ</span><Button disabled={page * data.pageSize >= data.total || busy} onClick={() => setParams({ query, page: String(page + 1) })}>Trang sau</Button></nav>}
     {editor && <VocabularyEditor entry={editor.entry} vocabulary={data?.items ?? []} onClose={() => setEditor(null)} onUncertain={() => setBlocked(true)} onSaved={() => { setEditor(null); setNotice('Đã lưu từ vựng.'); setReload(x => x + 1) }} />}
+    {kanjiEntry && <VocabularyKanjiEditor key={kanjiEntry.id} entry={kanjiEntry} onClose={() => setKanjiEntry(null)} onUncertain={() => setBlocked(true)} onSaved={() => { setKanjiEntry(null); setNotice('Đã lưu liên kết kanji.'); setReload(x => x + 1) }} />}
   </section>
 }

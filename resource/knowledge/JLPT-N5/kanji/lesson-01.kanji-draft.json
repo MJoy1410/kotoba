@@ -1,0 +1,299 @@
+{
+  "source": {
+    "path": "resource/knowledge/JLPT-N5/kanji/lesson-01.md",
+    "sha256": "80f8d3ef7a3cfffae7475b856e1bb939a2eb1a14ade468e53e751b053cf9683f",
+    "pdfPages": [
+      1,
+      5
+    ],
+    "printedPages": [
+      3,
+      7
+    ],
+    "editorialReadingsAndTranslations": true
+  },
+  "lesson": {
+    "slug": "bai-01-so-dem-1",
+    "title": "Bài 1: Số đếm (1)",
+    "sortOrder": 1,
+    "description": "Học 一・二・三・四・五: âm On/Kun, nghĩa, mẹo nhớ và cách dùng. Nguồn: Riki Nihongo, Kanji N5, trang sách 3–7 (PDF 1–5)."
+  },
+  "characters": [
+    {
+      "key": "n5-k01-01",
+      "input": {
+        "character": "一",
+        "hanViet": "NHẤT",
+        "meaningVi": "Một",
+        "onReadings": [
+          "イチ",
+          "イッ"
+        ],
+        "kunReadings": [
+          "ひと"
+        ],
+        "strokeCount": 1,
+        "mnemonic": "Một ngón tay\n\nLuyện viết: Quan sát nét ngang duy nhất trong mẫu và viết lại theo ô tập viết.\n\nĐiểm cần nhớ: 一歳 có âm ngắt nhỏ っ: いっさい. 一人 đọc ひとり. 一日 ở bài này chỉ ngày mùng một, đọc ついたち; không thay bằng cách đọc chỉ khoảng thời gian một ngày. Nguồn đánh dấu * trước 一日 nhưng không có lời giải thích dấu * ở phạm vi bài 1.\n\nNguồn: Riki Nihongo, Kanji N5, PDF/trang sách 1 / 3.",
+        "jlptLevel": "N5"
+      },
+      "compounds": [
+        {
+          "surface": "一",
+          "reading": "いち",
+          "meaningVi": "Số một",
+          "group": "On"
+        },
+        {
+          "surface": "一時",
+          "reading": "いちじ",
+          "meaningVi": "Một giờ",
+          "group": "On"
+        },
+        {
+          "surface": "一歳",
+          "reading": "いっさい",
+          "meaningVi": "Một tuổi",
+          "group": "On"
+        },
+        {
+          "surface": "一人",
+          "reading": "ひとり",
+          "meaningVi": "Một người",
+          "group": "Kun"
+        },
+        {
+          "surface": "一つ",
+          "reading": "ひとつ",
+          "meaningVi": "Một cái; một đơn vị đếm chung",
+          "group": "Kun"
+        },
+        {
+          "surface": "一日",
+          "reading": "ついたち",
+          "meaningVi": "Ngày mùng một",
+          "group": "Kun, có dấu *"
+        }
+      ],
+      "example": {
+        "sentenceJa": "おとうとは　一さいです。",
+        "reading": "おとうとは いっさいです。",
+        "translationVi": "Em trai tôi một tuổi.",
+        "provenance": "editorial-derived"
+      }
+    },
+    {
+      "key": "n5-k01-02",
+      "input": {
+        "character": "二",
+        "hanViet": "NHỊ",
+        "meaningVi": "Hai",
+        "onReadings": [
+          "ニ"
+        ],
+        "kunReadings": [
+          "ふた"
+        ],
+        "strokeCount": 2,
+        "mnemonic": "Hai ngón tay\n\nLuyện viết: Nét ngang trên trước, nét ngang dưới sau, theo số thứ tự trên hình.\n\nĐiểm cần nhớ: 二人 là ふたり; 二日 trong câu ví dụ là ふつか. Không ghép máy móc thành ににん hoặc ににち trong các ngữ cảnh này. Dấu * trước 二日 được giữ theo nguồn, chưa gán thêm nghĩa cho ký hiệu này.\n\nNguồn: Riki Nihongo, Kanji N5, PDF/trang sách 1 / 3.",
+        "jlptLevel": "N5"
+      },
+      "compounds": [
+        {
+          "surface": "二",
+          "reading": "に",
+          "meaningVi": "Số hai",
+          "group": "On"
+        },
+        {
+          "surface": "二時",
+          "reading": "にじ",
+          "meaningVi": "Hai giờ",
+          "group": "On"
+        },
+        {
+          "surface": "二人",
+          "reading": "ふたり",
+          "meaningVi": "Hai người",
+          "group": "Kun"
+        },
+        {
+          "surface": "二つ",
+          "reading": "ふたつ",
+          "meaningVi": "Hai cái; hai đơn vị đếm chung",
+          "group": "Kun"
+        },
+        {
+          "surface": "二日",
+          "reading": "ふつか",
+          "meaningVi": "Ngày mùng hai",
+          "group": "Kun, có dấu *"
+        }
+      ],
+      "example": {
+        "sentenceJa": "きょうは　一月二日です。",
+        "reading": "きょうは いちがつふつかです。",
+        "translationVi": "Hôm nay là ngày 2 tháng 1.",
+        "provenance": "editorial-derived"
+      }
+    },
+    {
+      "key": "n5-k01-03",
+      "input": {
+        "character": "三",
+        "hanViet": "TAM",
+        "meaningVi": "Ba",
+        "onReadings": [
+          "サン"
+        ],
+        "kunReadings": [
+          "みっ"
+        ],
+        "strokeCount": 3,
+        "mnemonic": "Ba ngón tay\n\nLuyện viết: Ba nét ngang theo thứ tự từ trên xuống như hình mẫu.\n\nĐiểm cần nhớ: 三人 đọc さんにん; 三日 và 三つ dùng dạng みっ với âm ngắt nhỏ っ.\n\nNguồn: Riki Nihongo, Kanji N5, PDF/trang sách 2 / 4.",
+        "jlptLevel": "N5"
+      },
+      "compounds": [
+        {
+          "surface": "三",
+          "reading": "さん",
+          "meaningVi": "Số ba",
+          "group": "On"
+        },
+        {
+          "surface": "三時",
+          "reading": "さんじ",
+          "meaningVi": "Ba giờ",
+          "group": "On"
+        },
+        {
+          "surface": "三人",
+          "reading": "さんにん",
+          "meaningVi": "Ba người",
+          "group": "On"
+        },
+        {
+          "surface": "三日",
+          "reading": "みっか",
+          "meaningVi": "Ngày mùng ba",
+          "group": "Kun"
+        },
+        {
+          "surface": "三つ",
+          "reading": "みっつ",
+          "meaningVi": "Ba cái; ba đơn vị đếm chung",
+          "group": "Kun"
+        }
+      ],
+      "example": {
+        "sentenceJa": "あしたは　三日じゃありません。",
+        "reading": "あしたは みっかじゃありません。",
+        "translationVi": "Ngày mai không phải là ngày mùng ba.",
+        "provenance": "editorial-derived"
+      }
+    },
+    {
+      "key": "n5-k01-04",
+      "input": {
+        "character": "四",
+        "hanViet": "TỨ",
+        "meaningVi": "Bốn",
+        "onReadings": [
+          "シ"
+        ],
+        "kunReadings": [
+          "よ",
+          "よん",
+          "よっ"
+        ],
+        "strokeCount": 5,
+        "mnemonic": "Cửa sổ bốn góc có rèm\n\nLuyện viết: Theo đủ 5 nét đánh số trên hình; nét khép ngang ở đáy viết sau cùng. Không suy số nét từ số lượng góc.\n\nĐiểm cần nhớ: 四月 là しがつ, 四時 là よじ, 四日 là よっか. Khi đọc số 四 riêng lẻ, bài cho cả âm シ và よん; chọn theo yêu cầu cụ thể.\n\nNguồn: Riki Nihongo, Kanji N5, PDF/trang sách 2 / 4.",
+        "jlptLevel": "N5"
+      },
+      "compounds": [
+        {
+          "surface": "四月",
+          "reading": "しがつ",
+          "meaningVi": "Tháng tư",
+          "group": "On"
+        },
+        {
+          "surface": "四",
+          "reading": "よん",
+          "meaningVi": "Số bốn",
+          "group": "Kun"
+        },
+        {
+          "surface": "四時",
+          "reading": "よじ",
+          "meaningVi": "Bốn giờ",
+          "group": "Kun"
+        },
+        {
+          "surface": "四日",
+          "reading": "よっか",
+          "meaningVi": "Ngày mùng bốn",
+          "group": "Kun"
+        }
+      ],
+      "example": {
+        "sentenceJa": "いまは　四時です。",
+        "reading": "いまは よじです。",
+        "translationVi": "Bây giờ là bốn giờ.",
+        "provenance": "editorial-derived"
+      }
+    },
+    {
+      "key": "n5-k01-05",
+      "input": {
+        "character": "五",
+        "hanViet": "NGŨ",
+        "meaningVi": "Năm",
+        "onReadings": [
+          "ゴ"
+        ],
+        "kunReadings": [
+          "いつ"
+        ],
+        "strokeCount": 4,
+        "mnemonic": "Ngồi vắt chân chữ ngũ\n\nLuyện viết: Theo 4 nét đánh số trên hình, không tách mỗi đoạn của nét gấp thành một nét riêng.\n\nĐiểm cần nhớ: 五時 dùng ご, còn 五日・五つ dùng いつ. Trong câu giới thiệu ký hiệu 五, chọn ご; không đọc ký hiệu đứng riêng thành いつ.\n\nNguồn: Riki Nihongo, Kanji N5, PDF/trang sách 2 / 4.",
+        "jlptLevel": "N5"
+      },
+      "compounds": [
+        {
+          "surface": "五時",
+          "reading": "ごじ",
+          "meaningVi": "Năm giờ",
+          "group": "On"
+        },
+        {
+          "surface": "五人",
+          "reading": "ごにん",
+          "meaningVi": "Năm người",
+          "group": "On"
+        },
+        {
+          "surface": "五日",
+          "reading": "いつか",
+          "meaningVi": "Ngày mùng năm",
+          "group": "Kun"
+        },
+        {
+          "surface": "五つ",
+          "reading": "いつつ",
+          "meaningVi": "Năm cái; năm đơn vị đếm chung",
+          "group": "Kun"
+        }
+      ],
+      "example": {
+        "sentenceJa": "これは　「五」です。",
+        "reading": "これは「ご」です。",
+        "translationVi": "Đây là chữ/số “năm”.",
+        "provenance": "editorial-derived"
+      }
+    }
+  ],
+  "deferred": {
+    "exercises": "KOT-18–21; not imported as playable quizzes",
+    "sourceImagesAndPdf": "KOT-15–16; no public asset URLs created"
+  }
+}
