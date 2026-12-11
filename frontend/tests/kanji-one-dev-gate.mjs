@@ -31,6 +31,7 @@ try {
   await page.goto(`${origin}/admin/courses/${report.courseId}/kanji-lessons`)
   await expect(page.getByRole('heading', { name: prepared.lesson.title, exact: true })).toBeVisible()
   await expect(page.getByText('Bản nháp', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Nội dung bài', exact: true }).click()
   await page.getByRole('button', { name: 'Chọn và sắp chữ', exact: true }).click()
   await expect(page.getByRole('dialog').locator('.kanji-selected > li')).toHaveCount(5)
   assert.deepEqual(await page.getByRole('dialog').locator('.kanji-selected > li > span:first-child').allTextContents(), ['一', '二', '三', '四', '五'])

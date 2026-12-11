@@ -128,6 +128,8 @@ Down chỉ bỏ discriminator, giữ course/bài và không tự gộp/xóa dữ
 
 ### Media & Import
 
+KOT-16 không đổi schema: cấp cookie Data Protection 5 phút, giới hạn asset/user/stamp/session, vẫn kiểm refresh family sống và Published khi stream. PageCount/DurationSeconds trong DB vẫn nullable; PDF.js/native audio đọc số trang/thời lượng thực ở trình duyệt, không ghi metadata suy đoán. Player không tự nhập transcript.
+
 KOT-15 đã triển khai `media_assets`, `document_attachments`, `lesson_audio_tracks` bằng migration `20261210134926_AddMediaAssets` (đã áp dev/test). File ngoài webroot, key UUID chỉ server biết, SHA-256/metadata trong DB; bytes bất biến. PDF có XOR owner Lesson/KanjiLesson và unique order từng owner, audio thuộc Lesson. API bảo vệ theo uploader/Admin cho file riêng và cả trạng thái khóa/bài cho Learner. Chưa có import_jobs/XLSX/parser hay player; CSV UTF-8 chỉ là nguồn import riêng. Xem [media-api.md](media-api.md).
 
 
@@ -192,11 +194,16 @@ Ví dụ: learner nộp đề v1 được 8/10. Admin sửa một đáp án và 
 
 | Bảng | Khóa duy nhất | Dữ liệu quan trọng |
 | --- | --- | --- |
-| user_lesson_progress | user_id + lesson_id | bắt đầu, lần học cuối, tab cuối, completed_at, Version |
-| user_kanji_lesson_progress | user_id + kanji_lesson_id | bắt đầu, lần học cuối, completed_at, Version |
+| user_lesson_progress | user_id + lesson_id | bắt đầu, lần học cuối, tab cuối, completed_sections, completed_at, Version |
+| user_kanji_lesson_progress | user_id + kanji_lesson_id | bắt đầu, lần học cuối, completed_sections, completed_at, Version |
 | user_lesson_notes | user_id + lesson_id | body, timestamps, Version |
+| user_kanji_lesson_notes | user_id + kanji_lesson_id | body, timestamps, Version |
+
+KOT-17 triển khai ba bảng trên bằng migration `AddPersonalLearning`. Yêu cầu bổ sung 2026-12-11: ghi chú có cho cả bài tiếng Nhật và Kanji, lưu hai bảng riêng theo owner/target; migration AddKanjiLessonNotes mở rộng schema v1. Note là plain text tối đa 10000 UTF-16 units, xóa nội dung bằng chuỗi rỗng; Version riêng cho note và progress. UserId lấy từ JWT, kể cả Admin chỉ truy cập dữ liệu cá nhân của mình qua API này. Mọi PUT so Version trong transaction; hai tab cùng tạo/sửa nhận 409 thay vì ghi đè. Bài bị gỡ xuất bản giữ dữ liệu và ẩn đến khi xuất bản lại. Contract: [personal-learning-api.md](personal-learning-api.md).
 
 Không có progress row nghĩa là chưa bắt đầu; có row và CompletedAt null là đang học. Learner chủ động đánh dấu hoàn thành hoặc bỏ đánh dấu; điểm bài tập không tự khóa/mở lesson.
+
+Theo yêu cầu bổ sung 2026-12-11: mỗi bài có trọng số bằng nhau trong course; % course = trung bình tỷ lệ hoàn thành các bài đang xuất bản. Từng phần có nội dung trong một bài chia đều trọng số (tiếng Nhật: từ vựng/ngữ pháp/PDF/audio; kanji: chữ/từ ghép/ví dụ/PDF). Learner đánh dấu từng phần; đủ mọi phần tự hoàn thành bài, bỏ một phần thì bài trở lại đang học. Nút hoàn thành cả bài chọn tất cả phần; bỏ hoàn thành xóa tất cả. Bài hoàn thành trước migration vẫn giữ trạng thái. Tách số bài hoàn thành/tổng bài khỏi % có tính phần bài đang dở. Xem personal-learning-api.md.
 
 Tiến độ course tính trên các bài đang xuất bản và chưa archive. Mẫu số có thể thay đổi khi admin thêm bài; hiển thị số bài hoàn thành/tổng bài hiện có để tránh hiểu nhầm. Lesson có cập nhật nội dung không tự xóa trạng thái hoàn thành cũ trong v1.
 

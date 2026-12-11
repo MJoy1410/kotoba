@@ -1,3 +1,5 @@
+import { PersonalLearning } from './PersonalLearning'
+import { LessonMediaPanel } from '../media/LessonMediaPanel'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Button } from '../../shared/ui/Button'
@@ -12,7 +14,8 @@ import './learning.css'
 export function LessonPage() {
   const { lessonId } = useParams()
   const [params, setParams] = useSearchParams()
-  const grammar = params.get('tab') === 'grammar'
+  const activeTab = params.get('tab') === 'media' ? 'media' : params.get('tab') === 'grammar' ? 'grammar' : 'words'
+  const grammar = activeTab === 'grammar'
   const furigana = params.get('furigana') !== 'off'
   const query = learningQuery(params.get('q'))
   const resource = useLearningRead(`lessons/${lessonId}/content`, readLearningContent)
@@ -22,9 +25,9 @@ export function LessonPage() {
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
   useEffect(() => { document.title = `${data?.lesson.title ?? 'Bài học'} · Kotoba` }, [data?.lesson.title])
   if (!resource.allowed) return <LearningDenied />
-  function tab(next: boolean) {
+  function tab(next: 'words' | 'grammar' | 'media') {
     const p = new URLSearchParams(params)
-    if (next) p.set('tab', 'grammar'); else p.delete('tab')
+    if (next === 'words') p.delete('tab'); else p.set('tab', next)
     setParams(p, { preventScrollReset: true })
   }
   function onLookup(id: string, opener: HTMLButtonElement) { setLookup({ id, opener, context: resource.identity }) }
@@ -35,21 +38,23 @@ export function LessonPage() {
     {resource.loading && <LoadingState>Đang tải nội dung bài học…</LoadingState>}
     {resource.error && <LearningError error={resource.error} status={resource.status} retry={resource.reload} />}
     {data && <>
+      <PersonalLearning key={resource.identity} lessonId={lessonId!} section={activeTab} onResume={next => tab(next === 'media' ? 'media' : next === 'grammar' ? 'grammar' : 'words')} />
       <div className="learning-reader-controls">
         <div className="lesson-tabs" role="tablist" aria-label="Nội dung bài học" onKeyDown={event => {
-          const current = grammar ? 1 : 0
-          const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : event.key === 'ArrowRight' || event.key === 'ArrowLeft' ? 1 - current : null
+          const current = activeTab === 'media' ? 2 : grammar ? 1 : 0
+          const next = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : event.key === 'ArrowRight' ? (current + 1) % 3 : event.key === 'ArrowLeft' ? (current + 2) % 3 : null
           if (next === null) return
-          event.preventDefault(); tab(next === 1); tabs.current[next]?.focus()
+          event.preventDefault(); tab((['words', 'grammar', 'media'] as const)[next]); tabs.current[next]?.focus()
         }}>
-          <button id="lesson-words-tab" ref={el => { tabs.current[0] = el }} role="tab" type="button" aria-selected={!grammar} aria-controls="lesson-words-panel" tabIndex={grammar ? -1 : 0} onClick={() => tab(false)}>Từ vựng ({data.vocabulary.length})</button>
-          <button id="lesson-grammar-tab" ref={el => { tabs.current[1] = el }} role="tab" type="button" aria-selected={grammar} aria-controls="lesson-grammar-panel" tabIndex={grammar ? 0 : -1} onClick={() => tab(true)}>Ngữ pháp ({data.grammar.length})</button>
+          <button id="lesson-words-tab" ref={el => { tabs.current[0] = el }} role="tab" type="button" aria-selected={activeTab === 'words'} aria-controls="lesson-words-panel" tabIndex={activeTab === 'words' ? 0 : -1} onClick={() => tab('words')}>Từ vựng ({data.vocabulary.length})</button>
+          <button id="lesson-grammar-tab" ref={el => { tabs.current[1] = el }} role="tab" type="button" aria-selected={grammar} aria-controls="lesson-grammar-panel" tabIndex={grammar ? 0 : -1} onClick={() => tab('grammar')}>Ngữ pháp ({data.grammar.length})</button>
+          <button id="lesson-media-tab" ref={el => { tabs.current[2] = el }} role="tab" type="button" aria-selected={activeTab === 'media'} aria-controls="lesson-media-panel" tabIndex={activeTab === 'media' ? 0 : -1} onClick={() => tab('media')}>Nghe và tài liệu</button>
         </div>
         <Button className="furigana-toggle" aria-pressed={furigana} onClick={() => {
           const p = new URLSearchParams(params); if (furigana) p.set('furigana', 'off'); else p.delete('furigana'); setParams(p, { preventScrollReset: true })
         }}>Furigana: {furigana ? 'bật' : 'tắt'}</Button>
       </div>
-      <section id="lesson-words-panel" role="tabpanel" aria-labelledby="lesson-words-tab" tabIndex={0} hidden={grammar}>
+      <section id="lesson-words-panel" role="tabpanel" aria-labelledby="lesson-words-tab" tabIndex={0} hidden={activeTab !== 'words'}>
         <LearningSearch query={query} label="Tìm cách viết, kana hoặc nghĩa trong bài" onSearch={q => { const p = new URLSearchParams(params); if (q) p.set('q', q); else p.delete('q'); setParams(p, { preventScrollReset: true }) }} />
         <p className="learning-muted" role="status">{filtered.length} / {data.vocabulary.length} từ trong bài</p>
         {filtered.length ? <ul className="learning-vocabulary">{filtered.map(({ entry, category }) => <li className="learning-word" key={entry.id}>
@@ -66,6 +71,7 @@ export function LessonPage() {
           {point.examples.length ? point.examples.map((example, index) => <AnnotatedExample key={example.id ?? index} example={example} furigana={furigana} words={words} onLookup={onLookup} />) : <p className="learning-muted">Mục này chưa có câu ví dụ.</p>}
         </section>) : <EmptyState title="Bài chưa có ngữ pháp">Bạn vẫn có thể học các từ trong bài.</EmptyState>}
       </section>
+      <section id="lesson-media-panel" role="tabpanel" aria-labelledby="lesson-media-tab" tabIndex={0} hidden={activeTab !== 'media'}>{activeTab === 'media' && <LessonMediaPanel key={resource.identity} lessonId={lessonId!} />}</section>
       {lookup?.context === resource.identity && <WordLookup key={lookup.id} id={lookup.id} opener={lookup.opener} furigana={furigana} words={words} onClose={() => setLookup(null)} />}
     </>}
   </article>

@@ -1,0 +1,10 @@
+$kind: http-request
+name: Anonymous lesson-read requires authentication
+method: GET
+url: '{{baseUrl}}/api/lessons/00000000-0000-0000-0000-000000000017/personal'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Authentication required', () => pm.response.to.have.status(401));
+      pm.test('No store', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

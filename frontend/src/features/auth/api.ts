@@ -86,7 +86,7 @@ async function requestAt(
   try {
     response = await fetch(`${apiOrigin}${path}`, {
       method,
-      credentials: cookies ? 'include' : 'omit',
+      credentials: cookies || /^\/api\/(?:admin\/)?media\/[0-9a-f-]+\/access$/i.test(path) ? 'include' : 'omit',
       cache: 'no-store',
       redirect: 'error',
       signal: AbortSignal.timeout(body instanceof FormData ? 120_000 : 10_000),

@@ -39,6 +39,7 @@ public sealed partial class CurriculumStore
         var gate = await AuthorizeAsync(actor, Permissions.MediaUpload, false, ct);
         if (gate.Error is not null) return gate;
         var source = db.MediaAssets.AsNoTracking().Where(a => a.ArchivedAt == null && ((bool)gate.Value! || a.UploadedBy == actor.Id));
+        if (query.Kind is not null) source = source.Where(a => a.Kind == query.Kind);
         var total = await source.CountAsync(ct);
         var rows = await source.OrderByDescending(a => a.CreatedAt).ThenBy(a => a.Id).Skip((query.Page - 1) * query.PageSize).Take(query.PageSize).ToArrayAsync(ct);
         await tx.CommitAsync(ct);

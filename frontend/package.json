@@ -8,11 +8,13 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint --deny-warnings",
     "test:ui": "node tests/run-ui.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "postinstall": "node scripts/copy-pdf-assets.mjs"
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",
     "motion": "15.0.1",
+    "pdfjs-dist": "6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"

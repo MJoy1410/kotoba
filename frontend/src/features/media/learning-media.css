@@ -1,0 +1,18 @@
+.lesson-media-panel { min-width: 0; padding-block: 1rem; }
+.learning-media-list { display: flex; flex-wrap: wrap; gap: .75rem; list-style: none; padding: 0; }
+.learning-media-list .button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.learning-media-list [aria-pressed='true'] { color: white; background: var(--color-teal); border-color: var(--color-teal); }
+.learning-media-list .button[aria-pressed='true']:hover, .kanji-group-nav .button[aria-pressed='true']:hover { color: white; background: var(--color-teal); }
+.learning-audio-player, .learning-pdf-viewer { min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-control); padding: 1.25rem; margin-block: 1.25rem; background: var(--color-surface); }
+.learning-audio-player audio { display: block; width: 100%; margin-block: 1rem; }
+.learning-playback-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem 2rem; }
+.learning-playback-controls select { min-height: 44px; margin-inline-start: .75rem; padding: .5rem; font: inherit; border: 1px solid var(--color-border); border-radius: var(--radius-control); color: var(--color-ink); background: var(--color-surface); }
+.learning-loop { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; }
+.learning-loop input { width: 20px; height: 20px; accent-color: var(--color-teal); }
+.learning-transcript { margin-top: 1rem; border-top: 1px solid var(--color-border); }
+.learning-transcript summary, .learning-pdf-text summary { padding-block: .75rem; min-height: 44px; cursor: pointer; font-weight: 800; }
+.learning-transcript p, .learning-pdf-text p { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.9; }
+.learning-pdf-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-block: 1rem; }
+.learning-pdf-frame { width: 100%; min-width: 0; overflow: hidden; background: #edf1ed; }
+.learning-pdf-frame canvas { display: block; max-width: 100%; margin-inline: auto; background: white; }
+@media (max-width: 600px) { .learning-audio-player, .learning-pdf-viewer { padding: .75rem; } .learning-pdf-controls { justify-content: flex-start; } }

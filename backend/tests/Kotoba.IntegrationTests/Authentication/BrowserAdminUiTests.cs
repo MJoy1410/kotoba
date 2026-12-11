@@ -18,6 +18,11 @@ public sealed class BrowserAdminUiTests
 {
     [Fact]
     [Trait("Category", "Browser")]
+    public async Task RealPersonalLearningUiPersistsNotesProgressAndConflictsAcrossTabsAndAccounts()
+        => await RunAsync("tests/personal-learning-ui-smoke.mjs", "Personal learning UI checks passed", "kot17-live");
+
+    [Fact]
+    [Trait("Category", "Browser")]
     public async Task RealAdminUiEnforcesRolesAndConfirmsChangesAndConflicts()
         => await RunAsync("tests/admin-ui-smoke.mjs", "Admin UI checks passed", "kot08-admin");
 
@@ -65,7 +70,7 @@ public sealed class BrowserAdminUiTests
         {
             await using (var scope = factory.Services.CreateAsyncScope())
             {
-                _ = Context(scope.ServiceProvider);
+                await Context(scope.ServiceProvider).Database.MigrateAsync();
                 await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync();
                 var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
                 foreach (var role in new[] { RoleNames.Admin, RoleNames.Learner, RoleNames.Moderator })
@@ -120,7 +125,11 @@ public sealed class BrowserAdminUiTests
             await db.MediaAssets.Where(a => ids.Contains(a.UploadedBy)).ExecuteDeleteAsync();
             var mediaFiles = scope.ServiceProvider.GetRequiredService<Kotoba.Application.Media.IMediaFiles>();
             foreach (var asset in media) mediaFiles.Remove(asset.StorageKey);
-            await db.KanjiLessonItems.Where(i => kanjiLessonIds.Contains(i.KanjiLessonId)).ExecuteDeleteAsync();
+            await db.UserLessonNotes.Where(p => lessonIds.Contains(p.LessonId)).ExecuteDeleteAsync();
+        await db.UserLessonProgress.Where(p => lessonIds.Contains(p.LessonId)).ExecuteDeleteAsync();
+        await db.UserKanjiLessonNotes.Where(p => kanjiLessonIds.Contains(p.KanjiLessonId)).ExecuteDeleteAsync();
+        await db.UserKanjiLessonProgress.Where(p => kanjiLessonIds.Contains(p.KanjiLessonId)).ExecuteDeleteAsync();
+        await db.KanjiLessonItems.Where(i => kanjiLessonIds.Contains(i.KanjiLessonId)).ExecuteDeleteAsync();
             await db.KanjiLessons.Where(l => courseIds.Contains(l.CourseId)).ExecuteDeleteAsync();
             await db.VocabularyKanji.Where(l => kanjiIds.Contains(l.KanjiId) || vocabularyIds.Contains(l.VocabularyId)).ExecuteDeleteAsync();
             await db.KanjiCharacters.Where(k => kanjiIds.Contains(k.Id)).ExecuteDeleteAsync();
