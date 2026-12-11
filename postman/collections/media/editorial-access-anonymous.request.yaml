@@ -1,0 +1,11 @@
+$kind: http-request
+name: Anonymous cannot grant editorial preview cookie
+method: POST
+url: '{{baseUrl}}/api/admin/media/00000000-0000-0000-0000-000000000016/access'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Editorial grant requires bearer authentication', () => pm.response.to.have.status(401));
+      pm.test('No store', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));
+      pm.test('No editorial cookie for anonymous', () => pm.expect(pm.response.headers.get('Set-Cookie')).to.not.exist);

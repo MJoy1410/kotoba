@@ -9,7 +9,7 @@ using Npgsql;
 
 namespace Kotoba.Infrastructure.Curriculum;
 
-public sealed partial class CurriculumStore(KotobaDbContext db, Kotoba.Application.Media.IMediaFiles mediaFiles) : ICurriculumStore, ILessonContentStore, Kotoba.Application.Kanji.IKanjiStore, Kotoba.Application.Media.IMediaStore
+public sealed partial class CurriculumStore(KotobaDbContext db, Kotoba.Application.Media.IMediaFiles mediaFiles) : Kotoba.Application.Learning.IPersonalLearningStore, ICurriculumStore, ILessonContentStore, Kotoba.Application.Kanji.IKanjiStore, Kotoba.Application.Media.IMediaStore
 {
     public async Task<CurriculumResult> CourseAsync(Guid id, CancellationToken ct)
     {

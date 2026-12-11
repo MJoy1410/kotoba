@@ -1,0 +1,10 @@
+$kind: http-request
+name: Anonymous kanji-progress requires authentication
+method: PUT
+url: '{{baseUrl}}/api/kanji-lessons/00000000-0000-0000-0000-000000000017/progress'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |
+      pm.test('Authentication required', () => pm.response.to.have.status(401));
+      pm.test('No store', () => pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'));

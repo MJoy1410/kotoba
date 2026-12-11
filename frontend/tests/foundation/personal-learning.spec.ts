@@ -1,0 +1,163 @@
+import { test, expect } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import { learningApi, lessonId, courseId } from './learning-fixtures'
+
+const date = '2026-12-11T00:00:00Z'
+const version = (n: number) => `17000000-0000-0000-0000-${String(n).padStart(12, '0')}`
+async function personalApi(page: Page) {
+  await learningApi(page)
+  let progress: { startedAt: string; lastStudiedAt: string; completedAt: string | null; lastSection: string | null; version: string } | null = null
+  let note: { body: string; createdAt: string; updatedAt: string; version: string } | null = null
+  const done = new Set<string>()
+  const sections = () => ['words', 'grammar'].map((key, i) => ({ key, title: i ? 'Ngữ pháp' : 'Từ vựng', completed: done.has(key) }))
+  const course = () => ({ courseId, totalLessons: 25, completedLessons: done.size === 2 ? 1 : 0, percent: done.size * 2 })
+  await page.route(`**/api/courses/${courseId}/personal`, route => route.fulfill({ json: course() }))
+  let n = 1, fail = false, delay = false
+  await page.route(`**/api/lessons/${lessonId}/*`, async route => {
+    const kind = new URL(route.request().url()).pathname.split('/').at(-1)
+    if (kind === 'personal') return route.fulfill({ json: { progress, note, sections: sections(), percent: done.size * 50, course: course() } })
+    if (!['progress', 'note'].includes(kind ?? '')) return route.fallback()
+    if (fail) return route.fulfill({ status: 503, json: { code: 'server_error' } })
+    const body = route.request().postDataJSON()
+    if ((kind === 'note' ? note?.version : progress?.version) !== (body.version ?? undefined)) return route.fulfill({ status: 409, json: { code: 'curriculum.changed' } })
+    if (delay) await new Promise(resolve => setTimeout(resolve, 600))
+    if (kind === 'note') { note = { body: body.body, createdAt: note?.createdAt ?? date, updatedAt: date, version: version(n++) }; return route.fulfill({ json: note }) }
+    if (body.action === 'complete') { done.add('words'); done.add('grammar') }
+    if (body.action === 'reopen') done.clear()
+    if (body.action === 'section') { if (body.completed) done.add(body.section); else done.delete(body.section) }
+    progress = { startedAt: progress?.startedAt ?? date, lastStudiedAt: date, lastSection: body.lastSection, completedAt: done.size === 2 ? date : null, version: version(n++) }
+    return route.fulfill({ json: progress })
+  })
+  return { fail: (v: boolean) => { fail = v }, delay: () => { delay = true }, conflict: () => { note = { body: 'Bản ở tab khác', createdAt: date, updatedAt: date, version: version(n++) } }, note: () => note }
+}
+
+test('Progress resumes saved section after reload and completion is reversible', async ({ page }) => {
+  await personalApi(page)
+  await page.goto(`/learn/lessons/${lessonId}`)
+  await page.getByRole('button', { name: 'Bắt đầu học', exact: true }).click()
+  await expect(page.getByText('Đang học', { exact: true })).toBeVisible()
+  const update = page.waitForResponse(r => r.url().endsWith('/progress') && r.request().postDataJSON().lastSection === 'grammar')
+  await page.getByRole('tab', { name: 'Ngữ pháp (1)', exact: true }).click()
+  await update
+  await page.goto(`/learn/lessons/${lessonId}`)
+  await page.getByRole('button', { name: 'Tiếp tục học', exact: true }).click()
+  await expect(page.getByRole('tab', { name: 'Ngữ pháp (1)', exact: true })).toHaveAttribute('aria-selected', 'true')
+  await page.getByRole('button', { name: 'Đánh dấu hoàn thành', exact: true }).click()
+  await expect(page.getByText('Đã hoàn thành', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('Đã hoàn thành', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Bỏ đánh dấu hoàn thành', exact: true }).click()
+  await expect(page.getByText('Đang học', { exact: true })).toBeVisible()
+})
+
+test('Autosave serializes later edits, persists plain text, and fits mobile with accessible labels', async ({ page }) => {
+  const api = await personalApi(page); api.delay()
+  await page.setViewportSize({ width: 375, height: 900 })
+  await page.goto(`/learn/lessons/${lessonId}`)
+  await page.getByRole('button', { name: 'Mở ghi chú riêng', exact: true }).click()
+  const field = page.getByLabel('Ghi chú cho bài học', { exact: true })
+  await field.fill('Bản đầu')
+  await expect(page.getByText('Đang lưu ghi chú…', { exact: false })).toBeVisible()
+  await field.fill('<script>ghi chú</script>\nBản mới 日本語')
+  await expect(page.getByText('Đã lưu ghi chú', { exact: false })).toBeVisible()
+  expect(api.note()?.body).toContain('Bản mới 日本語')
+  await page.reload()
+  await page.getByRole('button', { name: 'Mở ghi chú riêng', exact: true }).click()
+  await expect(field).toHaveValue('<script>ghi chú</script>\nBản mới 日本語')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+  await page.screenshot({ path: '../output/kot17-ui/personal-mobile.png', fullPage: true })
+})
+
+test('Failed autosave preserves text, retries explicitly, and conflict requires deliberate reload', async ({ page }) => {
+  const api = await personalApi(page)
+  await page.goto(`/learn/lessons/${lessonId}`)
+  await page.getByRole('button', { name: 'Mở ghi chú riêng', exact: true }).click()
+  const field = page.getByLabel('Ghi chú cho bài học', { exact: true })
+  api.fail(true)
+  await field.fill('Không được mất bản này')
+  await expect(page.getByRole('alert')).toContainText('Chưa xác nhận')
+  await expect(field).toHaveValue('Không được mất bản này')
+  api.fail(false)
+  await page.getByRole('button', { name: 'Thử lưu lại', exact: true }).click()
+  await expect(page.getByText('Đã lưu ghi chú', { exact: false })).toBeVisible()
+  api.conflict()
+  await field.fill('Bản đang gõ ở tab cũ')
+  await expect(page.getByRole('alert')).toContainText('tab khác')
+  await expect(field).toHaveValue('Bản đang gõ ở tab cũ')
+  page.once('dialog', dialog => dialog.dismiss())
+  await page.getByRole('button', { name: 'Tải bản đã lưu', exact: true }).click()
+  await expect(field).toHaveValue('Bản đang gõ ở tab cũ')
+  page.once('dialog', dialog => dialog.accept())
+  await page.getByRole('button', { name: 'Tải bản đã lưu', exact: true }).click()
+  await expect(field).toHaveValue('Bản ở tab khác')
+})
+
+for (const width of [375, 1440]) test(`Section percentages and course completed count persist at ${width}px`, async ({ page }) => {
+  await personalApi(page)
+  await page.setViewportSize({ width, height: 1000 })
+  await page.goto(`/learn/lessons/${lessonId}`)
+  const lesson = page.getByRole('progressbar', { name: 'Tiến độ bài học', exact: true })
+  const course = page.getByRole('progressbar', { name: 'Tiến độ khóa học', exact: true })
+  await expect(lesson).toHaveAttribute('value', '0')
+  await page.getByRole('checkbox', { name: 'Từ vựng', exact: true }).check()
+  await expect(lesson).toHaveAttribute('value', '50')
+  await expect(course).toHaveCount(0)
+  await expect(page.getByText('0/25 bài đã hoàn thành', { exact: true })).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('checkbox', { name: 'Từ vựng', exact: true })).toBeChecked()
+  await page.getByRole('checkbox', { name: 'Ngữ pháp', exact: true }).check()
+  await expect(lesson).toHaveAttribute('value', '100')
+  await expect(course).toHaveCount(0)
+  await expect(page.getByText('1/25 bài đã hoàn thành', { exact: true })).toHaveCount(0)
+  await page.getByRole('checkbox', { name: 'Từ vựng', exact: true }).uncheck()
+  await expect(lesson).toHaveAttribute('value', '50')
+  await expect(course).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+  await page.screenshot({ path: `../output/kot17-ui/percentages-${width}.png`, fullPage: true })
+  await page.getByRole('link', { name: 'Danh sách bài học', exact: true }).click()
+  await expect(page.getByRole('progressbar', { name: 'Tiến độ khóa học', exact: true })).toHaveAttribute('value', '2')
+})
+
+test('Failed section save keeps confirmed percentage and requires reload before retry', async ({ page }) => {
+  const api = await personalApi(page)
+  await page.goto(`/learn/lessons/${lessonId}`)
+  api.fail(true)
+  await page.getByRole('checkbox', { name: 'Từ vựng', exact: true }).check()
+  await expect(page.getByRole('alert')).toContainText('Chưa xác nhận được tiến độ')
+  await expect(page.getByRole('checkbox', { name: 'Từ vựng', exact: true })).not.toBeChecked()
+  await expect(page.getByRole('progressbar', { name: 'Tiến độ bài học', exact: true })).toHaveAttribute('value', '0')
+  await expect(page.getByRole('progressbar', { name: 'Tiến độ khóa học', exact: true })).toHaveCount(0)
+  api.fail(false)
+  await page.getByRole('button', { name: 'Tải lại tiến độ', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Từ vựng', exact: true }).check()
+  await expect(page.getByRole('progressbar', { name: 'Tiến độ bài học', exact: true })).toHaveAttribute('value', '50')
+})
+
+for (const width of [375, 1440]) test(`Compact progress and floating note panel preserve edits at ${width}px`, async ({ page }) => {
+  await personalApi(page)
+  await page.setViewportSize({ width, height: 1000 })
+  await page.goto(`/learn/lessons/${lessonId}`)
+  await expect(page.getByRole('progressbar')).toHaveCount(1)
+  await expect(page.getByLabel('Ghi chú cho bài học', { exact: true })).not.toBeVisible()
+  const progress = await page.getByRole('complementary', { name: 'Học tập cá nhân' }).boundingBox()
+  expect(progress!.height).toBeLessThan(width === 375 ? 350 : 230)
+  const opener = page.getByRole('button', { name: 'Mở ghi chú riêng', exact: true })
+  await opener.click()
+  const field = page.getByLabel('Ghi chú cho bài học', { exact: true })
+  await expect(field).toBeFocused()
+  await field.fill('Giữ nội dung khi đóng bảng')
+  await page.keyboard.press('Escape')
+  await expect(opener).toBeFocused()
+  await expect(field).not.toBeVisible()
+  await opener.click()
+  await expect(field).toHaveValue('Giữ nội dung khi đóng bảng')
+  await expect(page.getByText('Đã lưu ghi chú', { exact: false })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
+  await page.screenshot({ path: `../output/kot17-ui/note-panel-${width}.png` })
+  await page.getByRole('button', { name: 'Đóng bảng ghi chú', exact: true }).click()
+  await page.screenshot({ path: `../output/kot17-ui/compact-progress-${width}.png` })
+})

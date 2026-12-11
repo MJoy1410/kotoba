@@ -5,6 +5,10 @@
 .media-page-range { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .media-file-picker { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; }
 .media-file-picker .button { overflow-wrap: anywhere; white-space: normal; max-width: 100%; }
+.media-preview-dialog { width: min(1100px, calc(100% - 32px)); }
+.media-preview-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.media-preview-header h2 { margin: 0; }
+.media-preview-dialog .learning-playback-controls select { width: auto; }
 .media-upload-picker { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8rem; min-height: 200px; padding: 1.5rem; text-align: center; border: 2px dashed #a7c6ba; border-radius: 15px; background: #f1f8f3; color: var(--color-teal); }
 .media-upload-picker:hover { border-color: var(--color-teal); background: #e8f4ed; }
 .media-upload-picker:focus-within { outline: 3px solid var(--color-teal); outline-offset: 4px; }
