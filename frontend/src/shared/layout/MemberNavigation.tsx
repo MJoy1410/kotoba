@@ -60,11 +60,15 @@ export function MemberNavigation({
         </> : <>
           <Link to="/learn" aria-current={pathname === '/learn' && !hash ? 'page' : undefined}><StudyIcon name="home" />Góc học tập</Link>
           <Link to="/learn#courses" aria-current={pathname.startsWith('/learn/') && !pathname.startsWith('/learn/kanji') || hash === '#courses' ? 'page' : undefined}><StudyIcon name="book" />Bài học</Link>
-          <NavLink to="/learn/kanji"><StudyIcon name="kanji" />Kanji</NavLink><div className="study-coming" aria-label="Các mục sắp có">
+          <NavLink to="/learn/kanji"><StudyIcon name="kanji" />Kanji</NavLink>
+          <NavLink to="/learn/jlpt"><StudyIcon name="book" />Luyện thi JLPT</NavLink>
+          <NavLink to="/ai" end><StudyIcon name="spark" />Trợ lý AI</NavLink>
+          <NavLink to="/ai/kaiwa"><StudyIcon name="listen" />Luyện nói</NavLink>
+          <NavLink to="/ai/keys"><StudyIcon name="user" />Khóa AI</NavLink>
+          <div className="study-coming" aria-label="Các mục sắp có">
 
             <span aria-disabled="true"><StudyIcon name="review" />Ôn tập <small>Sắp có</small></span>
             <span aria-disabled="true"><StudyIcon name="listen" />Luyện nghe <small>Sắp có</small></span>
-            <span aria-disabled="true"><StudyIcon name="spark" />Trợ lý AI <small>Sắp có</small></span>
           </div>
           {admin && <NavLink to="/admin/users"><StudyIcon name="user" />Quản lý tài khoản</NavLink>}
           {editorial && <NavLink to="/admin/courses"><StudyIcon name="edit" />Biên soạn nội dung</NavLink>}

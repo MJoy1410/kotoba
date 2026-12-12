@@ -28,7 +28,7 @@ function examples(value: unknown): ContentExample[] {
 export function readLearningEntry(value: unknown): VocabularyEntry {
   const v = value as VocabularyEntry | null
   if (!v || !uuid.test(v.id) || !text(v.surface, 120) || !text(v.reading, 200) || !text(v.meaningVi, 4000)
-    || !text(v.partOfSpeech, 40) || !['N5', 'N4'].includes(v.jlptLevel) || !uuid.test(v.version)
+    || !text(v.partOfSpeech, 40) || !['N5', 'N4', 'N3', 'N2', 'N1'].includes(v.jlptLevel) || !uuid.test(v.version)
     || v.usageNote !== null && (typeof v.usageNote !== 'string' || v.usageNote.length > 4000)) throw invalid()
   return { ...v, examples: examples(v.examples) }
 }
