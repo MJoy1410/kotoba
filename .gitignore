@@ -37,6 +37,7 @@ secrets.json
 /storage/
 /uploads/
 /data/
+!/backend/data/
 /postgres-data/
 /pgdata/
 *.dump
