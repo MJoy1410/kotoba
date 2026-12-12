@@ -21,6 +21,7 @@ if (await app.SeedIdentityIfRequestedAsync())
 }
 
 if (await app.BootstrapAdminIfRequestedAsync()) return;
+if (await app.SeedJlptDataIfRequestedAsync()) return;
 
 app.UseExceptionHandler();
 app.UseKotobaAuthResponseHeaders();
