@@ -262,9 +262,6 @@ jobs:
     env:
       DOTNET_NOLOGO: 'true'
       DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
-      # The CycloneDX tool multi-targets older runtimes; roll forward so it runs
-      # on whichever .NET the SDK above installed.
-      DOTNET_ROLL_FORWARD: LatestMajor
       # Exact versions, because an SBOM is only useful if you can say which
       # generator produced it.
       CYCLONEDX_DOTNET_VERSION: 6.3.2
@@ -290,7 +287,12 @@ jobs:
           # be answered retroactively unless the inventory was captured here.
           mkdir -p sbom
           dotnet tool install --global CycloneDX --version "$CYCLONEDX_DOTNET_VERSION"
-          "$HOME/.dotnet/tools/dotnet-CycloneDX" backend/Kotoba.slnx \
+          # The tool targets an older runtime, so it may roll forward to the
+          # installed .NET 10. Scope this to the tool only: a job-wide LatestMajor
+          # also pushed the SDK's own CLI onto a newer preinstalled runtime and
+          # crashed "dotnet tool install". Major only rolls forward when the
+          # requested runtime is missing, so dotnet calls made by the tool stay on 10.
+          DOTNET_ROLL_FORWARD=Major "$HOME/.dotnet/tools/dotnet-CycloneDX" backend/Kotoba.slnx \
             --output sbom \
             --filename kotoba-backend.cdx.json \
             --output-format Json

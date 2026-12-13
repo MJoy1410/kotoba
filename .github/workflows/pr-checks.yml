@@ -240,15 +240,17 @@ jobs:
             if printf '%s\n' "$subject" | grep -Eq '^Revert "'; then
               continue
             fi
+            # The backticks are literal Markdown code spans for the run summary.
+            # shellcheck disable=SC2016
             printf -- '- `%s` %s\n' "$sha" "$subject" >> "$offenders"
           done < "$subjects"
           if [ -s "$offenders" ]; then
+            # The backticks below are literal Markdown, not command substitution.
+            # shellcheck disable=SC2016
             {
               echo '### Commit messages that are not Conventional Commits'
               echo
-            } >> "$GITHUB_STEP_SUMMARY"
-            cat "$offenders" >> "$GITHUB_STEP_SUMMARY"
-            {
+              cat "$offenders"
               echo
               echo 'Expected `<type>(<optional scope>)!: <subject>`, where type is one'
               echo 'of feat, fix, docs, style, refactor, perf, test, build, ci, chore'
@@ -299,6 +301,8 @@ jobs:
             } >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          # The backticks below are literal Markdown, not command substitution.
+          # shellcheck disable=SC2016
           {
             echo '### Branch name'
             echo
