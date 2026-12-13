@@ -222,7 +222,10 @@ public sealed class AiKnowledgeUseCases(IAiKnowledgeStore store, IEnumerable<IAi
     {
         var all = embedders as IAiEmbeddingProvider[] ?? embedders.ToArray();
         if (all.Length == 0) return (null, null);
-        var credential = await keys.ResolveAsync(userId, keyId, ct);
+        AiCredential? credential;
+        // A key that no longer decrypts must not abort embedding: fall through to a keyless local provider.
+        try { credential = await keys.ResolveAsync(userId, keyId, ct); }
+        catch (AiProviderException) { credential = null; }
         var wanted = credential?.Provider;
         if (credential is not null && wanted is not null)
         {

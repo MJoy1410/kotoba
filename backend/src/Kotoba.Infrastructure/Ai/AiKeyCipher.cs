@@ -71,7 +71,7 @@ public sealed class AiKeyCipher : IAiKeyCipher
         return data;
     }
 
-    private static string Fingerprint(string apiKey) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(apiKey))).ToLowerInvariant();
+    public string Fingerprint(string material) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(material))).ToLowerInvariant();
 
     private static string Hint(string apiKey) => apiKey.Length <= 4 ? apiKey : apiKey[^4..];
 

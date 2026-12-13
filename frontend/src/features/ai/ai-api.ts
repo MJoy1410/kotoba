@@ -261,6 +261,7 @@ export function readAiSession(value: unknown): AiSessionView {
     lessonId: maybeIdentifier(row, 'lessonId'),
     voice: flag(row, 'voice'),
     turnCount: count(row, 'turnCount', 100000),
+    turnLimit: count(row, 'turnLimit', 100000),
     status: pick(row, 'status', sessionStatuses),
     createdAt: moment(row, 'createdAt'),
     updatedAt: moment(row, 'updatedAt'),

@@ -33,8 +33,10 @@ public sealed record AiMessageView(Guid Id, string Role, string Content, string?
     DateTime CreatedAt, string? Provider, string? Model);
 public sealed record AiSessionFeedback(string SummaryVi, string[] Strengths, string[] Improvements,
     string[] Vocabulary, int? Score);
+// TurnLimit travels with the session so a reload does not lose it: the cap is a server option,
+// not something the client may only learn from a successful turn.
 public sealed record AiSessionView(Guid Id, string Kind, string? Topic, string? JlptLevel, Guid? LessonId, bool Voice,
-    int TurnCount, string Status, DateTime CreatedAt, DateTime UpdatedAt, DateTime? ClosedAt,
+    int TurnCount, int TurnLimit, string Status, DateTime CreatedAt, DateTime UpdatedAt, DateTime? ClosedAt,
     AiSessionFeedback? Feedback, Guid Version);
 public sealed record AiSessionDetailView(AiSessionView Session, AiMessageView[] Messages);
 public sealed record AiTurnCoaching(string? CorrectedJa, string? Reading, string ExplanationVi, string[] Suggestions);
@@ -94,6 +96,9 @@ public interface IAiKeyCipher
     bool Enabled { get; }
     (string CipherText, string Nonce, string Tag, string Fingerprint, string Hint) Protect(string apiKey, Guid userId);
     string Unprotect(string cipherText, string nonce, string tag, Guid userId);
+    // A keyless provider has no key material to fingerprint, so the caller fingerprints what does
+    // identify the row instead. Hashing only; it needs no master key.
+    string Fingerprint(string material);
 }
 
 public interface IAiKeyStore

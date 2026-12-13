@@ -57,7 +57,10 @@ public sealed class AiKeyUseCases(IAiKeyStore keys, IAiKeyCipher cipher, IEnumer
         if (id == Guid.Empty) return AiText.Fail("ai.not_found");
         var read = await keys.ReadKeyAsync(actor, id, ct);
         if (read.Error is not null) return read;
-        var credential = await keys.ResolveAsync(actor.Id, id, ct);
+        AiCredential? credential;
+        // The probe exists to tell the learner why a key does not work, so a decryption failure is a result.
+        try { credential = await keys.ResolveAsync(actor.Id, id, ct); }
+        catch (AiProviderException ex) { return AiText.Fail(string.IsNullOrWhiteSpace(ex.Code) ? "ai.key_invalid" : ex.Code); }
         if (credential is null) return AiText.Fail("ai.not_found");
         var wanted = credential.Provider;
         var provider = All().FirstOrDefault(p => string.Equals(p.Provider, wanted, StringComparison.OrdinalIgnoreCase));

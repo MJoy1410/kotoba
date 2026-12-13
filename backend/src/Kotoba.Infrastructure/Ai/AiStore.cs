@@ -17,7 +17,7 @@ namespace Kotoba.Infrastructure.Ai;
 // concurrency token, unique-violation codes instead of pre-checks. Key material is only ever
 // decrypted inside ResolveAsync and never reaches a view, a log or an exception message.
 public sealed class AiStore(KotobaDbContext db, IAiKeyCipher cipher, ILogger<AiStore> logger,
-    IEnumerable<IAiCompletionProvider> providers) : IAiKeyStore, IAiSessionStore, IAiKnowledgeStore, IAiLessonContext
+    IEnumerable<IAiCompletionProvider> providers, AiOptions options) : IAiKeyStore, IAiSessionStore, IAiKnowledgeStore, IAiLessonContext
 {
     private const int CandidateChunks = 500;
     private const int VocabularyLines = 40;
@@ -40,6 +40,13 @@ public sealed class AiStore(KotobaDbContext db, IAiKeyCipher cipher, ILogger<AiS
         (string CipherText, string Nonce, string Tag, string Fingerprint, string Hint) secret;
         try { secret = cipher.Protect(input.ApiKey ?? "", actor.Id); }
         catch (AiProviderException ex) { return new(Error: ex.Code); }
+        var baseUrl = provider == AiProvider.Gemini ? null : Optional(input.BaseUrl, 300);
+        // A keyless provider (a local Ollama) stores an empty key, so every row would hash to the same
+        // fingerprint and the unique (user_id, fingerprint) index would allow only one. For those the
+        // endpoint is the identity, which also keeps key_duplicate meaning "you already added this one".
+        var fingerprint = (input.ApiKey ?? "").Length == 0
+            ? cipher.Fingerprint($"{provider}|{baseUrl ?? ""}")
+            : secret.Fingerprint;
         var row = new AiProviderKey
         {
             UserId = actor.Id,
@@ -48,10 +55,10 @@ public sealed class AiStore(KotobaDbContext db, IAiKeyCipher cipher, ILogger<AiS
             CipherText = secret.CipherText,
             Nonce = secret.Nonce,
             Tag = secret.Tag,
-            Fingerprint = secret.Fingerprint,
+            Fingerprint = fingerprint,
             Hint = secret.Hint,
             Model = Truncate(string.IsNullOrWhiteSpace(input.Model) ? DefaultModel(provider) : input.Model.Trim(), 120),
-            BaseUrl = provider == AiProvider.Gemini ? null : Optional(input.BaseUrl, 300),
+            BaseUrl = baseUrl,
         };
         Keys.Add(row);
         try { await db.SaveChangesAsync(ct); }
@@ -229,7 +236,7 @@ public sealed class AiStore(KotobaDbContext db, IAiKeyCipher cipher, ILogger<AiS
             UserId = record.UserId,
             SessionId = record.SessionId,
             Kind = Enum.TryParse<AiSessionKind>(record.Kind, out var kind) ? kind : AiSessionKind.Correction,
-            Provider = Enum.TryParse<AiProvider>(record.Provider, out var provider) ? provider : AiProvider.Gemini,
+            Provider = Enum.TryParse<AiProvider>(record.Provider, out var provider) ? provider : null,
             Model = Truncate(record.Model, 120),
             Status = Enum.TryParse<AiRequestStatus>(record.Status, out var status) ? status : AiRequestStatus.Failed,
             ErrorCode = Optional(record.ErrorCode, 60),
@@ -269,9 +276,9 @@ public sealed class AiStore(KotobaDbContext db, IAiKeyCipher cipher, ILogger<AiS
     private static AiMessageView View(AiMessage m) =>
         new(m.Id, m.Role.ToString(), m.Content, m.StructuredJson, m.SortOrder, m.CreatedAt, m.Provider?.ToString(), m.Model);
 
-    private static AiSessionView View(AiSession s) =>
-        new(s.Id, s.Kind.ToString(), s.Topic, s.JlptLevel, s.LessonId, s.Voice, s.TurnCount, s.ClosedAt is null ? "Open" : "Closed",
-            s.CreatedAt, s.UpdatedAt, s.ClosedAt, Feedback(s.FeedbackJson), s.Version);
+    private AiSessionView View(AiSession s) =>
+        new(s.Id, s.Kind.ToString(), s.Topic, s.JlptLevel, s.LessonId, s.Voice, s.TurnCount, options.SessionTurnLimit,
+            s.ClosedAt is null ? "Open" : "Closed", s.CreatedAt, s.UpdatedAt, s.ClosedAt, Feedback(s.FeedbackJson), s.Version);
 
     private static AiSessionFeedback? Feedback(string? json)
     {
@@ -379,12 +386,15 @@ public sealed class AiStore(KotobaDbContext db, IAiKeyCipher cipher, ILogger<AiS
         }
         if (action == "publish" && document.Status == ContentStatus.Published || action == "unpublish" && document.Status == ContentStatus.Draft)
             return new(await DocumentViewAsync(document, ct));
-        if (action == "archive") document.ArchivedAt = now;
+        // ck_ai_knowledge_archive only tolerates archived_at on a Draft row, so archiving also unpublishes.
+        if (action == "archive") { document.ArchivedAt = now; document.Status = ContentStatus.Draft; }
         else document.Status = action == "publish" ? ContentStatus.Published : ContentStatus.Draft;
         document.UpdatedAt = now;
         document.Version = Guid.NewGuid();
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { return Error("conflict"); }
+        // A check constraint rejecting the new state is a conflicting request, never a server fault.
+        catch (DbUpdateException) { return Error("conflict"); }
         var view = await DocumentViewAsync(document, ct);
         await tx.CommitAsync(ct);
         return new(view);

@@ -29,7 +29,15 @@ public sealed class AiGateway(IEnumerable<IAiCompletionProvider> providers, IAiK
             return await FailAsync<T>(actor, sessionId, kind, "", "", requestId, "ai.limit_reached", 0, ct);
 
         var all = providers as IAiCompletionProvider[] ?? providers.ToArray();
-        var resolved = await keys.ResolveAsync(actor.Id, keyId, ct);
+        AiCredential? resolved;
+        // Resolving decrypts the stored key: a rotated or tampered master key must read as ai.key_invalid,
+        // not as an unhandled fault, and the attempt still belongs in ai_requests.
+        try { resolved = await keys.ResolveAsync(actor.Id, keyId, ct); }
+        catch (AiProviderException ex)
+        {
+            return await FailAsync<T>(actor, sessionId, kind, "", "", requestId,
+                string.IsNullOrWhiteSpace(ex.Code) ? "ai.key_invalid" : ex.Code, 0, ct);
+        }
         var wanted = resolved?.Provider;
         IAiCompletionProvider? provider = wanted is null ? null : all.FirstOrDefault(p => Same(p.Provider, wanted));
         AiCredential credential;

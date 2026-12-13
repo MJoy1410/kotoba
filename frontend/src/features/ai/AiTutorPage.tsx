@@ -346,7 +346,7 @@ export function AiTutorPage() {
             <textarea
               id="ai-question"
               rows={4}
-              maxLength={600}
+              maxLength={500}
               autoComplete="off"
               value={question}
               disabled={blocked || asking}
@@ -355,7 +355,7 @@ export function AiTutorPage() {
               onKeyDown={event => submitShortcut(event, () => void runQuestion())}
             />
             <p className="field-hint" id="ai-question-hint">
-              {question.length}/600 ký tự · Nhấn Ctrl + Enter (hoặc ⌘ + Enter) để gửi.
+              {question.length}/500 ký tự · Nhấn Ctrl + Enter (hoặc ⌘ + Enter) để gửi.
             </p>
           </div>
           <div className="ai-form-row">

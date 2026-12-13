@@ -109,6 +109,7 @@ export interface AiSessionView {
   lessonId: string | null
   voice: boolean
   turnCount: number
+  turnLimit: number
   status: AiSessionStatusName
   createdAt: string
   updatedAt: string

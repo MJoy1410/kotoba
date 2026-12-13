@@ -106,7 +106,7 @@ public sealed class AiRequestLogConfiguration : IEntityTypeConfiguration<AiReque
         b.ToTable("ai_requests", t =>
         {
             t.HasCheckConstraint("ck_ai_requests_kind", "kind IN ('Correction', 'LessonQa', 'Conversation', 'Kaiwa')");
-            t.HasCheckConstraint("ck_ai_requests_provider", "provider IN ('Gemini', 'Ollama', 'OpenAiCompatible')");
+            t.HasCheckConstraint("ck_ai_requests_provider", "provider IS NULL OR provider IN ('Gemini', 'Ollama', 'OpenAiCompatible')");
             t.HasCheckConstraint("ck_ai_requests_status", "status IN ('Succeeded', 'Failed', 'Rejected')");
             t.HasCheckConstraint("ck_ai_requests_latency", "latency_ms >= 0");
             t.HasCheckConstraint("ck_ai_requests_tokens", "(input_tokens IS NULL OR input_tokens >= 0) AND (output_tokens IS NULL OR output_tokens >= 0)");
