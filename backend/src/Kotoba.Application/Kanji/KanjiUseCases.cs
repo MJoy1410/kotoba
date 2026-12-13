@@ -26,7 +26,7 @@ public sealed partial class KanjiUseCases(IKanjiStore store)
         if (!Readings(input.OnReadings) || !Readings(input.KunReadings)) return Invalid("readings");
         if (input.StrokeCount is not (null or >= 1 and <= 64)) return Invalid("strokeCount");
         if (input.Mnemonic?.Length > 4000) return Invalid("mnemonic");
-        if (input.JlptLevel is not ("N5" or "N4")) return Invalid("jlptLevel");
+        if (!Kotoba.Domain.Curriculum.JlptLevels.IsSupported(input.JlptLevel)) return Invalid("jlptLevel");
         if (id.HasValue && !Version(input.Version)) return Invalid("version");
         return store.SaveKanjiAsync(actor, id, input, ct);
     }

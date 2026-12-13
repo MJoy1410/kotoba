@@ -42,7 +42,7 @@ const messages: Record<string, string> = {
   'curriculum.archived': 'Nội dung đã lưu trữ và không thể chỉnh sửa.',
   'curriculum.annotation_target': 'Đoạn gắn từ phải khớp cách viết của entry đang tồn tại. Hãy kiểm tra lại các đoạn và từ đã chọn.',
   'curriculum.annotation_links_required': 'Các từ gắn trong ví dụ phải có trong danh sách từ của bài trước khi xuất bản. Bài đã xuất bản không được bỏ từ đang dùng trong ví dụ.',
-  'curriculum.level_mismatch': 'Trình độ từ vựng phải trùng với khóa học. Hãy kiểm tra lại N5/N4.',
+  'curriculum.level_mismatch': 'Trình độ từ vựng phải trùng với khóa học. Hãy kiểm tra lại cấp độ N5–N1.',
   'curriculum.order_in_use': 'Thứ tự ngữ pháp đã được dùng. Hãy chọn thứ tự khác.',
   'curriculum.course_kind_mismatch': 'Loại bài không khớp khóa học. Hãy chọn khóa tiếng Nhật hoặc khóa kanji tương ứng.',
   'curriculum.course_kind_locked': 'Loại khóa học được giữ cố định sau khi tạo. Hãy tạo khóa riêng cho loại nội dung khác.',
@@ -142,7 +142,7 @@ async function requestAt(
         title: 'Tiêu đề cần từ 1 đến 200 ký tự.',
         description: 'Mô tả tối đa 4000 ký tự.',
         summary: 'Tóm tắt tối đa 2000 ký tự.',
-        jlptLevel: 'Hãy chọn N5 hoặc N4.',
+        jlptLevel: 'Hãy chọn một cấp độ từ N5 đến N1.',
         sortOrder: 'Thứ tự phải là số nguyên từ 0 đến 1000000.',
         version: 'Hãy tải lại nội dung trước khi lưu.',
       }[field]

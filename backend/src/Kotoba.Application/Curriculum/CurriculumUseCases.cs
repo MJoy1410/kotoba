@@ -18,7 +18,7 @@ public sealed partial class CurriculumUseCases(ICurriculumStore store)
         input = input with { Slug = input.Slug?.Trim().ToLowerInvariant(), Title = input.Title?.Trim(), Description = Clean(input.Description), JlptLevel = input.JlptLevel?.Trim().ToUpperInvariant() };
         var errors = Validate(input.Slug, input.Title, input.SortOrder, input.Version, id.HasValue);
         if (input.Description?.Length > 4000) errors["description"] = ["Maximum 4000 characters."];
-        if (input.JlptLevel is not ("N5" or "N4")) errors["jlptLevel"] = ["Choose N5 or N4."];
+        if (!Kotoba.Domain.Curriculum.JlptLevels.IsSupported(input.JlptLevel)) errors["jlptLevel"] = ["Choose a JLPT level from N5 to N1."];
         if (input.Kind is not (null or "Japanese" or "Kanji")) errors["kind"] = ["Choose Japanese or Kanji."];
         return errors.Count > 0 ? Task.FromResult(new CurriculumResult(Error: "validation_failed", Errors: errors)) : store.SaveCourseAsync(actor, id, input, ct);
     }

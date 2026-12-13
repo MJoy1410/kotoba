@@ -12,6 +12,7 @@ import { useEditorialRead } from './use-editorial-read'
 import '../curriculum/curriculum.css'
 import '../curriculum/lesson-content.css'
 import './kanji.css'
+import { JLPT_LEVELS } from '../curriculum/jlpt-levels'
 
 export function KanjiAdminPage() {
   const { user } = useAuth()
@@ -48,7 +49,7 @@ export function KanjiAdminPage() {
         <p>Mỗi âm đọc cách nhau bằng dấu phẩy; có thể để trống.</p><EditorField name="onReadings" label="Âm On" required={false} value={editor.entry?.onReadings.join(', ')} /><EditorField name="kunReadings" label="Âm Kun" required={false} value={editor.entry?.kunReadings.join(', ')} />
         <div className="field"><label htmlFor="kanji-strokes">Số nét (1–64)</label><input id="kanji-strokes" name="strokeCount" type="number" min={1} max={64} step={1} autoComplete="off" defaultValue={editor.entry?.strokeCount ?? ''} /></div>
         <EditorField name="mnemonic" label="Gợi nhớ" multiline required={false} maxLength={4000} value={editor.entry?.mnemonic ?? ''} />
-        <div className="field"><label htmlFor="kanji-level">Trình độ</label><select id="kanji-level" name="jlptLevel" defaultValue={editor.entry?.jlptLevel ?? 'N5'}><option>N5</option><option>N4</option></select></div>
+        <div className="field"><label htmlFor="kanji-level">Trình độ</label><select id="kanji-level" name="jlptLevel" defaultValue={editor.entry?.jlptLevel ?? 'N5'}>{JLPT_LEVELS.map(level => <option key={level}>{level}</option>)}</select></div>
       </>}
     </MutationDialog>}
   </section>

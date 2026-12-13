@@ -4,6 +4,7 @@ import { useAuth } from '../auth/use-auth'
 import type { ContentPage, ContentRow } from '../curriculum/types'
 import { readPage, readRow } from '../curriculum/types'
 import type { ContentExample, GrammarPoint, LessonContent, SentenceSegment, VocabularyEntry } from '../curriculum/content-types'
+import { isJlptLevel } from '../curriculum/jlpt-levels'
 
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const text = (value: unknown, max: number) => typeof value === 'string' && value.length > 0 && value.length <= max
@@ -28,7 +29,7 @@ function examples(value: unknown): ContentExample[] {
 export function readLearningEntry(value: unknown): VocabularyEntry {
   const v = value as VocabularyEntry | null
   if (!v || !uuid.test(v.id) || !text(v.surface, 120) || !text(v.reading, 200) || !text(v.meaningVi, 4000)
-    || !text(v.partOfSpeech, 40) || !['N5', 'N4'].includes(v.jlptLevel) || !uuid.test(v.version)
+    || !text(v.partOfSpeech, 40) || !isJlptLevel(v.jlptLevel) || !uuid.test(v.version)
     || v.usageNote !== null && (typeof v.usageNote !== 'string' || v.usageNote.length > 4000)) throw invalid()
   return { ...v, examples: examples(v.examples) }
 }

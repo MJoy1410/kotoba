@@ -11,7 +11,7 @@ public sealed class LessonContentConfiguration : IEntityTypeConfiguration<Vocabu
     {
         b.ToTable("vocabulary_entries", t =>
         {
-            t.HasCheckConstraint("ck_vocabulary_level", "jlpt_level IN ('N5', 'N4')");
+            t.HasCheckConstraint("ck_vocabulary_level", "jlpt_level IN ('N5', 'N4', 'N3', 'N2', 'N1')");
             t.HasCheckConstraint("ck_vocabulary_required", "length(btrim(surface)) > 0 AND length(btrim(reading)) > 0 AND length(btrim(meaning_vi)) > 0 AND length(btrim(part_of_speech)) > 0");
         });
         b.HasKey(x => x.Id);

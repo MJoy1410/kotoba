@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<Kotoba.Application.Media.IMediaStore>(sp => sp.GetRequiredService<Kotoba.Infrastructure.Curriculum.CurriculumStore>());
         services.AddScoped<Kotoba.Application.Learning.IPersonalLearningStore>(sp => sp.GetRequiredService<Kotoba.Infrastructure.Curriculum.CurriculumStore>());
 
+        services.AddScoped<Kotoba.Infrastructure.OpenJLPT.OpenJlptSeeder>();
         services.AddKotobaAi(configuration);
         return services;
     }

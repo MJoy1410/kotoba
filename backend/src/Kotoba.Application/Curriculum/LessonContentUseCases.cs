@@ -15,7 +15,7 @@ public sealed class LessonContentUseCases(ILessonContentStore store)
         var errors = new Dictionary<string, string[]>();
         Text(errors, "surface", input.Surface, 120); Text(errors, "reading", input.Reading, 200);
         Text(errors, "meaningVi", input.MeaningVi, 4000); Text(errors, "partOfSpeech", input.PartOfSpeech, 40);
-        if (input.JlptLevel is not ("N5" or "N4")) errors["jlptLevel"] = ["Choose N5 or N4."];
+        if (!Kotoba.Domain.Curriculum.JlptLevels.IsSupported(input.JlptLevel)) errors["jlptLevel"] = ["Choose a JLPT level from N5 to N1."];
         if (input.UsageNote?.Length > 4000) errors["usageNote"] = ["Maximum 4000 characters."];
         if (id.HasValue && !Version(input.Version)) errors["version"] = ["Version is required."];
         Examples(errors, input.Examples);

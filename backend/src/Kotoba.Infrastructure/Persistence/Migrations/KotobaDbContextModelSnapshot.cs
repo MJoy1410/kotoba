@@ -589,7 +589,7 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_courses_kind", "kind IN ('Japanese', 'Kanji')");
 
-                            t.HasCheckConstraint("ck_courses_level", "jlpt_level IN ('N5', 'N4')");
+                            t.HasCheckConstraint("ck_courses_level", "jlpt_level IN ('N5', 'N4', 'N3', 'N2', 'N1')");
 
                             t.HasCheckConstraint("ck_courses_order", "sort_order BETWEEN 0 AND 1000000");
 
@@ -931,7 +931,7 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
 
                     b.ToTable("vocabulary_entries", null, t =>
                         {
-                            t.HasCheckConstraint("ck_vocabulary_level", "jlpt_level IN ('N5', 'N4')");
+                            t.HasCheckConstraint("ck_vocabulary_level", "jlpt_level IN ('N5', 'N4', 'N3', 'N2', 'N1')");
 
                             t.HasCheckConstraint("ck_vocabulary_required", "length(btrim(surface)) > 0 AND length(btrim(reading)) > 0 AND length(btrim(meaning_vi)) > 0 AND length(btrim(part_of_speech)) > 0");
                         });
@@ -1057,7 +1057,7 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_kanji_character", "char_length(character) = 1");
 
-                            t.HasCheckConstraint("ck_kanji_level", "jlpt_level IN ('N5', 'N4')");
+                            t.HasCheckConstraint("ck_kanji_level", "jlpt_level IN ('N5', 'N4', 'N3', 'N2', 'N1')");
 
                             t.HasCheckConstraint("ck_kanji_readings", "cardinality(on_readings) <= 20 AND cardinality(kun_readings) <= 20");
 
