@@ -1,0 +1,402 @@
+name: Nightly deep verification
+
+on:
+  schedule:
+    # 19:30 UTC is 02:30 the next day in Asia/Ho_Chi_Minh (UTC+7), so the run
+    # finishes long before the team starts work and never competes with the
+    # pull request gate for runner minutes during the day. The half hour offset
+    # keeps it out of the queue spike that hits GitHub on the hour.
+    - cron: '30 19 * * *'
+  workflow_dispatch:
+
+# This workflow only reads the repository; it publishes nothing.
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-${{ github.workflow }}-${{ github.ref }}
+  # A nightly run is the only record of that night's state, so an in-flight run
+  # is allowed to finish instead of being cancelled by a manual dispatch.
+  cancel-in-progress: false
+
+jobs:
+  backend-matrix:
+    name: Backend build and unit tests (${{ matrix.os }})
+    # Everyone here develops on Windows while CI gates on Linux, so a build or
+    # unit test that only works on one of the two would otherwise be found by a
+    # developer rather than by CI.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      # Both platforms must be reported, otherwise the first failure would hide
+      # whether the other platform is healthy.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    env:
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore backend/Kotoba.slnx
+      - run: dotnet build backend/Kotoba.slnx -c Release --no-restore
+      # The integration suite is deliberately absent from this matrix: it needs
+      # the postgres:19 service container, and GitHub only runs service
+      # containers on Linux runners. A Windows or macOS leg can therefore cover
+      # the build and the unit tests only; real PostgreSQL coverage lives in the
+      # integration-flaky-sweep job below.
+      - run: dotnet test backend/tests/Kotoba.UnitTests -c Release --no-build --no-restore
+
+  integration-flaky-sweep:
+    name: Integration suite repeated against real PostgreSQL
+    # Service containers are Linux only, so this job is pinned to Linux.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_DB: kotoba_rebuild_check
+          POSTGRES_USER: postgres
+          # Disposable runner service only. No production/local credentials are loaded.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - '127.0.0.1:5432:5432'
+        options: >-
+          --health-cmd "pg_isready -U postgres -d kotoba_rebuild_check"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Kotoba: Host=localhost;Port=5432;Database=kotoba_rebuild_check;Username=postgres
+      Authentication__Google__ClientId: kotoba-test-client
+      Authentication__Google__ClientSecret: kotoba-test-secret
+      SeedIdentity: 'false'
+      BootstrapAdmin: 'false'
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+      # Five attempts is enough to expose the common once-in-a-handful flake
+      # while keeping the job inside its timeout.
+      ATTEMPTS: '5'
+      DROP_TRIES: '4'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      # The fake Google OAuth provider used by the non-browser integration tests
+      # is a plain node script, so a Node runtime has to be on PATH.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+      - name: Ephemeral signing key for this runner
+        run: echo "Jwt__SigningKeyBase64=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
+      - run: dotnet tool restore --tool-manifest dotnet-tools.json
+      - run: dotnet restore backend/Kotoba.slnx
+      # Built once so that every attempt measures test stability rather than
+      # compiler or restore noise.
+      - run: dotnet build backend/Kotoba.slnx -c Release --no-restore
+      - name: Repeat the integration suite and record every attempt
+        # A retry loop that stops at the first green run would hide flakiness,
+        # which is exactly what this nightly exists to surface, so every attempt
+        # runs and the job fails when any one of them failed.
+        run: |
+          set -euo pipefail
+          passed=0
+          failed=0
+          rows=()
+          # Bounded loop with an explicit counter: no unbounded polling here.
+          for ((attempt = 1; attempt <= ATTEMPTS; attempt++)); do
+            echo "::group::Attempt ${attempt} of ${ATTEMPTS}"
+            # The test factory pins its database name in code, so attempts
+            # cannot be separated by giving each one its own database. The
+            # schema is dropped and rebuilt from the migrations instead, which
+            # guarantees an attempt cannot inherit rows written by the one
+            # before it.
+            #
+            # The service container health check opens a short lived connection
+            # every few seconds, and PostgreSQL refuses to drop a database while
+            # any session is attached, so the drop gets a few bounded retries
+            # rather than turning a timing coincidence into a nightly failure.
+            dropped=''
+            for ((try = 1; try <= DROP_TRIES; try++)); do
+              if dotnet ef database drop --force \
+                --project backend/src/Kotoba.Infrastructure \
+                --startup-project backend/src/Kotoba.Api \
+                --configuration Release --no-build; then
+                dropped='yes'
+                break
+              fi
+              echo "Drop attempt ${try} of ${DROP_TRIES} failed, retrying."
+              sleep 5
+            done
+            if [ -z "$dropped" ]; then
+              echo "The test database could not be dropped before attempt ${attempt}." >&2
+              exit 1
+            fi
+            dotnet ef database update \
+              --project backend/src/Kotoba.Infrastructure \
+              --startup-project backend/src/Kotoba.Api \
+              --configuration Release --no-build
+            # Browser tests need trusted local TLS certificates that no runner
+            # has, so they stay excluded here as everywhere else.
+            if dotnet test backend/tests/Kotoba.IntegrationTests -c Release \
+              --no-build --no-restore --filter "Category!=Browser"; then
+              rows+=("| ${attempt} | pass |")
+              passed=$((passed + 1))
+            else
+              rows+=("| ${attempt} | **fail** |")
+              failed=$((failed + 1))
+            fi
+            echo "::endgroup::"
+          done
+          {
+            echo '### Integration flaky sweep'
+            echo
+            echo '| Attempt | Result |'
+            echo '| --- | --- |'
+            printf '%s\n' "${rows[@]}"
+            echo
+            echo "${passed} of ${ATTEMPTS} attempts passed, ${failed} failed."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$failed" -ne 0 ]; then
+            echo "${failed} of ${ATTEMPTS} attempts failed: the suite is flaky or broken." >&2
+            exit 1
+          fi
+
+  dependency-freshness:
+    name: Dependency freshness report
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: dotnet restore backend/Kotoba.slnx
+      - name: NuGet freshness report
+        # This job reports dependency drift, it does not gate: a package being a
+        # version behind is a planning signal, not a reason to call the night's
+        # build broken, and Dependabot already opens the upgrade pull requests.
+        # Several of these commands exit non-zero simply because they found
+        # something, so the exit code is recorded next to the output instead of
+        # being discarded, and a non-zero code also raises a run annotation so a
+        # genuine tool crash cannot pass unnoticed.
+        run: |
+          set -euo pipefail
+          report() {
+            local heading="$1"
+            shift
+            local output
+            local status
+            set +e
+            output="$("$@" 2>&1)"
+            status=$?
+            set -e
+            {
+              echo "### ${heading}"
+              echo
+              echo '```text'
+              echo "${output}"
+              echo '```'
+              echo
+              echo "Command exit code: ${status} (non-zero is normal when items were found)."
+              echo
+            } >> "$GITHUB_STEP_SUMMARY"
+            if [ "${status}" -ne 0 ]; then
+              echo "::warning title=${heading}::exited with status ${status}; read the output in the run summary to tell findings from a tool failure"
+            fi
+          }
+          report 'NuGet packages behind their latest version' \
+            dotnet list backend/Kotoba.slnx package --outdated --include-transitive
+          report 'NuGet packages marked deprecated' \
+            dotnet list backend/Kotoba.slnx package --deprecated
+          report 'NuGet packages with known advisories' \
+            dotnet list backend/Kotoba.slnx package --vulnerable --include-transitive
+      - name: Install the frontend lockfile tree
+        working-directory: frontend
+        # npm outdated and npm audit both need the resolved tree, and a failure
+        # of npm ci itself is a real breakage, so this step is left to fail.
+        run: npm ci
+      - name: npm freshness report
+        working-directory: frontend
+        run: |
+          set -euo pipefail
+          report() {
+            local heading="$1"
+            shift
+            local output
+            local status
+            set +e
+            output="$("$@" 2>&1)"
+            status=$?
+            set -e
+            {
+              echo "### ${heading}"
+              echo
+              echo '```text'
+              echo "${output}"
+              echo '```'
+              echo
+              echo "Command exit code: ${status} (npm outdated exits 1 whenever anything is outdated)."
+              echo
+            } >> "$GITHUB_STEP_SUMMARY"
+            if [ "${status}" -ne 0 ]; then
+              echo "::warning title=${heading}::exited with status ${status}; read the output in the run summary to tell findings from a tool failure"
+            fi
+          }
+          report 'npm packages behind their latest version' npm outdated
+          report 'npm packages with high or critical advisories' npm audit --audit-level=high
+
+  frontend-deep:
+    name: Frontend deep UI sweep
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Record the built bundle sizes
+        # A nightly size listing turns a slow bundle regression into something
+        # visible over time; the pull request gate only ever sees one commit.
+        run: |
+          set -euo pipefail
+          {
+            echo '### Built bundle sizes'
+            echo
+            echo '```text'
+            du -sh dist
+            echo
+            find dist -type f -printf '%10s  %P\n' | sort -rn
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - run: npx playwright install --with-deps chromium
+      - name: UI, keyboard and accessibility checks repeated for flakiness
+        # The runner forwards its extra arguments straight to the Playwright
+        # CLI, so repeat-each turns the same suite into a stability probe: a
+        # test that only fails on its third execution is a real defect that a
+        # single-pass pull request run would never see.
+        env:
+          REPEAT_EACH: '3'
+        run: npm run test:ui -- "--repeat-each=${REPEAT_EACH}"
+      - name: Upload the Playwright results directory
+        # Uploaded on success too, because traces and screenshots from a green
+        # night are the baseline a later flake is compared against.
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-ui-results
+          path: output/kot09-ui/results
+          if-no-files-found: ignore
+          retention-days: 14
+
+  publish-matrix:
+    name: API publish output (${{ matrix.os }})
+    # Publish runs steps that a plain build never does: it resolves the runtime
+    # assets, copies the configuration files and lays out the deployment folder,
+    # so a project that builds fine can still fail to publish. Doing it on both
+    # platforms also proves a release can be cut from a Windows machine.
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    env:
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      # The published app is never started here: it would need a database and
+      # Google credentials, and that ground is already covered by the
+      # integration job.
+      - run: dotnet publish backend/src/Kotoba.Api -c Release -o publish/api
+      - name: Upload the Linux publish output
+        # One platform's output is enough to inspect by hand, and it is kept
+        # only briefly because the next night produces a fresher one.
+        if: matrix.os == 'ubuntu-24.04'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-api-publish-linux
+          path: publish/api
+          if-no-files-found: error
+          retention-days: 3
+
+  nightly-summary:
+    name: Nightly deep verification passed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    if: always()
+    needs: [backend-matrix, integration-flaky-sweep, dependency-freshness, frontend-deep, publish-matrix]
+    steps:
+      - name: Write the nightly status table
+        # Job results are passed through env rather than interpolated into the
+        # script body, which keeps the run block free of expression expansion.
+        env:
+          BACKEND_MATRIX: ${{ needs.backend-matrix.result }}
+          INTEGRATION_SWEEP: ${{ needs.integration-flaky-sweep.result }}
+          DEPENDENCY_FRESHNESS: ${{ needs.dependency-freshness.result }}
+          FRONTEND_DEEP: ${{ needs.frontend-deep.result }}
+          PUBLISH_MATRIX: ${{ needs.publish-matrix.result }}
+        run: |
+          set -euo pipefail
+          {
+            echo '### Nightly job results'
+            echo
+            echo '| Job | Result | Gating |'
+            echo '| --- | --- | --- |'
+            echo "| backend-matrix | ${BACKEND_MATRIX} | yes |"
+            echo "| integration-flaky-sweep | ${INTEGRATION_SWEEP} | yes |"
+            echo "| frontend-deep | ${FRONTEND_DEEP} | yes |"
+            echo "| publish-matrix | ${PUBLISH_MATRIX} | yes |"
+            echo "| dependency-freshness | ${DEPENDENCY_FRESHNESS} | no, informational |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Fail unless every gating job succeeded
+        # dependency-freshness is left out on purpose: it reports how far behind
+        # the dependencies are, and dependency drift must never turn the nightly
+        # red. Comparing against 'success' covers the failure, cancelled and
+        # skipped results that the gate in ci.yml lists one by one.
+        if: >-
+          needs.backend-matrix.result != 'success' ||
+          needs.integration-flaky-sweep.result != 'success' ||
+          needs.frontend-deep.result != 'success' ||
+          needs.publish-matrix.result != 'success'
+        run: |
+          echo "One or more gating nightly jobs did not succeed." >&2
+          exit 1
+      - name: All gating jobs succeeded
+        run: echo "Backend matrix, integration sweep, frontend sweep and publish matrix all passed."

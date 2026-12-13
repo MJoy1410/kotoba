@@ -59,7 +59,8 @@ export function MemberNavigation({
           <Link className="workspace-back" to="/learn"><StudyIcon name="home" />Về góc học tập</Link>
         </> : <>
           <Link to="/learn" aria-current={pathname === '/learn' && !hash ? 'page' : undefined}><StudyIcon name="home" />Góc học tập</Link>
-          <Link to="/learn#courses" aria-current={pathname.startsWith('/learn/') || hash === '#courses' ? 'page' : undefined}><StudyIcon name="book" />Bài học</Link>
+          <Link to="/learn#courses" aria-current={pathname.startsWith('/learn/') && !pathname.startsWith('/learn/jlpt') || hash === '#courses' ? 'page' : undefined}><StudyIcon name="book" />Bài học</Link>
+          <NavLink to="/learn/jlpt"><StudyIcon name="exam" />Luyện thi JLPT</NavLink>
           <div className="study-coming" aria-label="Các mục sắp có">
 
             <span aria-disabled="true"><StudyIcon name="review" />Ôn tập <small>Sắp có</small></span>

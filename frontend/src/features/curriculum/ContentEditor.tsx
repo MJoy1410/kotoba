@@ -6,6 +6,7 @@ import type { FieldErrors } from '../auth/types'
 import { Button } from '../../shared/ui/Button'
 import { Feedback } from '../../shared/ui/Feedback'
 import type { ContentRow } from './types'
+import { JLPT_LEVELS } from './jlpt-levels'
 
 export function ContentEditor({ row, course, endpoint, action, courseKind = 'Japanese', onClose, onSaved, onUncertain }: {
   row: ContentRow | null; course: boolean; endpoint: string; action?: string; courseKind?: 'Japanese' | 'Kanji'
@@ -64,7 +65,7 @@ export function ContentEditor({ row, course, endpoint, action, courseKind = 'Jap
         {field('slug', 'Đường dẫn', row?.slug ?? '', 100)}
         <p className="field-hint">Dùng chữ thường không dấu và gạch nối, ví dụ: tieng-nhat-n5.</p>
         {course && <div className="field"><label htmlFor="content-kind">Loại khóa học</label><select id="content-kind" name="kind" defaultValue={row?.kind ?? courseKind} disabled={!!row} aria-describedby="course-kind-hint"><option value="Japanese">Tiếng Nhật — từ vựng và ngữ pháp</option><option value="Kanji">Kanji — bài học chữ Hán</option></select><p id="course-kind-hint" className="field-hint">Loại được chọn khi tạo khóa học. Mỗi khóa biên soạn và xuất bản riêng.</p></div>}
-        {course && <div className="field"><label htmlFor="content-level">Trình độ</label><select id="content-level" name="jlptLevel" defaultValue={row?.jlptLevel ?? 'N5'}><option>N5</option><option>N4</option></select></div>}
+        {course && <div className="field"><label htmlFor="content-level">Trình độ</label><select id="content-level" name="jlptLevel" defaultValue={row?.jlptLevel ?? 'N5'}>{JLPT_LEVELS.map(level => <option key={level}>{level}</option>)}</select></div>}
         {field('sortOrder', 'Thứ tự hiển thị', row?.sortOrder ?? 0)}
         <div className="field"><label htmlFor="content-description">{course ? 'Mô tả' : 'Tóm tắt'}</label>
           <textarea id="content-description" name={course ? 'description' : 'summary'} rows={4} maxLength={course ? 4000 : 2000}

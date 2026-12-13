@@ -12,7 +12,7 @@ public sealed class CourseConfiguration : IEntityTypeConfiguration<Course>
         b.ToTable("courses", t =>
         {
             t.HasCheckConstraint("ck_courses_status", "status IN ('Draft', 'Published')");
-            t.HasCheckConstraint("ck_courses_level", "jlpt_level IN ('N5', 'N4')");
+            t.HasCheckConstraint("ck_courses_level", "jlpt_level IN ('N5', 'N4', 'N3', 'N2', 'N1')");
             t.HasCheckConstraint("ck_courses_kind", "kind IN ('Japanese', 'Kanji')");
             t.HasCheckConstraint("ck_courses_order", "sort_order BETWEEN 0 AND 1000000");
             t.HasCheckConstraint("ck_courses_title", "length(btrim(title)) > 0");
