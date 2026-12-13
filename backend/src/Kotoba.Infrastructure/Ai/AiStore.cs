@@ -17,7 +17,7 @@ namespace Kotoba.Infrastructure.Ai;
 // concurrency token, unique-violation codes instead of pre-checks. Key material is only ever
 // decrypted inside ResolveAsync and never reaches a view, a log or an exception message.
 public sealed class AiStore(KotobaDbContext db, IAiKeyCipher cipher, ILogger<AiStore> logger,
-    IEnumerable<IAiCompletionProvider> providers) : IAiKeyStore, IAiSessionStore, IAiKnowledgeStore, IAiLessonContext
+    IEnumerable<IAiCompletionProvider> providers, AiOptions options) : IAiKeyStore, IAiSessionStore, IAiKnowledgeStore, IAiLessonContext
 {
     private const int CandidateChunks = 500;
     private const int VocabularyLines = 40;
@@ -276,9 +276,9 @@ public sealed class AiStore(KotobaDbContext db, IAiKeyCipher cipher, ILogger<AiS
     private static AiMessageView View(AiMessage m) =>
         new(m.Id, m.Role.ToString(), m.Content, m.StructuredJson, m.SortOrder, m.CreatedAt, m.Provider?.ToString(), m.Model);
 
-    private static AiSessionView View(AiSession s) =>
-        new(s.Id, s.Kind.ToString(), s.Topic, s.JlptLevel, s.LessonId, s.Voice, s.TurnCount, s.ClosedAt is null ? "Open" : "Closed",
-            s.CreatedAt, s.UpdatedAt, s.ClosedAt, Feedback(s.FeedbackJson), s.Version);
+    private AiSessionView View(AiSession s) =>
+        new(s.Id, s.Kind.ToString(), s.Topic, s.JlptLevel, s.LessonId, s.Voice, s.TurnCount, options.SessionTurnLimit,
+            s.ClosedAt is null ? "Open" : "Closed", s.CreatedAt, s.UpdatedAt, s.ClosedAt, Feedback(s.FeedbackJson), s.Version);
 
     private static AiSessionFeedback? Feedback(string? json)
     {
