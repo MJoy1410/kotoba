@@ -379,12 +379,15 @@ public sealed class AiStore(KotobaDbContext db, IAiKeyCipher cipher, ILogger<AiS
         }
         if (action == "publish" && document.Status == ContentStatus.Published || action == "unpublish" && document.Status == ContentStatus.Draft)
             return new(await DocumentViewAsync(document, ct));
-        if (action == "archive") document.ArchivedAt = now;
+        // ck_ai_knowledge_archive only tolerates archived_at on a Draft row, so archiving also unpublishes.
+        if (action == "archive") { document.ArchivedAt = now; document.Status = ContentStatus.Draft; }
         else document.Status = action == "publish" ? ContentStatus.Published : ContentStatus.Draft;
         document.UpdatedAt = now;
         document.Version = Guid.NewGuid();
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { return Error("conflict"); }
+        // A check constraint rejecting the new state is a conflicting request, never a server fault.
+        catch (DbUpdateException) { return Error("conflict"); }
         var view = await DocumentViewAsync(document, ct);
         await tx.CommitAsync(ct);
         return new(view);
