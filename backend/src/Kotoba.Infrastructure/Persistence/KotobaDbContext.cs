@@ -32,6 +32,13 @@ public class KotobaDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     public DbSet<Kotoba.Domain.Media.DocumentAttachment> DocumentAttachments => Set<Kotoba.Domain.Media.DocumentAttachment>();
     public DbSet<Kotoba.Domain.Media.LessonAudioTrack> LessonAudioTracks => Set<Kotoba.Domain.Media.LessonAudioTrack>();
 
+    public DbSet<Kotoba.Domain.Ai.AiProviderKey> AiProviderKeys => Set<Kotoba.Domain.Ai.AiProviderKey>();
+    public DbSet<Kotoba.Domain.Ai.AiSession> AiSessions => Set<Kotoba.Domain.Ai.AiSession>();
+    public DbSet<Kotoba.Domain.Ai.AiMessage> AiMessages => Set<Kotoba.Domain.Ai.AiMessage>();
+    public DbSet<Kotoba.Domain.Ai.AiRequestLog> AiRequests => Set<Kotoba.Domain.Ai.AiRequestLog>();
+    public DbSet<Kotoba.Domain.Ai.AiKnowledgeDocument> AiKnowledgeDocuments => Set<Kotoba.Domain.Ai.AiKnowledgeDocument>();
+    public DbSet<Kotoba.Domain.Ai.AiKnowledgeChunk> AiKnowledgeChunks => Set<Kotoba.Domain.Ai.AiKnowledgeChunk>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
