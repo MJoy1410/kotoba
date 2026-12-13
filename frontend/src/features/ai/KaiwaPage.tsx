@@ -88,7 +88,6 @@ export function KaiwaPage() {
   // The open session is identified by the URL, so a reload keeps the conversation.
   const [result, setResult] = useState<{ key: string; data?: AiSessionDetailView; error?: string }>({ key: '' })
   const [coaching, setCoaching] = useState<Record<string, AiTurnCoaching>>({})
-  const [limits, setLimits] = useState<Record<string, number | undefined>>({})
   const [draft, setDraft] = useState('')
   const [confidence, setConfidence] = useState<number | null>(null)
   const [sending, setSending] = useState(false)
@@ -150,7 +149,8 @@ export function KaiwaPage() {
   const dictated = speech.transcript
   const text = dictated ? `${draft}${dictated}` : draft
   const heard = dictated ? speech.confidence : confidence
-  const turnLimit = limits[sessionId] ?? null
+  // The session carries its own cap, so it survives a reload.
+  const turnLimit = session?.turnLimit ?? null
   const voiceMode = session ? session.voice : mode === 'voice'
   const closed = session?.status === 'Closed'
   const limitReached = turnLimit !== null && session !== null && session.turnCount >= turnLimit
@@ -218,11 +218,10 @@ export function KaiwaPage() {
       const note = turn.coaching
       updateDetail(current => ({
         ...current,
-        session: { ...current.session, turnCount: turn.turnCount },
+        session: { ...current.session, turnCount: turn.turnCount, turnLimit: turn.turnLimit },
         messages: [...current.messages, turn.user, turn.assistant],
       }))
       if (note) setCoaching(previous => ({ ...previous, [turn.user.id]: note }))
-      setLimits(previous => ({ ...previous, [session.id]: turn.turnLimit }))
       clearDraft()
       if (voiceMode && !muted && voice.supported) voice.speak(turn.assistant.content, 'ja-JP')
     } catch (failure: unknown) {
