@@ -236,7 +236,7 @@ public sealed class AiStore(KotobaDbContext db, IAiKeyCipher cipher, ILogger<AiS
             UserId = record.UserId,
             SessionId = record.SessionId,
             Kind = Enum.TryParse<AiSessionKind>(record.Kind, out var kind) ? kind : AiSessionKind.Correction,
-            Provider = Enum.TryParse<AiProvider>(record.Provider, out var provider) ? provider : AiProvider.Gemini,
+            Provider = Enum.TryParse<AiProvider>(record.Provider, out var provider) ? provider : null,
             Model = Truncate(record.Model, 120),
             Status = Enum.TryParse<AiRequestStatus>(record.Status, out var status) ? status : AiRequestStatus.Failed,
             ErrorCode = Optional(record.ErrorCode, 60),

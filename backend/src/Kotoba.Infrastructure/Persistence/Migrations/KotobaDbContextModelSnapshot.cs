@@ -379,7 +379,6 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
                         .HasColumnName("output_tokens");
 
                     b.Property<string>("Provider")
-                        .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("provider");
@@ -417,7 +416,7 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("ck_ai_requests_latency", "latency_ms >= 0");
 
-                            t.HasCheckConstraint("ck_ai_requests_provider", "provider IN ('Gemini', 'Ollama', 'OpenAiCompatible')");
+                            t.HasCheckConstraint("ck_ai_requests_provider", "provider IS NULL OR provider IN ('Gemini', 'Ollama', 'OpenAiCompatible')");
 
                             t.HasCheckConstraint("ck_ai_requests_status", "status IN ('Succeeded', 'Failed', 'Rejected')");
 

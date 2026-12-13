@@ -6,7 +6,9 @@ public sealed class AiRequestLog
     public Guid UserId { get; set; }
     public Guid? SessionId { get; set; }
     public AiSessionKind Kind { get; set; }
-    public AiProvider Provider { get; set; }
+    // Null when the request was rejected or failed before any provider was chosen: a quota rejection
+    // is not a Gemini call, and the audit trail must not claim it was.
+    public AiProvider? Provider { get; set; }
     public string Model { get; set; } = "";
     public AiRequestStatus Status { get; set; }
     public string? ErrorCode { get; set; }
