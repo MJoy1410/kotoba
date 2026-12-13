@@ -36,6 +36,14 @@ public class KotobaDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     public DbSet<Kotoba.Domain.Learning.UserKanjiLessonProgress> UserKanjiLessonProgress => Set<Kotoba.Domain.Learning.UserKanjiLessonProgress>();
     public DbSet<Kotoba.Domain.Learning.UserLessonNote> UserLessonNotes => Set<Kotoba.Domain.Learning.UserLessonNote>();
     public DbSet<Kotoba.Domain.Learning.UserKanjiLessonNote> UserKanjiLessonNotes => Set<Kotoba.Domain.Learning.UserKanjiLessonNote>();
+
+    public DbSet<Kotoba.Domain.Ai.AiProviderKey> AiProviderKeys => Set<Kotoba.Domain.Ai.AiProviderKey>();
+    public DbSet<Kotoba.Domain.Ai.AiSession> AiSessions => Set<Kotoba.Domain.Ai.AiSession>();
+    public DbSet<Kotoba.Domain.Ai.AiMessage> AiMessages => Set<Kotoba.Domain.Ai.AiMessage>();
+    public DbSet<Kotoba.Domain.Ai.AiRequestLog> AiRequests => Set<Kotoba.Domain.Ai.AiRequestLog>();
+    public DbSet<Kotoba.Domain.Ai.AiKnowledgeDocument> AiKnowledgeDocuments => Set<Kotoba.Domain.Ai.AiKnowledgeDocument>();
+    public DbSet<Kotoba.Domain.Ai.AiKnowledgeChunk> AiKnowledgeChunks => Set<Kotoba.Domain.Ai.AiKnowledgeChunk>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

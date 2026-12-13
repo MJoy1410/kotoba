@@ -28,6 +28,10 @@ const CourseLessonsPage = lazy(() => import('./features/lessons/CourseLessonsPag
 const LessonPage = lazy(() => import('./features/lessons/LessonPage').then(m => ({ default: m.LessonPage })))
 const JlptPage = lazy(() => import('./features/jlpt/JlptPage').then(m => ({ default: m.JlptPage })))
 
+const AiTutorPage = lazy(() => import('./features/ai/AiTutorPage').then(m => ({ default: m.AiTutorPage })))
+const KaiwaPage = lazy(() => import('./features/ai/KaiwaPage').then(m => ({ default: m.KaiwaPage })))
+const AiKeysPage = lazy(() => import('./features/ai/AiKeysPage').then(m => ({ default: m.AiKeysPage })))
+
 const MediaAdminPage = lazy(() => import('./features/media/MediaAdminPage').then(m => ({ default: m.MediaAdminPage })))
 const KanjiContentAdminPage = lazy(() => import('./features/kanji/KanjiContentAdminPage').then(m => ({ default: m.KanjiContentAdminPage })))
 const KanjiAdminPage = lazy(() => import('./features/kanji/KanjiAdminPage').then(m => ({ default: m.KanjiAdminPage })))
@@ -74,6 +78,9 @@ export default function App() {
               <Route path="/learn" element={<CoursesPage />} />
               <Route path="/learn/kanji" element={<KanjiCoursesPage />} />
               <Route path="/learn/jlpt" element={<JlptPage />} />
+              <Route path="/ai" element={<AiTutorPage />} />
+              <Route path="/ai/kaiwa" element={<KaiwaPage />} />
+              <Route path="/ai/keys" element={<AiKeysPage />} />
               <Route path="/learn/kanji/courses/:courseId" element={<KanjiCoursePage />} />
               <Route path="/learn/kanji/lessons/:lessonId" element={<KanjiLessonPage />} />
               <Route path="/learn/kanji/:kanjiId" element={<KanjiDetailPage />} />

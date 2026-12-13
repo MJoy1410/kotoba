@@ -6,6 +6,7 @@ public static class Permissions
 
     public const string LearningUse = "learning.use";
     public const string AiUse = "ai.use";
+    public const string AiKnowledgeWrite = "ai.knowledge.write";
 
     public const string ContentDraftWrite = "content.draft.write";
     public const string MediaUpload = "media.upload";
@@ -23,6 +24,7 @@ public static class Permissions
 {
     LearningUse,
     AiUse,
+    AiKnowledgeWrite,
     ContentDraftWrite,
     MediaUpload,
     ContentImport,

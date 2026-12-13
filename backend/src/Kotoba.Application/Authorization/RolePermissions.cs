@@ -16,6 +16,7 @@ public static class RolePermissions
             [
                 Permissions.LearningUse,
                 Permissions.AiUse,
+                Permissions.AiKnowledgeWrite,
                 Permissions.ContentDraftWrite,
                 Permissions.MediaUpload,
                 Permissions.ContentImport,
@@ -26,6 +27,7 @@ public static class RolePermissions
             [
                 Permissions.LearningUse,
                 Permissions.AiUse,
+                Permissions.AiKnowledgeWrite,
                 Permissions.ContentDraftWrite,
                 Permissions.MediaUpload,
                 Permissions.ContentImport,
