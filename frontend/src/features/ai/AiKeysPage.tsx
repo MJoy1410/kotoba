@@ -39,6 +39,14 @@ interface FormErrors {
 function toProvider(value: string): AiProviderName {
   return providerNames.find(name => name === value) ?? 'Gemini'
 }
+// The server rejects whitespace and control characters in a key; checked without a control-character
+// regex so the rule that forbids those patterns stays on.
+function unprintable(value: string) {
+  return [...value].some(character => {
+    const code = character.charCodeAt(0)
+    return code < 0x20 || code === 0x7f
+  })
+}
 function httpUrl(value: string) {
   try {
     const url = new URL(value)
@@ -102,12 +110,18 @@ export function AiKeysPage() {
     const cleanLabel = label.trim()
     if (cleanLabel.length === 0 || cleanLabel.length > 60)
       found.label = 'Hãy nhập tên gợi nhớ cho khóa, từ 1 đến 60 ký tự.'
+    // These bounds are the server's (8–400 characters, no whitespace or control characters), so a key
+    // the form accepts is never rejected by the API afterwards.
     const cleanKey = apiKey.trim()
-    if (requiresKey && cleanKey.length === 0) found.apiKey = 'Hãy dán khóa API của bạn vào đây.'
-    else if (cleanKey.length > 2000)
-      found.apiKey = 'Khóa API dài tối đa 2000 ký tự. Hãy kiểm tra lại phần bạn vừa dán.'
-    else if (cleanKey.length > 0 && /\s/.test(cleanKey))
-      found.apiKey = 'Khóa API không được chứa khoảng trắng hoặc dấu xuống dòng.'
+    if (requiresKey) {
+      if (cleanKey.length === 0) found.apiKey = 'Hãy dán khóa API của bạn vào đây.'
+      else if (cleanKey.length < 8 || cleanKey.length > 400)
+        found.apiKey = 'Khóa API phải dài từ 8 đến 400 ký tự. Hãy kiểm tra lại phần bạn vừa dán.'
+      else if (/\s/.test(cleanKey) || unprintable(cleanKey))
+        found.apiKey = 'Khóa API không được chứa khoảng trắng, dấu xuống dòng hoặc ký tự điều khiển.'
+    } else if (cleanKey.length > 400) {
+      found.apiKey = 'Khóa API dài tối đa 400 ký tự.'
+    }
     if (modelValue.trim().length > 120) found.model = 'Tên model dài tối đa 120 ký tự.'
     const cleanBase = baseUrl.trim()
     if (allowsBase) {
@@ -141,18 +155,17 @@ export function AiKeysPage() {
         `Đã lưu khóa “${saved.label}” cho ${providerLabels[saved.provider]} (kết thúc ••••${saved.hint}). ` +
           'Kotoba sẽ không hiển thị lại khóa này. Hãy bấm Kiểm tra để xem khóa đã chạy được chưa.',
       )
+      // Cleared only once the key is safely stored server side.
+      setApiKey('')
       setLabel('')
       setBaseUrl('')
       setModel(null)
       keys.reload()
       status.reload()
     } catch (failure) {
-      setProblem(
-        `${messageFor(failure, 'Chưa lưu được khóa. Hãy thử lại.')} Vì Kotoba không giữ lại khóa trong trình duyệt, bạn hãy dán lại khóa rồi lưu một lần nữa.`,
-      )
+      // The pasted key stays in the box so a failed save does not force the learner to find it again.
+      setProblem(messageFor(failure, 'Chưa lưu được khóa. Hãy thử lại.'))
     } finally {
-      // The key never stays in component state after the submit resolves.
-      setApiKey('')
       setSaving(false)
     }
   }
@@ -321,7 +334,7 @@ export function AiKeysPage() {
             label={requiresKey ? 'Khóa API' : 'Khóa API (có thể để trống với Ollama)'}
             type="password"
             value={apiKey}
-            maxLength={2000}
+            maxLength={400}
             autoComplete="off"
             spellCheck={false}
             disabled={!canSave || saving}
