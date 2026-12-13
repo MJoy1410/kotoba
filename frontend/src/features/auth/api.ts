@@ -51,6 +51,20 @@ const messages: Record<string, string> = {
   'curriculum.kanji_items_required': 'Bài kanji cần ít nhất một chữ hợp lệ trước khi xuất bản.',
   'curriculum.kanji_in_use': 'Chữ đang được nội dung đã xuất bản sử dụng. Hãy gỡ liên kết trước khi lưu trữ.',
   'curriculum.limit_reached': 'Bài đã đạt giới hạn nội dung. Hãy tải lại và kiểm tra trước khi thêm.',
+  'ai.not_configured': 'Chưa có nhà cung cấp AI nào dùng được. Hãy thêm khóa API của bạn ở trang Khóa API, hoặc chạy Ollama trên máy của bạn rồi thử lại.',
+  'ai.key_storage_unavailable': 'Máy chủ chưa được cấu hình khóa mã hóa nên tạm thời chưa thể lưu khóa API. Bạn hãy quay lại sau khi quản trị viên hoàn tất cấu hình.',
+  'ai.key_invalid': 'Nhà cung cấp không nhận khóa này. Hãy kiểm tra lại khóa, model và địa chỉ máy chủ, sau đó lưu khóa mới ở trang Khóa API.',
+  'ai.key_duplicate': 'Khóa này đã được lưu cho tài khoản của bạn. Bạn có thể dùng khóa đã có, hoặc thu hồi nó trước khi lưu khóa mới.',
+  'ai.quota': 'Nhà cung cấp đã hết lượt hoặc đang giới hạn tần suất. Hãy chờ ít phút rồi thử lại, hoặc dùng khóa của nhà cung cấp khác.',
+  'ai.limit_reached': 'Bạn đã dùng hết lượt AI trong ngày hoặc hết lượt hội thoại của phiên này. Hãy quay lại vào ngày mai, hoặc mở một phiên luyện mới.',
+  'ai.busy': 'Yêu cầu trước vẫn đang được xử lý. Hãy chờ kết quả hiện ra rồi gửi lại nếu cần.',
+  'ai.timeout': 'Trợ lý AI phản hồi quá lâu. Hãy thử lại với câu ngắn hơn, hoặc chờ một chút rồi gửi lại.',
+  'ai.provider_error': 'Nhà cung cấp AI đang gặp sự cố. Hãy thử lại sau ít phút, hoặc chọn khóa của nhà cung cấp khác.',
+  'ai.invalid_output': 'Câu trả lời của AI chưa đúng định dạng nên Kotoba chưa dùng được. Hãy gửi lại, hoặc thử một model khác ở trang Khóa API.',
+  'ai.session_closed': 'Phiên luyện này đã kết thúc. Hãy mở một phiên mới để tiếp tục.',
+  'ai.not_found': 'Không tìm thấy nội dung AI này trong tài khoản của bạn. Hãy tải lại trang rồi chọn lại.',
+  'ai.forbidden': 'Nội dung AI này không thuộc tài khoản của bạn. Hãy tải lại trang và chọn lại.',
+  'ai.conflict': 'Nội dung AI đã thay đổi ở nơi khác. Hãy tải lại trang rồi thử lại.',
 }
 
 export async function request(
@@ -71,8 +85,8 @@ export function requestAdmin(
   return requestAt(`/api/admin/users${endpoint}`, method, body, token, false)
 }
 
-export function requestProtected(path: string, method: string, body: unknown, token: string) {
-  return requestAt(path, method, body, token, false)
+export function requestProtected(path: string, method: string, body: unknown, token: string, timeoutMs?: number) {
+  return requestAt(path, method, body, token, false, timeoutMs)
 }
 
 async function requestAt(
@@ -81,6 +95,7 @@ async function requestAt(
   body: unknown,
   token: string | undefined,
   cookies: boolean,
+  timeoutMs?: number,
 ): Promise<unknown> {
   let response: Response
   try {
@@ -89,7 +104,7 @@ async function requestAt(
       credentials: cookies ? 'include' : 'omit',
       cache: 'no-store',
       redirect: 'error',
-      signal: AbortSignal.timeout(body instanceof FormData ? 120_000 : 10_000),
+      signal: AbortSignal.timeout(timeoutMs ?? (body instanceof FormData ? 120_000 : 10_000)),
       headers: {
         ...(body && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),

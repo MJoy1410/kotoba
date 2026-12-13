@@ -36,6 +36,7 @@ export function MemberLayout() {
         key={pathname}
         admin={canAdmin}
         editorial={!!user?.permissions.includes('content.draft.write')}
+        knowledgeWrite={!!user?.permissions.includes('ai.knowledge.write')}
         workspace={editorial}
       />
       <div className="member-body">
