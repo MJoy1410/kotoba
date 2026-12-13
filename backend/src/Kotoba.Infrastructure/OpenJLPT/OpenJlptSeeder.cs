@@ -1,372 +1,151 @@
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Encodings.Web;
 using System.Text.Json;
+using Kotoba.Application.Authorization;
 using Kotoba.Domain.Curriculum;
 using Kotoba.Domain.Kanji;
 using Kotoba.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Kotoba.Infrastructure.OpenJLPT;
 
-public sealed class OpenJlptSeeder
+/// <summary>
+/// Imports the OpenJLPT dataset (N5-N1 vocabulary, kanji and grammar) as published Kotoba courses.
+/// Ids are derived from stable OpenJLPT keys, so re-running the seed only adds what is missing
+/// and never overwrites rows that editors have changed.
+/// </summary>
+public sealed class OpenJlptSeeder(KotobaDbContext db, IConfiguration configuration, ILogger<OpenJlptSeeder> logger)
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    public const int VocabularyPerLesson = 50;
+    public const int KanjiPerLesson = 50;
+    public const int GrammarPerLesson = 20;
+    public const int WordsPerKanji = 8;
+    public const int ExamplesPerItem = 20;
+    /// <summary>OpenJLPT has no Sino-Vietnamese readings; editors replace this placeholder later.</summary>
+    public const string HanVietPlaceholder = "—";
+    private const string Attribution = "Nguồn: OpenJLPT (CC BY-SA 4.0). Nghĩa và giải thích hiện bằng tiếng Anh.";
+
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
+
+    public static string CourseSlug(string level, CourseKind kind)
+        => $"jlpt-{level.ToLowerInvariant()}-{(kind == CourseKind.Kanji ? "kanji" : "jp")}";
+
+    public static Guid VocabularyId(OpenJlptVocabEntry entry) => StableGuid($"vocab_{entry.Id}");
+
+    public static Guid StableGuid(string seed)
     {
-        PropertyNameCaseInsensitive = true,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-    };
+        Span<byte> hash = stackalloc byte[32];
+        SHA256.HashData(Encoding.UTF8.GetBytes(seed), hash);
+        return new Guid(hash[..16]);
+    }
 
-    private static readonly string[] JlptLevels = ["N5", "N4", "N3", "N2", "N1"];
-
-    private static readonly IReadOnlyDictionary<string, int> LevelOrder = new Dictionary<string, int>
+    /// <summary>
+    /// Finds the dataset folder: an explicit path wins, otherwise each start directory and its parents
+    /// are searched for <c>data/openjlpt</c> or <c>backend/data/openjlpt</c>.
+    /// </summary>
+    public static string? ResolveDataRoot(string? configuredPath, params string?[] startDirectories)
     {
-        ["N5"] = 1, ["N4"] = 2, ["N3"] = 3, ["N2"] = 4, ["N1"] = 5
-    };
+        if (!string.IsNullOrWhiteSpace(configuredPath))
+            return Directory.Exists(configuredPath) ? Path.GetFullPath(configuredPath) : null;
 
-    private static readonly IReadOnlyDictionary<string, string> PosMap = new Dictionary<string, string>
-    {
-        ["v5u"] = "Verb", ["v5k"] = "Verb", ["v5g"] = "Verb", ["v5s"] = "Verb", ["v5t"] = "Verb",
-        ["v5n"] = "Verb", ["v5b"] = "Verb", ["v5m"] = "Verb", ["v5r"] = "Verb", ["v5r-i"] = "Verb",
-        ["v5k-s"] = "Verb", ["v5u-s"] = "Verb", ["v5aru"] = "Verb", ["v1"] = "Verb", ["v1-s"] = "Verb",
-        ["vk"] = "Verb", ["vs"] = "Verb", ["vs-i"] = "Verb", ["vs-s"] = "Verb", ["vz"] = "Verb",
-        ["adj-i"] = "Adj", ["adj-ix"] = "Adj", ["adj-na"] = "Adj", ["adj-nari"] = "Adj",
-        ["adj-no"] = "Adj", ["adj-pn"] = "Adj", ["adj-t"] = "Adj", ["adj-f"] = "Adj",
-        ["n"] = "Noun", ["n-pref"] = "Noun", ["n-suf"] = "Noun",
-        ["adv"] = "Adv", ["adv-to"] = "Adv",
-        ["num"] = "Num", ["pn"] = "Pronoun",
-        ["conj"] = "Conj", ["int"] = "Int", ["prt"] = "Particle",
-        ["pref"] = "Prefix", ["suf"] = "Suffix",
-        ["aux"] = "Aux", ["aux-v"] = "Aux", ["aux-adj"] = "Aux",
-        ["exp"] = "Expression", ["ctr"] = "Counter",
-        ["vi"] = "Intransitive", ["vt"] = "Transitive"
-    };
-
-    private readonly KotobaDbContext _db;
-    private readonly ILogger<OpenJlptSeeder> _logger;
-    private readonly string _dataRoot;
-
-    public OpenJlptSeeder(KotobaDbContext db, ILogger<OpenJlptSeeder> logger)
-    {
-        _db = db;
-        _logger = logger;
-        _dataRoot = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "data", "openjlpt");
+        foreach (var start in startDirectories.Where(s => !string.IsNullOrWhiteSpace(s)))
+        {
+            for (var dir = new DirectoryInfo(start!); dir is not null; dir = dir.Parent)
+            {
+                foreach (var candidate in new[] { Path.Combine(dir.FullName, "data", "openjlpt"), Path.Combine(dir.FullName, "backend", "data", "openjlpt") })
+                {
+                    if (Directory.Exists(Path.Combine(candidate, "vocab"))) return candidate;
+                }
+            }
+        }
+        return null;
     }
 
     public async Task SeedAsync(CancellationToken ct = default)
     {
-        _logger.LogInformation("Starting OpenJLPT data seed from {DataRoot}", _dataRoot);
+        var root = ResolveDataRoot(configuration["OpenJlpt:DataPath"], AppContext.BaseDirectory, Directory.GetCurrentDirectory())
+            ?? throw new InvalidOperationException("OpenJLPT data folder was not found. Set OpenJlpt:DataPath to the backend/data/openjlpt folder.");
+        var creator = await (from membership in db.UserRoles
+                             join role in db.Roles on membership.RoleId equals role.Id
+                             where role.Name == RoleNames.Admin
+                             orderby membership.UserId
+                             select (Guid?)membership.UserId).FirstOrDefaultAsync(ct)
+            ?? throw new InvalidOperationException("Create an administrator account (--SeedIdentity or bootstrap admin) before seeding JLPT data.");
+        logger.LogInformation("Seeding OpenJLPT data from {DataRoot}", root);
 
-        await using var transaction = await _db.Database.BeginTransactionAsync(ct);
-
-        try
+        var data = new Dictionary<string, LevelData>();
+        foreach (var level in JlptLevels.All)
         {
-            foreach (var level in JlptLevels)
-            {
-                await SeedLevelAsync(level, ct);
-            }
+            data[level] = new(
+                await LoadAsync<OpenJlptVocabEntry>(root, "vocab", level, ct),
+                await LoadAsync<OpenJlptKanjiEntry>(root, "kanji", level, ct),
+                await LoadAsync<OpenJlptGrammarEntry>(root, "grammar", level, ct));
+        }
 
+        // Compound words for kanji may belong to another level, so map surfaces across the whole dataset.
+        var wordIds = new Dictionary<string, Guid>(StringComparer.Ordinal);
+        foreach (var level in JlptLevels.All)
+            foreach (var entry in data[level].Vocabulary)
+                wordIds.TryAdd(entry.Word, VocabularyId(entry));
+
+        var state = new SeedState(
+            await db.VocabularyEntries.AsNoTracking().Select(v => v.Id).ToHashSetAsync(ct),
+            await db.KanjiCharacters.AsNoTracking().ToDictionaryAsync(k => k.Character, k => k.Id, StringComparer.Ordinal, ct),
+            await db.GrammarPoints.AsNoTracking().Select(g => g.Id).ToHashSetAsync(ct),
+            (await db.VocabularyKanji.AsNoTracking().Select(x => new { x.VocabularyId, x.KanjiId }).ToArrayAsync(ct))
+                .Select(x => (x.VocabularyId, x.KanjiId)).ToHashSet());
+
+        foreach (var level in JlptLevels.All)
+        {
+            // One transaction per level: a failure keeps the levels that already finished.
+            await using var transaction = await db.Database.BeginTransactionAsync(ct);
+            var japanese = await CourseAsync(level, CourseKind.Japanese, creator, ct);
+            var kanjiCourse = await CourseAsync(level, CourseKind.Kanji, creator, ct);
+            var nextLesson = await ImportVocabularyAsync(japanese, level, data[level].Vocabulary, state, ct);
+            await ImportGrammarAsync(japanese, level, data[level].Grammar, nextLesson, state, ct);
+            await ImportKanjiAsync(kanjiCourse, level, data[level].Kanji, wordIds, state, ct);
             await transaction.CommitAsync(ct);
-            _logger.LogInformation("OpenJLPT data seed completed successfully.");
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "OpenJLPT data seed failed.");
-            throw;
+            db.ChangeTracker.Clear();
+            logger.LogInformation("JLPT {Level}: {Vocabulary} words, {Kanji} kanji, {Grammar} grammar points processed.",
+                level, data[level].Vocabulary.Length, data[level].Kanji.Length, data[level].Grammar.Length);
         }
     }
 
-    private async Task SeedLevelAsync(string level, CancellationToken ct)
+    private async Task<Guid> CourseAsync(string level, CourseKind kind, Guid creator, CancellationToken ct)
     {
-        _logger.LogInformation("Seeding JLPT {Level}...", level);
+        var slug = CourseSlug(level, kind);
+        var existing = await db.Courses.AsNoTracking().Where(c => c.Slug == slug).Select(c => (Guid?)c.Id).SingleOrDefaultAsync(ct);
+        if (existing is { } id) return id;
 
-        var jpCourse = await GetOrCreateCourseAsync($"jlpt-{level.ToLowerInvariant()}-jp",
-            $"JLPT {level} - Tu vung & Ngu phap",
-            $"Tu vung va ngu phap trinh do JLPT {level}",
-            level, CourseKind.Japanese, ct);
-
-        var kanjiCourse = await GetOrCreateCourseAsync($"jlpt-{level.ToLowerInvariant()}-kanji",
-            $"JLPT {level} - Kanji",
-            $"Chu Han (Kanji) trinh do JLPT {level}",
-            level, CourseKind.Kanji, ct);
-
-        var vocabEntries = await LoadJsonAsync<OpenJlptVocabEntry[]>($"vocab/{level.ToLowerInvariant()}.json", ct);
-        if (vocabEntries is { Length: > 0 })
-        {
-            await ImportVocabularyAsync(jpCourse.Id, level, vocabEntries, ct);
-        }
-
-        var kanjiEntries = await LoadJsonAsync<OpenJlptKanjiEntry[]>($"kanji/{level.ToLowerInvariant()}.json", ct);
-        if (kanjiEntries is { Length: > 0 })
-        {
-            await ImportKanjiAsync(kanjiCourse.Id, level, kanjiEntries, ct);
-        }
-
-        var grammarEntries = await LoadJsonAsync<OpenJlptGrammarEntry[]>($"grammar/{level.ToLowerInvariant()}.json", ct);
-        if (grammarEntries is { Length: > 0 })
-        {
-            await ImportGrammarAsync(jpCourse.Id, level, grammarEntries, ct);
-        }
-
-        _logger.LogInformation("JLPT {Level} seeding complete.", level);
-    }
-
-    private async Task<Course> GetOrCreateCourseAsync(string slug, string title, string description,
-        string jlptLevel, CourseKind kind, CancellationToken ct)
-    {
-        var course = await _db.Courses.AsTracking()
-            .SingleOrDefaultAsync(c => c.Slug == slug, ct);
-
-        if (course is not null)
-        {
-            _logger.LogDebug("Course {Slug} already exists.", slug);
-            return course;
-        }
-
-        course = new Course
+        var kanji = kind == CourseKind.Kanji;
+        var course = new Course
         {
             Id = StableGuid(slug),
             Slug = slug,
-            Title = title,
-            Description = description,
-            JlptLevel = jlptLevel,
+            Title = kanji ? $"JLPT {level} — Kanji" : $"JLPT {level} — Từ vựng & Ngữ pháp",
+            Description = (kanji ? $"Chữ Hán trình độ JLPT {level}." : $"Từ vựng và ngữ pháp trình độ JLPT {level}.") + " " + Attribution,
+            JlptLevel = level,
             Kind = kind,
             Status = ContentStatus.Published,
-            SortOrder = LevelOrder.GetValueOrDefault(jlptLevel, 99) * (kind == CourseKind.Kanji ? 10 : 1),
+            SortOrder = 1000 + JlptLevels.All.ToList().IndexOf(level) * 10 + (kanji ? 1 : 0),
             PublishedAt = DateTime.UtcNow,
-            CreatedBy = Guid.Empty
+            CreatedBy = creator
         };
-
-        _db.Courses.Add(course);
-        await _db.SaveChangesAsync(ct);
-        _logger.LogInformation("Created course: {Title} ({Slug})", title, slug);
-
-        return course;
+        db.Courses.Add(course);
+        await db.SaveChangesAsync(ct);
+        return course.Id;
     }
 
-    private async Task ImportVocabularyAsync(Guid courseId, string level, OpenJlptVocabEntry[] entries, CancellationToken ct)
+    private async Task<Lesson> LessonAsync(Guid courseId, string slug, string title, string summary, int sortOrder, CancellationToken ct)
     {
-        var existingIds = await _db.VocabularyEntries.AsNoTracking()
-            .Where(v => v.JlptLevel == level)
-            .Select(v => v.Id)
-            .ToHashSetAsync(ct);
-
-        var chunkSize = 50;
-        var lessonIndex = 1;
-
-        for (var i = 0; i < entries.Length; i += chunkSize)
-        {
-            var chunk = entries.Skip(i).Take(chunkSize).ToArray();
-            var lessonSlug = $"jlpt-{level.ToLowerInvariant()}-vocab-{lessonIndex}";
-            var lessonTitle = $"{level} - Tu vung {lessonIndex}";
-
-            var lesson = await GetOrCreateLessonAsync(courseId, lessonSlug, lessonTitle,
-                $"Tu vung JLPT {level} - bai {lessonIndex}", lessonIndex, ct);
-
-            foreach (var entry in chunk)
-            {
-                var id = StableGuid($"vocab_{entry.Id}");
-                if (existingIds.Contains(id))
-                {
-                    await EnsureVocabularyLinkAsync(lesson.Id, id, ct);
-                    continue;
-                }
-
-                var surface = entry.Word;
-                var reading = entry.Reading;
-                var pos = SimplifyPos(entry.Pos);
-                var meaning = string.Join("; ", entry.Meanings);
-
-                var vocab = new VocabularyEntry
-                {
-                    Id = id,
-                    Surface = surface,
-                    Reading = reading,
-                    MeaningVi = meaning,
-                    PartOfSpeech = pos,
-                    JlptLevel = level,
-                    UsageNote = null,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-                };
-
-                _db.VocabularyEntries.Add(vocab);
-                existingIds.Add(id);
-
-                if (entry.Examples is { Length: > 0 })
-                {
-                    foreach (var (example, idx) in entry.Examples.Select((e, i) => (e, i)))
-                    {
-                        var exampleId = StableGuid($"vex_{entry.Id}_{idx}");
-                        _db.VocabularyExamples.Add(new VocabularyExample
-                        {
-                            Id = exampleId,
-                            VocabularyId = id,
-                            SentenceJa = example.Ja,
-                            Reading = example.Furigana ?? example.Ja,
-                            TranslationVi = example.En,
-                            SortOrder = idx
-                        });
-                    }
-                }
-
-                _db.LessonVocabulary.Add(new LessonVocabulary
-                {
-                    LessonId = lesson.Id,
-                    VocabularyId = id,
-                    SortOrder = i + Array.IndexOf(chunk, entry)
-                });
-            }
-
-            await _db.SaveChangesAsync(ct);
-            _logger.LogDebug("Imported {Count} vocabulary items for {LessonTitle}", chunk.Length, lessonTitle);
-            lessonIndex++;
-        }
-
-        _logger.LogInformation("Imported {Total} vocabulary items for JLPT {Level}", entries.Length, level);
-    }
-
-    private async Task ImportKanjiAsync(Guid courseId, string level, OpenJlptKanjiEntry[] entries, CancellationToken ct)
-    {
-        var existingIds = await _db.KanjiCharacters.AsNoTracking()
-            .Where(k => k.JlptLevel == level)
-            .Select(k => k.Id)
-            .ToHashSetAsync(ct);
-
-        var lessonSlug = $"jlpt-{level.ToLowerInvariant()}-kanji-all";
-        var lessonTitle = $"{level} - Kanji";
-
-        var lesson = await GetOrCreateKanjiLessonAsync(courseId, lessonSlug, lessonTitle,
-            $"Chu Han trinh do JLPT {level}", 1, ct);
-
-        var existingLessonItemIds = await _db.KanjiLessonItems.AsNoTracking()
-            .Where(i => i.KanjiLessonId == lesson.Id)
-            .Select(i => i.KanjiId)
-            .ToHashSetAsync(ct);
-
-        foreach (var (entry, idx) in entries.Select((e, i) => (e, i)))
-        {
-            var id = StableGuid($"kanji_{entry.Character}");
-            if (!existingIds.Contains(id))
-            {
-                var kanji = new KanjiCharacter
-                {
-                    Id = id,
-                    Character = entry.Character,
-                    HanViet = "",
-                    MeaningVi = string.Join("; ", entry.Meanings),
-                    OnReadings = entry.Onyomi,
-                    KunReadings = entry.Kunyomi,
-                    StrokeCount = entry.Strokes,
-                    Mnemonic = null,
-                    JlptLevel = level,
-                    CreatedAt = DateTime.UtcNow,
-                    UpdatedAt = DateTime.UtcNow
-                };
-
-                _db.KanjiCharacters.Add(kanji);
-                existingIds.Add(id);
-            }
-
-            if (!existingLessonItemIds.Contains(id))
-            {
-                _db.KanjiLessonItems.Add(new KanjiLessonItem
-                {
-                    KanjiLessonId = lesson.Id,
-                    KanjiId = id,
-                    SortOrder = idx
-                });
-                existingLessonItemIds.Add(id);
-            }
-
-            if (entry.Words is { Length: > 0 })
-            {
-                foreach (var word in entry.Words)
-                {
-                    var vocabEntry = await _db.VocabularyEntries.AsTracking()
-                        .SingleOrDefaultAsync(v => v.Surface == word && v.JlptLevel == level, ct);
-                    if (vocabEntry is not null && !await _db.VocabularyKanji.AnyAsync(vk => vk.VocabularyId == vocabEntry.Id && vk.KanjiId == id, ct))
-                    {
-                        _db.VocabularyKanji.Add(new VocabularyKanji
-                        {
-                            VocabularyId = vocabEntry.Id,
-                            KanjiId = id
-                        });
-                    }
-                }
-            }
-        }
-
-        await _db.SaveChangesAsync(ct);
-        _logger.LogInformation("Imported {Total} kanji characters for JLPT {Level}", entries.Length, level);
-    }
-
-    private async Task ImportGrammarAsync(Guid courseId, string level, OpenJlptGrammarEntry[] entries, CancellationToken ct)
-    {
-        var lessonSlug = $"jlpt-{level.ToLowerInvariant()}-grammar";
-        var lessonTitle = $"{level} - Ngu phap";
-
-        var lesson = await GetOrCreateLessonAsync(courseId, lessonSlug, lessonTitle,
-            $"Ngu phap JLPT {level}", 99, ct);
-
-        var existingGrammarIds = await _db.GrammarPoints.AsNoTracking()
-            .Where(g => g.LessonId == lesson.Id)
-            .Select(g => g.Id)
-            .ToHashSetAsync(ct);
-
-        foreach (var (entry, idx) in entries.Select((e, i) => (e, i)))
-        {
-            var id = StableGuid($"grammar_{entry.Id}");
-            if (existingGrammarIds.Contains(id))
-                continue;
-
-            var grammarPoint = new GrammarPoint
-            {
-                Id = id,
-                LessonId = lesson.Id,
-                Title = entry.Pattern,
-                Pattern = entry.Pattern,
-                ExplanationVi = $"{entry.Meaning}\n\nCau truc: {entry.Formation}" +
-                    (string.IsNullOrEmpty(entry.Notes) ? "" : $"\n\nGhi chu: {entry.Notes}"),
-                SortOrder = idx
-            };
-
-            _db.GrammarPoints.Add(grammarPoint);
-
-            if (entry.Examples is { Length: > 0 })
-            {
-                foreach (var (example, eIdx) in entry.Examples.Select((e, i) => (e, i)))
-                {
-                    _db.GrammarExamples.Add(new GrammarExample
-                    {
-                        Id = StableGuid($"gex_{entry.Id}_{eIdx}"),
-                        GrammarPointId = id,
-                        SentenceJa = example.Ja,
-                        Reading = example.Furigana,
-                        TranslationVi = example.En,
-                        SortOrder = eIdx
-                    });
-                }
-            }
-        }
-
-        await _db.SaveChangesAsync(ct);
-        _logger.LogInformation("Imported {Total} grammar points for JLPT {Level}", entries.Length, level);
-    }
-
-    private async Task<Lesson> GetOrCreateLessonAsync(Guid courseId, string slug, string title,
-        string? summary, int sortOrder, CancellationToken ct)
-    {
-        var lesson = await _db.Lessons.AsTracking()
-            .SingleOrDefaultAsync(l => l.Slug == slug && l.CourseId == courseId, ct);
-
-        if (lesson is not null)
-            return lesson;
+        var lesson = await db.Lessons.AsNoTracking().SingleOrDefaultAsync(l => l.CourseId == courseId && l.Slug == slug, ct);
+        if (lesson is not null) return lesson;
 
         lesson = new Lesson
         {
-            Id = StableGuid(slug),
+            Id = StableGuid($"lesson_{courseId}_{slug}"),
             CourseId = courseId,
             Slug = slug,
             Title = title,
@@ -375,26 +154,206 @@ public sealed class OpenJlptSeeder
             SortOrder = sortOrder,
             PublishedAt = DateTime.UtcNow
         };
-
-        _db.Lessons.Add(lesson);
-        await _db.SaveChangesAsync(ct);
-        _logger.LogDebug("Created lesson: {Title} ({Slug})", title, slug);
-
+        db.Lessons.Add(lesson);
         return lesson;
     }
 
-    private async Task<KanjiLesson> GetOrCreateKanjiLessonAsync(Guid courseId, string slug, string title,
-        string? description, int sortOrder, CancellationToken ct)
+    /// <summary>Imports words in lessons of <see cref="VocabularyPerLesson"/>; returns the next free lesson order.</summary>
+    private async Task<int> ImportVocabularyAsync(Guid courseId, string level, OpenJlptVocabEntry[] entries, SeedState state, CancellationToken ct)
     {
-        var lesson = await _db.KanjiLessons.AsTracking()
-            .SingleOrDefaultAsync(l => l.Slug == slug && l.CourseId == courseId, ct);
+        var lessonNumber = 0;
+        foreach (var chunk in entries.Chunk(VocabularyPerLesson))
+        {
+            lessonNumber++;
+            var lesson = await LessonAsync(courseId, $"jlpt-{level.ToLowerInvariant()}-vocab-{lessonNumber}",
+                $"{level} · Từ vựng {lessonNumber}", $"Từ vựng JLPT {level}, phần {lessonNumber}.", lessonNumber, ct);
+            var links = await db.LessonVocabulary.AsNoTracking().Where(l => l.LessonId == lesson.Id)
+                .Select(l => new { l.VocabularyId, l.SortOrder }).ToArrayAsync(ct);
+            var linked = links.Select(l => l.VocabularyId).ToHashSet();
+            var usedOrders = links.Select(l => l.SortOrder).ToHashSet();
+            var nextOrder = links.Length == 0 ? 0 : links.Max(l => l.SortOrder) + 1;
 
-        if (lesson is not null)
-            return lesson;
+            for (var i = 0; i < chunk.Length; i++)
+            {
+                var entry = chunk[i];
+                var meaning = OpenJlptText.Join(entry.Meanings, 4000);
+                var reading = OpenJlptText.Clip(entry.Reading, 200);
+                var surface = OpenJlptText.Clip(entry.Word, 120);
+                if (surface.Length == 0 || reading.Length == 0 || meaning.Length == 0)
+                {
+                    logger.LogWarning("Skipping OpenJLPT word {Id}: surface, reading or meaning is empty.", entry.Id);
+                    continue;
+                }
+
+                var id = VocabularyId(entry);
+                if (state.Vocabulary.Add(id))
+                {
+                    db.VocabularyEntries.Add(new VocabularyEntry
+                    {
+                        Id = id,
+                        Surface = surface,
+                        Reading = reading,
+                        MeaningVi = meaning,
+                        PartOfSpeech = OpenJlptText.PartOfSpeech(entry.Pos),
+                        JlptLevel = level,
+                        UsageNote = entry.OtherForms is { Length: > 0 } ? OpenJlptText.Join(entry.OtherForms, 4000, "、") : null
+                    });
+                    var examples = (entry.Examples ?? []).Where(e => !string.IsNullOrWhiteSpace(e.Ja) && !string.IsNullOrWhiteSpace(e.En)).Take(ExamplesPerItem).ToArray();
+                    for (var e = 0; e < examples.Length; e++)
+                    {
+                        var exampleId = StableGuid($"vex_{entry.Id}_{e}");
+                        var parsed = AddExample(examples[e], exampleId, isGrammar: false, surface, id);
+                        db.VocabularyExamples.Add(new VocabularyExample
+                        {
+                            Id = exampleId,
+                            VocabularyId = id,
+                            SentenceJa = OpenJlptText.Clip(examples[e].Ja, 2000),
+                            Reading = parsed,
+                            TranslationVi = OpenJlptText.Clip(examples[e].En, 2000),
+                            SortOrder = e
+                        });
+                    }
+                }
+
+                if (linked.Add(id))
+                {
+                    var order = usedOrders.Contains(i) ? nextOrder++ : i;
+                    usedOrders.Add(order);
+                    db.LessonVocabulary.Add(new LessonVocabulary { LessonId = lesson.Id, VocabularyId = id, SortOrder = order });
+                }
+            }
+            await SaveAsync(ct);
+        }
+        return lessonNumber + 1;
+    }
+
+    private async Task ImportGrammarAsync(Guid courseId, string level, OpenJlptGrammarEntry[] entries, int firstLessonOrder, SeedState state, CancellationToken ct)
+    {
+        var lessonNumber = 0;
+        foreach (var chunk in entries.Chunk(GrammarPerLesson))
+        {
+            lessonNumber++;
+            var lesson = await LessonAsync(courseId, $"jlpt-{level.ToLowerInvariant()}-grammar-{lessonNumber}",
+                $"{level} · Ngữ pháp {lessonNumber}", $"Ngữ pháp JLPT {level}, phần {lessonNumber}.", firstLessonOrder + lessonNumber - 1, ct);
+            var usedOrders = (await db.GrammarPoints.AsNoTracking().Where(g => g.LessonId == lesson.Id).Select(g => g.SortOrder).ToArrayAsync(ct)).ToHashSet();
+            var nextOrder = usedOrders.Count == 0 ? 0 : usedOrders.Max() + 1;
+
+            for (var i = 0; i < chunk.Length; i++)
+            {
+                var entry = chunk[i];
+                var id = StableGuid($"grammar_{entry.Id}");
+                var pattern = OpenJlptText.Clip(entry.Pattern, 2000);
+                var explanation = Explanation(entry);
+                if (pattern.Length == 0 || explanation.Length == 0 || !state.Grammar.Add(id)) continue;
+
+                var order = usedOrders.Contains(i) ? nextOrder++ : i;
+                usedOrders.Add(order);
+                db.GrammarPoints.Add(new GrammarPoint
+                {
+                    Id = id,
+                    LessonId = lesson.Id,
+                    Title = OpenJlptText.Clip(entry.Pattern, 200),
+                    Pattern = pattern,
+                    ExplanationVi = explanation,
+                    SortOrder = order
+                });
+                var examples = (entry.Examples ?? []).Where(e => !string.IsNullOrWhiteSpace(e.Ja) && !string.IsNullOrWhiteSpace(e.En)).Take(ExamplesPerItem).ToArray();
+                for (var e = 0; e < examples.Length; e++)
+                {
+                    var exampleId = StableGuid($"gex_{entry.Id}_{e}");
+                    var reading = AddExample(examples[e], exampleId, isGrammar: true, surface: null, vocabularyId: null);
+                    db.GrammarExamples.Add(new GrammarExample
+                    {
+                        Id = exampleId,
+                        GrammarPointId = id,
+                        SentenceJa = OpenJlptText.Clip(examples[e].Ja, 2000),
+                        Reading = reading,
+                        TranslationVi = OpenJlptText.Clip(examples[e].En, 2000),
+                        SortOrder = e
+                    });
+                }
+            }
+            await SaveAsync(ct);
+        }
+    }
+
+    private async Task ImportKanjiAsync(Guid courseId, string level, OpenJlptKanjiEntry[] entries, IReadOnlyDictionary<string, Guid> wordIds,
+        SeedState state, CancellationToken ct)
+    {
+        var lessonNumber = 0;
+        foreach (var chunk in entries.Chunk(KanjiPerLesson))
+        {
+            lessonNumber++;
+            var lesson = await KanjiLessonAsync(courseId, $"jlpt-{level.ToLowerInvariant()}-kanji-{lessonNumber}",
+                $"{level} · Kanji {lessonNumber}", $"Chữ Hán JLPT {level}, phần {lessonNumber}.", lessonNumber, ct);
+            var items = await db.KanjiLessonItems.AsNoTracking().Where(i => i.KanjiLessonId == lesson.Id)
+                .Select(i => new { i.KanjiId, i.SortOrder }).ToArrayAsync(ct);
+            var inLesson = items.Select(i => i.KanjiId).ToHashSet();
+            var usedOrders = items.Select(i => i.SortOrder).ToHashSet();
+            var nextOrder = items.Length == 0 ? 0 : items.Max(i => i.SortOrder) + 1;
+            // Compounds are only added for kanji that have none yet, so editor changes are never duplicated.
+            var kanjiWithWords = (await db.KanjiLessonVocabulary.AsNoTracking().Where(v => v.KanjiLessonId == lesson.Id)
+                .Select(v => v.KanjiId).Distinct().ToArrayAsync(ct)).ToHashSet();
+
+            for (var i = 0; i < chunk.Length; i++)
+            {
+                var entry = chunk[i];
+                var character = entry.Character.Trim().Normalize(NormalizationForm.FormC);
+                var meaning = OpenJlptText.Join(entry.Meanings, 4000);
+                if (character.EnumerateRunes().Count() != 1 || meaning.Length == 0)
+                {
+                    logger.LogWarning("Skipping OpenJLPT kanji {Character}: invalid character or empty meaning.", entry.Character);
+                    continue;
+                }
+
+                // Reuse an existing (possibly curated) kanji instead of overwriting it.
+                if (!state.Kanji.TryGetValue(character, out var kanjiId))
+                {
+                    kanjiId = StableGuid($"kanji_{character}");
+                    state.Kanji[character] = kanjiId;
+                    db.KanjiCharacters.Add(new KanjiCharacter
+                    {
+                        Id = kanjiId,
+                        Character = character,
+                        HanViet = HanVietPlaceholder,
+                        MeaningVi = meaning,
+                        OnReadings = OpenJlptText.Readings(entry.Onyomi),
+                        KunReadings = OpenJlptText.Readings(entry.Kunyomi),
+                        StrokeCount = entry.Strokes is >= 1 and <= 64 ? entry.Strokes : null,
+                        JlptLevel = level
+                    });
+                }
+
+                if (inLesson.Add(kanjiId))
+                {
+                    var order = usedOrders.Contains(i) ? nextOrder++ : i;
+                    usedOrders.Add(order);
+                    db.KanjiLessonItems.Add(new KanjiLessonItem { KanjiLessonId = lesson.Id, KanjiId = kanjiId, SortOrder = order });
+                }
+
+                if (!kanjiWithWords.Add(kanjiId)) continue;
+                var wordOrder = 0;
+                foreach (var word in (entry.Words ?? []).Where(w => w.Contains(character, StringComparison.Ordinal)).Distinct(StringComparer.Ordinal))
+                {
+                    if (wordOrder >= WordsPerKanji) break;
+                    if (!wordIds.TryGetValue(word, out var vocabularyId) || !state.Vocabulary.Contains(vocabularyId)) continue;
+                    if (state.VocabularyKanji.Add((vocabularyId, kanjiId)))
+                        db.VocabularyKanji.Add(new VocabularyKanji { VocabularyId = vocabularyId, KanjiId = kanjiId });
+                    db.KanjiLessonVocabulary.Add(new KanjiLessonVocabulary { KanjiLessonId = lesson.Id, KanjiId = kanjiId, VocabularyId = vocabularyId, SortOrder = wordOrder++ });
+                }
+            }
+            await SaveAsync(ct);
+        }
+    }
+
+    private async Task<KanjiLesson> KanjiLessonAsync(Guid courseId, string slug, string title, string description, int sortOrder, CancellationToken ct)
+    {
+        var lesson = await db.KanjiLessons.AsNoTracking().SingleOrDefaultAsync(l => l.CourseId == courseId && l.Slug == slug, ct);
+        if (lesson is not null) return lesson;
 
         lesson = new KanjiLesson
         {
-            Id = StableGuid($"k{slug}"),
+            Id = StableGuid($"kanji_lesson_{courseId}_{slug}"),
             CourseId = courseId,
             Slug = slug,
             Title = title,
@@ -403,66 +362,55 @@ public sealed class OpenJlptSeeder
             SortOrder = sortOrder,
             PublishedAt = DateTime.UtcNow
         };
-
-        _db.KanjiLessons.Add(lesson);
-        await _db.SaveChangesAsync(ct);
-        _logger.LogDebug("Created kanji lesson: {Title} ({Slug})", title, slug);
-
+        db.KanjiLessons.Add(lesson);
         return lesson;
     }
 
-    private async Task EnsureVocabularyLinkAsync(Guid lessonId, Guid vocabularyId, CancellationToken ct)
+    /// <summary>Adds ruby annotations for an example and returns its full-sentence reading.</summary>
+    private string AddExample(OpenJlptExample example, Guid exampleId, bool isGrammar, string? surface, Guid? vocabularyId)
     {
-        var exists = await _db.LessonVocabulary.AnyAsync(lv => lv.LessonId == lessonId && lv.VocabularyId == vocabularyId, ct);
-        if (!exists)
+        var parsed = OpenJlptText.ParseFurigana(example.Furigana, example.Ja);
+        for (var s = 0; s < parsed.Segments.Count; s++)
         {
-            _db.LessonVocabulary.Add(new LessonVocabulary
+            var segment = parsed.Segments[s];
+            db.ExampleAnnotations.Add(new ExampleAnnotation
             {
-                LessonId = lessonId,
-                VocabularyId = vocabularyId,
-                SortOrder = 0
+                Id = StableGuid($"{(isGrammar ? "gann" : "vann")}_{exampleId}_{s}"),
+                VocabularyExampleId = isGrammar ? null : exampleId,
+                GrammarExampleId = isGrammar ? exampleId : null,
+                SortOrder = s,
+                Text = segment.Text,
+                Reading = segment.Reading,
+                VocabularyId = surface is not null && segment.Text == surface ? vocabularyId : null
             });
-            await _db.SaveChangesAsync(ct);
         }
+        return OpenJlptText.Clip(parsed.Reading, 2000);
     }
 
-    private async Task<T?> LoadJsonAsync<T>(string relativePath, CancellationToken ct) where T : class
+    private static string Explanation(OpenJlptGrammarEntry entry)
     {
-        var path = Path.GetFullPath(Path.Combine(_dataRoot, relativePath));
-        if (!File.Exists(path))
-        {
-            _logger.LogWarning("Data file not found: {Path}", path);
-            return null;
-        }
+        var parts = new List<string>();
+        if (!string.IsNullOrWhiteSpace(entry.Meaning)) parts.Add(entry.Meaning.Trim());
+        if (!string.IsNullOrWhiteSpace(entry.Formation)) parts.Add($"Cấu trúc: {entry.Formation.Trim()}");
+        if (!string.IsNullOrWhiteSpace(entry.Notes)) parts.Add($"Ghi chú: {entry.Notes.Trim()}");
+        return OpenJlptText.Clip(string.Join("\n\n", parts), 12000);
+    }
 
+    private async Task SaveAsync(CancellationToken ct)
+    {
+        await db.SaveChangesAsync(ct);
+        db.ChangeTracker.Clear();
+    }
+
+    private static async Task<T[]> LoadAsync<T>(string root, string kind, string level, CancellationToken ct)
+    {
+        var path = Path.Combine(root, kind, $"{level.ToLowerInvariant()}.json");
+        if (!File.Exists(path)) throw new FileNotFoundException($"OpenJLPT data file is missing: {path}", path);
         await using var stream = File.OpenRead(path);
-        var result = await JsonSerializer.DeserializeAsync<T>(stream, JsonOptions, ct);
-        return result;
+        return await JsonSerializer.DeserializeAsync<T[]>(stream, JsonOptions, ct) ?? [];
     }
 
-    private static Guid StableGuid(string seed)
-    {
-        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(seed));
-        var guidBytes = new byte[16];
-        Array.Copy(bytes, guidBytes, 16);
-        return new Guid(guidBytes);
-    }
+    private sealed record LevelData(OpenJlptVocabEntry[] Vocabulary, OpenJlptKanjiEntry[] Kanji, OpenJlptGrammarEntry[] Grammar);
 
-    private static string SimplifyPos(string[] tags)
-    {
-        if (tags is null || tags.Length == 0)
-            return "Unknown";
-
-        foreach (var tag in tags)
-        {
-            if (PosMap.TryGetValue(tag, out var mapped))
-                return mapped;
-        }
-
-        if (tags.Any(t => t.StartsWith('v'))) return "Verb";
-        if (tags.Any(t => t.StartsWith("adj"))) return "Adj";
-        if (tags.Any(t => t is "n" or "n-pref" or "n-suf")) return "Noun";
-
-        return tags[0];
-    }
+    private sealed record SeedState(HashSet<Guid> Vocabulary, Dictionary<string, Guid> Kanji, HashSet<Guid> Grammar, HashSet<(Guid VocabularyId, Guid KanjiId)> VocabularyKanji);
 }
