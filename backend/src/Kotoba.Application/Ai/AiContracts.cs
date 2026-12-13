@@ -94,6 +94,9 @@ public interface IAiKeyCipher
     bool Enabled { get; }
     (string CipherText, string Nonce, string Tag, string Fingerprint, string Hint) Protect(string apiKey, Guid userId);
     string Unprotect(string cipherText, string nonce, string tag, Guid userId);
+    // A keyless provider has no key material to fingerprint, so the caller fingerprints what does
+    // identify the row instead. Hashing only; it needs no master key.
+    string Fingerprint(string material);
 }
 
 public interface IAiKeyStore

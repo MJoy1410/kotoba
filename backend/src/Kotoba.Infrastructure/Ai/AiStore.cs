@@ -40,6 +40,13 @@ public sealed class AiStore(KotobaDbContext db, IAiKeyCipher cipher, ILogger<AiS
         (string CipherText, string Nonce, string Tag, string Fingerprint, string Hint) secret;
         try { secret = cipher.Protect(input.ApiKey ?? "", actor.Id); }
         catch (AiProviderException ex) { return new(Error: ex.Code); }
+        var baseUrl = provider == AiProvider.Gemini ? null : Optional(input.BaseUrl, 300);
+        // A keyless provider (a local Ollama) stores an empty key, so every row would hash to the same
+        // fingerprint and the unique (user_id, fingerprint) index would allow only one. For those the
+        // endpoint is the identity, which also keeps key_duplicate meaning "you already added this one".
+        var fingerprint = (input.ApiKey ?? "").Length == 0
+            ? cipher.Fingerprint($"{provider}|{baseUrl ?? ""}")
+            : secret.Fingerprint;
         var row = new AiProviderKey
         {
             UserId = actor.Id,
@@ -48,10 +55,10 @@ public sealed class AiStore(KotobaDbContext db, IAiKeyCipher cipher, ILogger<AiS
             CipherText = secret.CipherText,
             Nonce = secret.Nonce,
             Tag = secret.Tag,
-            Fingerprint = secret.Fingerprint,
+            Fingerprint = fingerprint,
             Hint = secret.Hint,
             Model = Truncate(string.IsNullOrWhiteSpace(input.Model) ? DefaultModel(provider) : input.Model.Trim(), 120),
-            BaseUrl = provider == AiProvider.Gemini ? null : Optional(input.BaseUrl, 300),
+            BaseUrl = baseUrl,
         };
         Keys.Add(row);
         try { await db.SaveChangesAsync(ct); }
