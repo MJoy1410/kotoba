@@ -3,6 +3,7 @@ const paths = {
   book: 'M12 5C8 2 4 3 2 4v15c3-2 7-1 10 1 3-2 7-3 10-1V4c-2-1-6-2-10 1Zm0 0v15',
   kanji: 'M4 5h16M12 2v3M5 10h14l-7 5v7M7 18h10',
   review: 'M4 10a8 8 0 1 1 1 8M4 4v6h6',
+  exam: 'M9 3h6v4H9ZM9 5H5v16h14V5h-4M8.5 14l2.5 2.5 5-5',
   listen: 'M4 14v-3a8 8 0 0 1 16 0v3M4 13H2v7h4v-7H4Zm16 0h2v7h-4v-7h2Z',
   spark: 'm12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z',
   user: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 22v-3a8 8 0 0 1 16 0v3',
