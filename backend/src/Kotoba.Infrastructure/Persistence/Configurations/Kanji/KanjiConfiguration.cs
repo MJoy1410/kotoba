@@ -11,7 +11,7 @@ public sealed class KanjiCharacterConfiguration : IEntityTypeConfiguration<Kanji
     {
         b.ToTable("kanji_characters", t =>
         {
-            t.HasCheckConstraint("ck_kanji_level", "jlpt_level IN ('N5', 'N4')");
+            t.HasCheckConstraint("ck_kanji_level", "jlpt_level IN ('N5', 'N4', 'N3', 'N2', 'N1')");
             t.HasCheckConstraint("ck_kanji_strokes", "stroke_count IS NULL OR stroke_count BETWEEN 1 AND 64");
             t.HasCheckConstraint("ck_kanji_character", "char_length(character) = 1");
             t.HasCheckConstraint("ck_kanji_text", "length(btrim(han_viet)) > 0 AND length(btrim(meaning_vi)) > 0");
