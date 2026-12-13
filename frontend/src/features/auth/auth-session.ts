@@ -16,7 +16,13 @@ interface Marker {
 
 export function safeReturnTo(path: string | null | undefined) {
   if (path && /^\/learn\/(?:courses|lessons)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(path)) return path
-  return path === '/account' || path === '/admin/users' ? path : '/learn'
+  return path === '/account' ||
+    path === '/admin/users' ||
+    path === '/ai' ||
+    path === '/ai/kaiwa' ||
+    path === '/ai/keys'
+    ? path
+    : '/learn'
 }
 
 class AuthSession {
@@ -432,11 +438,11 @@ class AuthSession {
     return this.protectedRequest(`/api/admin/users${endpoint}`, method, body)
   }
 
-  async curriculumRequest(path: string, method = 'GET', body?: unknown): Promise<unknown> {
-    return this.protectedRequest(`/api/${path}`, method, body)
+  async curriculumRequest(path: string, method = 'GET', body?: unknown, timeoutMs?: number): Promise<unknown> {
+    return this.protectedRequest(`/api/${path}`, method, body, timeoutMs)
   }
 
-  private async protectedRequest(endpoint: string, method: string, body?: unknown): Promise<unknown> {
+  private async protectedRequest(endpoint: string, method: string, body?: unknown, timeoutMs?: number): Promise<unknown> {
     const user = await this.restore()
     if (!user || !this.credentials)
       throw new AuthError('Bạn hãy đăng nhập lại.', 401, 'signed_out')
@@ -447,6 +453,7 @@ class AuthSession {
         method,
         body,
         this.credentials.accessToken,
+        timeoutMs,
       )
       if (this.readMarker()?.revision !== revision)
         throw new AuthError('Phiên đã thay đổi. Hãy tải lại trang.')
@@ -470,6 +477,7 @@ class AuthSession {
           'GET',
           undefined,
           this.credentials.accessToken,
+          timeoutMs,
         )
       } catch (retryError) {
         if (
