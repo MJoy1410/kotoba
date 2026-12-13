@@ -2,7 +2,7 @@
 
 Trạng thái 2026-12-09: KOT-01–09 Done; Google live, React auth/phiên và quản trị tài khoản đã có. Regression 26 unit + 152 integration cases; KOT-09 bổ sung 11 UI foundation tests, shared design system/layout và workflow CI nền. Workflow mới đã lint/kiểm lệnh local, kết quả chạy GitHub được theo dõi riêng ở Actions. Xem design/design-system.md, ci.md, admin-accounts.md, auth-api.md và google-oauth.md. Các module học/quản trị nội dung bên dưới vẫn là thiết kế.
 
-KOT-12/13 đã có learner map/list/reader, furigana/tra từ và lesson 1 Published trên dev theo gate local. Xem [lesson-one-acceptance.md](lesson-one-acceptance.md). KOT-14 bổ sung module Kanji, bài độc lập theo course, thư viện chữ và liên kết từ hai chiều; xem [kanji-api.md](kanji-api.md). KOT-15 đã có media storage/upload và quyền tải qua API, liên kết PDF/audio, màn quản trị học liệu; xem [media-api.md](media-api.md). Progress/practice/review/AI vẫn theo ticket sau.
+KOT-12/13 đã có learner map/list/reader, furigana/tra từ và lesson 1 Published trên dev theo gate local. Xem [lesson-one-acceptance.md](lesson-one-acceptance.md). KOT-14 bổ sung module Kanji, bài độc lập theo course, thư viện chữ và liên kết từ hai chiều; xem [kanji-api.md](kanji-api.md). KOT-15 đã có media storage/upload và quyền tải qua API, liên kết PDF/audio, màn quản trị học liệu; xem [media-api.md](media-api.md). KOT-16 đã tích hợp native audio/PDF.js viewer vào learner lesson và PDF riêng cho Kanji; cookie media 5 phút theo file/phiên chỉ dùng trên GET/HEAD content và vẫn kiểm DB quyền/session/Published. Không đổi schema; progress/practice/review/AI theo ticket sau.
 
 ## 1. Mục tiêu và giới hạn
 
@@ -242,3 +242,11 @@ Hướng giao diện đã chọn: **Playful Japanese** và mascot **Shiba** (202
 - [Google — Gemini API pricing, Hydrogen free tier](https://aistudio.google.com/docs/pricing#gemini-4-hydrogen)
 - [Ollama — local/cloud authentication](https://docs.ollama.com/api/authentication)
 - [Ollama — API introduction và base URLs](https://docs.ollama.com/api/introduction)
+
+### KOT-17 — personal learning
+
+`PersonalLearningController → PersonalLearningUseCases → IPersonalLearningStore` giữ validation ở Application, EF/transaction ở Infrastructure. Store dùng owner từ JWT, Version riêng từng note/progress và gate session/permission/publication trong cùng transaction. Không dùng progress để khóa bài. Reader dùng chung PersonalLearning cho hai loại bài; note chỉ thuộc lesson tiếng Nhật theo schema v1, autosave tuần tự và dừng khi lỗi/xung đột. Contract và lệnh kiểm tra: [personal-learning-api.md](personal-learning-api.md).
+
+Bổ sung theo yêu cầu 2026-12-11: progress giữ completed_sections cho từng owner/lesson; phần trăm lesson tính từ các phần có nội dung, phần trăm course lấy trung bình các lesson Published/unarchived. GET course personal tổng hợp toàn khóa (không theo paging/search), hiển thị số bài hoàn thành/tổng bài và tính cả phần bài đang học. Không lưu tổng hợp trùng vào DB. Cả reader tiếng Nhật, kanji và lộ trình khóa dùng progress bar native có nhãn; đánh dấu section dùng cùng Version của progress.
+
+Yêu cầu Kanji follow-up 2026-12-11 thay giới hạn notes v1: ghi chú Kanji có bảng user_kanji_lesson_notes và route owner/version tương đương Japanese. Learner navigation chung Bài học; LessonMap dùng base path riêng theo kind, Kanji reader dùng tab từng chữ và shared floating note per lesson.

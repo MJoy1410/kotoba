@@ -90,10 +90,13 @@ chung với metadata và sắp chữ; stale trả 409 curriculum.changed, không
 
 - `/admin/kanji`: thư viện chữ, tạo/sửa, tìm kiếm/phân trang, archive có xác nhận.
 - `/admin/courses`: course loại Kanji có liên kết **Bài kanji** tới
-  `/admin/courses/:courseId/kanji-lessons`; tạo bài, chọn chữ và sắp thứ tự bằng Lên/Xuống,
+  `/admin/courses/:courseId/kanji-lessons`; tạo bài, mở **Nội dung bài**, chọn chữ và sắp thứ tự bằng Lên/Xuống,
   xuất bản trực tiếp bằng Moderator. Admin gỡ xuất bản/archive/sửa Published.
 - `/admin/kanji-lessons/:lessonId/content`: chọn chữ để biên soạn từ ghép/ví dụ,
-  dùng liên kết **Từ ghép và ví dụ** ở danh sách bài. Bài mẫu 1 đã nhập 5 chữ,
+  dùng liên kết **Nội dung bài** ở danh sách bài. Danh sách dùng **Chỉnh sửa** cho metadata,
+  thao tác **Chọn và sắp chữ** nằm trong trang nội dung. Khung tiêu đề có **Mở thư viện từ vựng**
+  và **PDF của bài**, nút tải lại ở bên dưới, đồng bộ bố cục bài tiếng Nhật.
+  Bài mẫu 1 đã nhập 5 chữ,
   24 mục từ và 5 ví dụ, khóa và bài vẫn Draft để review.
 - Trang biên soạn và bài học chia từ thành hai khung On/Kun theo category đã biên soạn;
   giữ ghi chú nguồn, từ chưa phân nhóm hiện riêng. Desktop hai cột, mobile xếp dọc.

@@ -95,6 +95,7 @@ try {
   await mod.page.getByLabel('Đường dẫn', { exact: true }).fill('kanji-25')
   await mod.page.getByLabel('Thứ tự', { exact: true }).fill('25')
   const lesson = await save(mod.page, `/api/admin/courses/${kanjiCourse.id}/kanji-lessons`, 'POST')
+  await mod.page.getByRole('link', { name: 'Nội dung bài', exact: true }).click()
   await mod.page.getByRole('button', { name: 'Chọn và sắp chữ', exact: true }).click()
   await mod.page.getByLabel('Tìm chữ để thêm', { exact: true }).fill(character)
   await mod.page.getByRole('button', { name: `Thêm ${character} — Chữ kiểm thử`, exact: true }).click()

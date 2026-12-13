@@ -56,6 +56,8 @@ export async function mockApi(
       user = null
       return route.fulfill({ status: 204 })
     }
+    if (/^\/api\/courses\/[^/]+\/personal$/.test(path)) return respond({ courseId: path.split('/')[3], totalLessons: 0, completedLessons: 0, percent: 0 })
+    if (path.endsWith('/personal')) return respond({ progress: null, note: null })
     if (path === '/api/courses') return respond({ items: [], page: 1, pageSize: 12, total: 0 })
     if (path === '/api/admin/users') {
       if (list === 'loading') {

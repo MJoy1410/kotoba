@@ -796,6 +796,209 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
                     b.ToTable("vocabulary_kanji", (string)null);
                 });
 
+            modelBuilder.Entity("Kotoba.Domain.Learning.UserKanjiLessonNote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("body");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("KanjiLessonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kanji_lesson_id");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KanjiLessonId");
+
+                    b.HasIndex("UserId", "KanjiLessonId")
+                        .IsUnique();
+
+                    b.ToTable("user_kanji_lesson_notes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_user_kanji_lesson_notes_body", "length(body) <= 10000");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Learning.UserKanjiLessonProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.PrimitiveCollection<string[]>("CompletedSections")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("completed_sections")
+                        .HasDefaultValueSql("ARRAY[]::text[]");
+
+                    b.Property<Guid>("KanjiLessonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("kanji_lesson_id");
+
+                    b.Property<DateTime>("LastStudiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_studied_at");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KanjiLessonId");
+
+                    b.HasIndex("UserId", "KanjiLessonId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "LastStudiedAt");
+
+                    b.ToTable("user_kanji_lesson_progress", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_user_kanji_lesson_progress_dates", "last_studied_at >= started_at AND (completed_at IS NULL OR completed_at >= started_at)");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Learning.UserLessonNote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("body");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("LessonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lesson_id");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonId");
+
+                    b.HasIndex("UserId", "LessonId")
+                        .IsUnique();
+
+                    b.ToTable("user_lesson_notes", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_user_lesson_notes_body", "length(body) <= 10000");
+                        });
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Learning.UserLessonProgress", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("completed_at");
+
+                    b.PrimitiveCollection<string[]>("CompletedSections")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasColumnName("completed_sections")
+                        .HasDefaultValueSql("ARRAY[]::text[]");
+
+                    b.Property<string>("LastSection")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("last_section");
+
+                    b.Property<DateTime>("LastStudiedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_studied_at");
+
+                    b.Property<Guid>("LessonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lesson_id");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LessonId");
+
+                    b.HasIndex("UserId", "LastStudiedAt");
+
+                    b.HasIndex("UserId", "LessonId")
+                        .IsUnique();
+
+                    b.ToTable("user_lesson_progress", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_user_lesson_progress_dates", "last_studied_at >= started_at AND (completed_at IS NULL OR completed_at >= started_at)");
+
+                            t.HasCheckConstraint("ck_user_lesson_progress_section", "last_section IS NULL OR last_section IN ('words', 'grammar', 'media')");
+                        });
+                });
+
             modelBuilder.Entity("Kotoba.Domain.Media.DocumentAttachment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1446,6 +1649,66 @@ namespace Kotoba.Infrastructure.Persistence.Migrations
                     b.HasOne("Kotoba.Domain.Curriculum.VocabularyEntry", null)
                         .WithMany()
                         .HasForeignKey("VocabularyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Learning.UserKanjiLessonNote", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Kanji.KanjiLesson", null)
+                        .WithMany()
+                        .HasForeignKey("KanjiLessonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Kotoba.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Learning.UserKanjiLessonProgress", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Kanji.KanjiLesson", null)
+                        .WithMany()
+                        .HasForeignKey("KanjiLessonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Kotoba.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Learning.UserLessonNote", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Curriculum.Lesson", null)
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Kotoba.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Kotoba.Domain.Learning.UserLessonProgress", b =>
+                {
+                    b.HasOne("Kotoba.Domain.Curriculum.Lesson", null)
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Kotoba.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

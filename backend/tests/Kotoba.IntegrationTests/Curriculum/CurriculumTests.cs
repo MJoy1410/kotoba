@@ -55,6 +55,10 @@ public sealed partial class CurriculumTests(KotobaApiFactory factory) : IClassFi
         await db.MediaAssets.Where(a => users.Contains(a.UploadedBy)).ExecuteDeleteAsync();
         var mediaFiles = scope.ServiceProvider.GetRequiredService<Kotoba.Application.Media.IMediaFiles>();
         foreach (var asset in media) mediaFiles.Remove(asset.StorageKey);
+        await db.UserLessonNotes.Where(p => lessonIds.Contains(p.LessonId)).ExecuteDeleteAsync();
+        await db.UserLessonProgress.Where(p => lessonIds.Contains(p.LessonId)).ExecuteDeleteAsync();
+        await db.UserKanjiLessonNotes.Where(p => kanjiLessonIds.Contains(p.KanjiLessonId)).ExecuteDeleteAsync();
+        await db.UserKanjiLessonProgress.Where(p => kanjiLessonIds.Contains(p.KanjiLessonId)).ExecuteDeleteAsync();
         await db.KanjiLessonItems.Where(i => kanjiLessonIds.Contains(i.KanjiLessonId)).ExecuteDeleteAsync();
         await db.KanjiLessons.Where(l => courseIds.Contains(l.CourseId)).ExecuteDeleteAsync();
         await db.VocabularyKanji.Where(l => vocabularyCreated.Contains(l.VocabularyId)).ExecuteDeleteAsync();

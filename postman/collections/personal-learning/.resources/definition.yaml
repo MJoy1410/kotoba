@@ -1,0 +1,5 @@
+$kind: collection
+name: Kotoba personal learning contract
+description: Local auth boundaries. Authenticated ownership, version conflicts, persistence and visibility are covered by CurriculumTests.Personal and the real Chrome personal learning gate. See docs/personal-learning-api.md.
+variables:
+  baseUrl: https://localhost:7041

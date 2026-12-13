@@ -11,7 +11,9 @@ public static class AuthenticationConfiguration
     {
         services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer();
+            .AddJwtBearer()
+            .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, MediaAccessHandler>(MediaAccessTickets.Scheme, _ => { });
+        services.AddSingleton<MediaAccessTickets>();
 
         services
             .AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)

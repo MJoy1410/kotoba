@@ -11,7 +11,7 @@ public sealed class MediaUseCases(IMediaStore store)
         return store.UploadAsync(actor, stream, name.Trim(), kind, ct);
     }
     public Task<CurriculumResult> ListAsync(CurriculumActor actor, CurriculumQuery query, CancellationToken ct)
-        => query.Page is < 1 or > 100000 || query.PageSize is < 1 or > 100 ? Task.FromResult(Invalid()) : store.MediaListAsync(actor, query, ct);
+        => query.Page is < 1 or > 100000 || query.PageSize is < 1 or > 100 || query.Kind is not (null or "Pdf" or "Audio" or "ImportFile") ? Task.FromResult(Invalid()) : store.MediaListAsync(actor, query, ct);
     public Task<CurriculumResult> ReadAsync(CurriculumActor actor, Guid id, bool editorial, bool download, CancellationToken ct) => store.MediaAsync(actor, id, editorial, download, ct);
     public Task<CurriculumResult> LessonAsync(Guid id, bool kanji, bool editorial, CancellationToken ct) => store.LessonMediaAsync(id, kanji, editorial, ct);
     public Task<CurriculumResult> SaveAsync(CurriculumActor actor, Guid id, bool kanji, MediaInput input, CancellationToken ct)

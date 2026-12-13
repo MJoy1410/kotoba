@@ -9,13 +9,20 @@ import { Feedback, LoadingState } from '../../shared/ui/Feedback'
 import { MutationDialog } from '../curriculum/MutationDialog'
 import { useEditorialRead } from '../kanji/use-editorial-read'
 import type { ContentRow } from '../curriculum/types'
+import { MediaPreviewDialog } from './MediaPreviewDialog'
+import type { MediaPreview } from './MediaPreviewDialog'
+import type { LearningAsset, LearningAudio, LearningDocument } from './learning-media'
+import './learning-media.css'
 import './media.css'
 import '../curriculum/curriculum.css'
 import '../curriculum/lesson-content.css'
 
-interface Asset { id: string; kind: 'Pdf' | 'Audio' | 'ImportFile'; originalName: string; byteSize: number }
-interface Document { asset: Asset; title: string; pageStart: number | null; pageEnd: number | null; sortOrder: number }
-interface Audio { asset: Asset; title: string; transcriptJa: string | null; translationVi: string | null; sortOrder: number }
+interface Asset { id: string; kind: 'Pdf' | 'Audio' | 'ImportFile'; originalName: string; byteSize: number; contentType?: string }
+interface Document { id?: string; asset: Asset; title: string; pageStart: number | null; pageEnd: number | null; sortOrder: number }
+interface Audio { id?: string; asset: Asset; title: string; transcriptJa: string | null; translationVi: string | null; sortOrder: number }
+function previewAsset(a: Asset, kind: 'Pdf' | 'Audio'): LearningAsset { return { ...a, kind, contentType: a.contentType ?? (kind === 'Pdf' ? 'application/pdf' : 'audio/mpeg') } }
+function previewDocument(d: Document): LearningDocument { return { ...d, id: d.id ?? d.asset.id, asset: previewAsset(d.asset, 'Pdf') } }
+function previewAudio(a: Audio): LearningAudio { return { ...a, id: a.id ?? a.asset.id, asset: previewAsset(a.asset, 'Audio') } }
 interface Content { version: string; documents: Document[]; audio: Audio[] }
 interface Catalog { items: Asset[]; page: number; pageSize: number; total: number }
 function readMedia(value: unknown): Content {
@@ -42,26 +49,28 @@ export function MediaAdminPage({ kanji = false }: { kanji?: boolean }) {
   const parent = useEditorialRead(`admin/${prefix}/${lessonId}${kanji ? '' : '/content'}`, readParent)
   const content = useEditorialRead(path, readMedia)
   const [page, setPage] = useState(1)
-  const library = useEditorialRead(`admin/media?page=${page}&pageSize=20`, readCatalog)
+  const library = useEditorialRead(`admin/media?page=${page}&pageSize=20${kanji ? '&kind=Pdf' : ''}`, readCatalog)
   const [dialog, setDialog] = useState<'upload' | 'attach' | null>(null)
   const [blocked, setBlocked] = useState(false)
   const [notice, setNotice] = useState('')
+  const [preview, setPreview] = useState<MediaPreview | null>(null)
   if (!content.allowed || !user?.permissions.includes('media.upload')) return <section><h1>Bạn không có quyền quản lý học liệu</h1><Link to="/learn">Về góc học tập</Link></section>
   const editable = !!parent.data && !parent.data.archivedAt && (parent.data.status === 'Draft' || user.roles.includes('Admin'))
-  function reload() { setDialog(null); setBlocked(false); content.reload(); parent.reload(); library.reload() }
+  function reload() { setDialog(null); setPreview(null); setBlocked(false); content.reload(); parent.reload(); library.reload() }
   return <section className="curriculum media-workspace">
     <Link to={`/admin/${prefix}/${lessonId}/content`}>Về nội dung bài</Link>
-    <div className="content-heading"><div><h1>Học liệu · {parent.data?.title ?? 'Bài học'}</h1><p>Tải file lên thư viện, sau đó gắn PDF hoặc audio vào bài.</p></div><Button onClick={reload}>Tải lại học liệu</Button></div>
+    <div className="content-heading"><div><h1>Học liệu · {parent.data?.title ?? 'Bài học'}</h1><p>{kanji ? 'Tải PDF lên thư viện, sau đó gắn vào bài kanji.' : 'Tải file lên thư viện, sau đó gắn PDF hoặc audio vào bài.'}</p></div><Button onClick={reload}>Tải lại học liệu</Button></div>
     {notice && <Feedback>{notice}</Feedback>}{blocked && <Feedback kind="error">Kết quả lưu chưa được xác nhận hoặc nội dung đã đổi. Tải lại học liệu trước khi sửa tiếp.</Feedback>}
     {(content.loading || parent.loading) && <LoadingState />}{(content.error || parent.error) && <Feedback kind="error">{content.error || parent.error}</Feedback>}
     {!editable && parent.data && <Feedback>Chỉ Admin sửa học liệu của bài đã xuất bản; bài lưu trữ không thể sửa.</Feedback>}
     <div className="content-actions"><Button variant="primary" disabled={blocked} onClick={() => setDialog('upload')}>Tải file lên</Button><Button disabled={!editable || blocked || !content.data} onClick={() => setDialog('attach')}>Gắn và sắp học liệu</Button></div>
     <h2>PDF của bài ({content.data?.documents.length ?? 0})</h2>
-    <ul className="content-list">{content.data?.documents.map((d, i) => <li key={i}><div><h3>{d.title}</h3><p>{d.asset.originalName} · {d.pageStart ? `Trang PDF ${d.pageStart}–${d.pageEnd}` : 'Toàn bộ tài liệu'}</p></div></li>)}</ul>
-    {!kanji && <><h2>Audio của bài ({content.data?.audio.length ?? 0})</h2><ul className="content-list">{content.data?.audio.map((a, i) => <li key={i}><div><h3>{a.title}</h3><p>{a.asset.originalName}</p><p>{a.transcriptJa ? 'Đã nhập transcript' : 'Chưa có transcript'}</p></div></li>)}</ul></>}
+    <ul className="content-list">{content.data?.documents.map((d, i) => <li key={i}><div><h3>{d.title}</h3><p>{d.asset.originalName} · {d.pageStart ? `Trang PDF ${d.pageStart}–${d.pageEnd}` : 'Toàn bộ tài liệu'}</p></div><Button onClick={() => setPreview({ document: previewDocument(d) })} aria-label={`Xem PDF: ${d.title}`}>Xem PDF</Button></li>)}</ul>
+    {!kanji && <><h2>Audio của bài ({content.data?.audio.length ?? 0})</h2><ul className="content-list">{content.data?.audio.map((a, i) => <li key={i}><div><h3>{a.title}</h3><p>{a.asset.originalName}</p><p>{a.transcriptJa ? 'Đã nhập transcript' : 'Chưa có transcript'}</p></div><Button onClick={() => setPreview({ audio: previewAudio(a) })} aria-label={`Nghe thử: ${a.title}`}>Nghe thử</Button></li>)}</ul></>}
+    {preview && <MediaPreviewDialog preview={preview} onClose={() => setPreview(null)} />}
     <h2>Thư viện file bạn được quản lý</h2><p>File vừa tải chưa tự xuất hiện với người học. File CSV chỉ lưu nguồn để chuẩn bị nhập dữ liệu.</p>
     {library.loading && <LoadingState />}{library.error && <Feedback kind="error">{library.error}</Feedback>}
-    <ul className="content-list">{library.data?.items.map(a => <li key={a.id}><span>{a.originalName} · {a.kind} · {(a.byteSize / 1024 / 1024).toFixed(2)} MB</span></li>)}</ul>
+    <ul className="content-list">{library.data?.items.map(a => <li key={a.id}><span>{a.originalName} · {a.kind} · {(a.byteSize / 1024 / 1024).toFixed(2)} MB</span>{a.kind === 'Pdf' && <Button onClick={() => setPreview({ document: previewDocument({ asset: a, title: a.originalName, pageStart: null, pageEnd: null, sortOrder: 0 }) })} aria-label={`Xem PDF: ${a.originalName}`}>Xem PDF</Button>}{a.kind === 'Audio' && <Button onClick={() => setPreview({ audio: previewAudio({ asset: a, title: a.originalName, transcriptJa: null, translationVi: null, sortOrder: 0 }) })} aria-label={`Nghe thử: ${a.originalName}`}>Nghe thử</Button>}</li>)}</ul>
     {library.data && <nav className="content-pagination" aria-label="Phân trang file"><Button disabled={page <= 1 || library.loading} onClick={() => setPage(p => p - 1)}>Trang trước</Button><span>Trang {page} · {library.data.total} file</span><Button disabled={page * 20 >= library.data.total || library.loading} onClick={() => setPage(p => p + 1)}>Trang sau</Button></nav>}
     {dialog === 'upload' && <MutationDialog title="Tải file học liệu" saveLabel="Tải file" onClose={() => setDialog(null)} onUncertain={() => setBlocked(true)} onSaved={() => { reload(); setNotice('Đã tải file. Chọn Gắn và sắp học liệu để đưa file vào bài.') }} onSave={async form => {
       const file = form.get('file') as File | null
@@ -78,7 +87,7 @@ function MediaEditor({ content, kanji, path, onClose, onUncertain, onSaved }: { 
   const [documents, setDocuments] = useState(content.documents)
   const [audio, setAudio] = useState(content.audio)
   const [page, setPage] = useState(1)
-  const catalog = useEditorialRead(`admin/media?page=${page}&pageSize=20`, readCatalog)
+  const catalog = useEditorialRead(`admin/media?page=${page}&pageSize=20${kanji ? '&kind=Pdf' : ''}`, readCatalog)
   function changeDocument(index: number, patch: Partial<Document>) { setDocuments(all => all.map((d, i) => i === index ? { ...d, ...patch } : d)) }
   function changeAudio(index: number, patch: Partial<Audio>) { setAudio(all => all.map((a, i) => i === index ? { ...a, ...patch } : a)) }
   return <MutationDialog title="Gắn và sắp học liệu" onClose={onClose} onUncertain={onUncertain} onSaved={onSaved} onSave={() => authSession.curriculumRequest(path, 'PUT', { version: content.version, documents: documents.map((d, sortOrder) => ({ assetId: d.asset.id, title: d.title, pageStart: d.pageStart, pageEnd: d.pageEnd, sortOrder })), audio: audio.map((a, sortOrder) => ({ assetId: a.asset.id, title: a.title, transcriptJa: a.transcriptJa, translationVi: a.translationVi, sortOrder })) })}>
