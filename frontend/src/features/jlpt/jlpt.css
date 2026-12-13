@@ -1,39 +1,36 @@
-/* JLPT exam preparation page */
+/* JLPT exam preparation page, built on the shared design tokens. */
 
 .jlpt-page {
-  max-width: 64rem;
+  max-width: var(--content-width);
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: var(--space-6) var(--space-4);
 }
 
 .jlpt-hero {
   text-align: center;
-  margin-bottom: 3rem;
+  margin-bottom: var(--space-7);
 }
 
 .jlpt-kicker {
-  font-size: 0.875rem;
+  font-family: var(--font-japanese);
+  font-size: var(--text-sm);
   font-weight: 600;
-  text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: var(--color-muted, #64748b);
-  margin-bottom: 0.5rem;
+  color: var(--color-muted);
+  margin: 0 0 var(--space-2);
 }
 
 .jlpt-hero h1 {
-  font-size: 2.5rem;
+  font-size: clamp(2rem, 5vw, 2.5rem);
   font-weight: 800;
   line-height: 1.15;
-  margin: 0 0 0.75rem;
-  background: linear-gradient(135deg, var(--color-primary, #e85d3a), var(--color-secondary, #2dd4bf));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  margin: 0 0 var(--space-3);
+  color: var(--color-ink);
 }
 
 .jlpt-hero p {
-  font-size: 1.125rem;
-  color: var(--color-muted, #64748b);
+  font-size: var(--text-lg);
+  color: var(--color-muted);
   max-width: 36rem;
   margin: 0 auto;
   line-height: 1.6;
@@ -41,30 +38,38 @@
 
 .jlpt-levels {
   display: grid;
-  gap: 1.5rem;
+  gap: var(--space-5);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
 }
 
 .jlpt-level-card {
-  background: var(--color-surface, #fff);
-  border: 1px solid var(--color-border, #e2e8f0);
-  border-radius: 1rem;
-  padding: 1.5rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  padding: var(--space-5);
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  transition: box-shadow 0.2s, transform 0.2s;
+  gap: var(--space-4);
+  transition: box-shadow var(--motion-fast), transform var(--motion-fast);
 }
 
 .jlpt-level-card:hover {
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-panel);
   transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jlpt-level-card,
+  .jlpt-level-card:hover {
+    transition: none;
+    transform: none;
+  }
 }
 
 .jlpt-level-header {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .jlpt-level-badge {
@@ -73,55 +78,59 @@
   justify-content: center;
   width: 3rem;
   height: 3rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
   font-weight: 800;
-  font-size: 1.125rem;
-  color: #fff;
+  font-size: var(--text-lg);
+  color: var(--color-ink);
+  background: var(--jlpt-color, var(--color-tint));
 }
 
 .jlpt-level-name {
+  margin: 0;
   font-weight: 600;
-  font-size: 1.125rem;
-  color: var(--color-text, #0f172a);
+  font-size: var(--text-lg);
+  color: var(--color-ink);
 }
 
 .jlpt-level-desc {
-  color: var(--color-muted, #64748b);
-  font-size: 0.875rem;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
   line-height: 1.5;
   margin: 0;
 }
 
 .jlpt-stats {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
+  margin: 0;
 }
 
 .jlpt-stat {
   flex: 1;
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   align-items: center;
-  padding: 0.5rem;
-  background: var(--color-bg, #f8fafc);
-  border-radius: 0.5rem;
+  padding: var(--space-2);
+  background: var(--color-tint);
+  border-radius: var(--radius-sm);
 }
 
 .jlpt-stat-value {
+  margin: 0;
   font-weight: 700;
   font-size: 1.25rem;
-  color: var(--jlpt-color, var(--color-text, #0f172a));
+  color: var(--color-ink);
 }
 
 .jlpt-stat-label {
-  font-size: 0.75rem;
-  color: var(--color-muted, #64748b);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
 }
 
 .jlpt-actions {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-2);
   margin-top: auto;
 }
 
@@ -132,88 +141,56 @@
 }
 
 .jlpt-about {
-  margin-top: 3rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--color-border, #e2e8f0);
+  margin-top: var(--space-7);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
 }
 
 .jlpt-about h2 {
   font-size: 1.5rem;
   font-weight: 700;
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-4);
 }
 
 .jlpt-about-grid {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
 }
 
 .jlpt-about-card {
-  background: var(--color-bg, #f8fafc);
-  border-radius: 0.75rem;
-  padding: 1.25rem;
+  background: var(--color-surface-warm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-4);
 }
 
 .jlpt-about-card h3 {
-  font-size: 1rem;
+  font-size: var(--text-base);
   font-weight: 600;
-  margin: 0 0 0.5rem;
+  margin: 0 0 var(--space-2);
 }
 
 .jlpt-about-card p {
-  font-size: 0.875rem;
-  color: var(--color-muted, #64748b);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
   line-height: 1.5;
   margin: 0;
 }
 
 .jlpt-source {
-  margin-top: 1.5rem;
-  font-size: 0.8rem;
-  color: var(--color-muted, #64748b);
+  margin-top: var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
   text-align: center;
 }
 
 .jlpt-source a {
-  color: var(--color-primary, #e85d3a);
+  color: var(--color-teal);
 }
 
 .jlpt-empty {
   text-align: center;
-  padding: 3rem 1rem;
-  color: var(--color-muted, #64748b);
-}
-
-.jlpt-code {
-  display: inline-block;
-  background: var(--color-bg, #f1f5f9);
-  padding: 0.125rem 0.5rem;
-  border-radius: 0.25rem;
-  font-size: 0.875rem;
-  font-family: ui-monospace, monospace;
-  margin: 0.25rem;
-}
-
-@media (prefers-color-scheme: dark) {
-  .jlpt-level-card {
-    background: var(--color-surface, #1e293b);
-    border-color: var(--color-border, #334155);
-  }
-
-  .jlpt-level-card:hover {
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
-  }
-
-  .jlpt-level-name {
-    color: var(--color-text, #f1f5f9);
-  }
-
-  .jlpt-stat {
-    background: var(--color-bg, #0f172a);
-  }
-
-  .jlpt-about-card {
-    background: var(--color-bg, #0f172a);
-  }
+  padding: var(--space-7) var(--space-4);
+  color: var(--color-muted);
 }
