@@ -32,6 +32,11 @@ public class KotobaDbContext : IdentityDbContext<ApplicationUser, IdentityRole<G
     public DbSet<Kotoba.Domain.Media.DocumentAttachment> DocumentAttachments => Set<Kotoba.Domain.Media.DocumentAttachment>();
     public DbSet<Kotoba.Domain.Media.LessonAudioTrack> LessonAudioTracks => Set<Kotoba.Domain.Media.LessonAudioTrack>();
 
+    public DbSet<Kotoba.Domain.Learning.UserLessonProgress> UserLessonProgress => Set<Kotoba.Domain.Learning.UserLessonProgress>();
+    public DbSet<Kotoba.Domain.Learning.UserKanjiLessonProgress> UserKanjiLessonProgress => Set<Kotoba.Domain.Learning.UserKanjiLessonProgress>();
+    public DbSet<Kotoba.Domain.Learning.UserLessonNote> UserLessonNotes => Set<Kotoba.Domain.Learning.UserLessonNote>();
+    public DbSet<Kotoba.Domain.Learning.UserKanjiLessonNote> UserKanjiLessonNotes => Set<Kotoba.Domain.Learning.UserKanjiLessonNote>();
+
     public DbSet<Kotoba.Domain.Ai.AiProviderKey> AiProviderKeys => Set<Kotoba.Domain.Ai.AiProviderKey>();
     public DbSet<Kotoba.Domain.Ai.AiSession> AiSessions => Set<Kotoba.Domain.Ai.AiSession>();
     public DbSet<Kotoba.Domain.Ai.AiMessage> AiMessages => Set<Kotoba.Domain.Ai.AiMessage>();

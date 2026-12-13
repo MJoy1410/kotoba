@@ -12,6 +12,7 @@ import { readContent } from './types'
 import type { KanjiContent, KanjiGroup } from './types'
 import './kanji.css'
 import { KanjiMemoryIllustration, KanjiReadingGroups } from './KanjiReadingGroups'
+import { KanjiItemsEditor } from './KanjiItemsEditor'
 import '../curriculum/curriculum.css'
 import '../curriculum/lesson-content.css'
 
@@ -21,6 +22,7 @@ export function KanjiContentAdminPage() {
   const [params, setParams] = useSearchParams()
   const r = useEditorialRead(`admin/kanji-lessons/${lessonId}`, readContent)
   const [editor, setEditor] = useState<string | null>(null)
+  const [editingItems, setEditingItems] = useState(false)
   const [blocked, setBlocked] = useState(false)
   const [notice, setNotice] = useState('')
   if (!r.allowed) return <section><h1>Bạn không có quyền biên soạn kanji</h1><Link to="/learn">Về góc học tập</Link></section>
@@ -28,12 +30,14 @@ export function KanjiContentAdminPage() {
   const selected = data?.items.find(i => i.entry.id === params.get('kanji')) ?? data?.items[0]
   const group = data?.groups.find(g => g.kanjiId === selected?.entry.id)
   const editable = !!data && !data.lesson.archivedAt && (data.lesson.status === 'Draft' || !!user?.roles.includes('Admin'))
-  return <section className="curriculum kanji-content-workspace"><nav className="editorial-breadcrumb" aria-label="Đường dẫn biên soạn"><Link to={data ? `/admin/courses/${data.lesson.courseId}/kanji-lessons` : '/admin/courses?kind=Kanji'}>Bài kanji</Link><Link to="/admin/vocabulary">Thư viện từ vựng</Link><Link to={`/admin/kanji-lessons/${lessonId}/media`}>PDF của bài</Link></nav>
-    <div className="content-heading"><div><h1>{data?.lesson.title ?? 'Nội dung bài kanji'}</h1><p>Từ ghép và ví dụ theo từng chữ; từ vựng dùng chung trong thư viện.</p></div><Button disabled={r.loading} onClick={() => { setEditor(null); setBlocked(false); r.reload() }}>Tải lại nội dung</Button></div>
+  return <section className="curriculum kanji-content-workspace"><nav className="editorial-breadcrumb" aria-label="Đường dẫn biên soạn"><Link className="text-link" to={data ? `/admin/courses/${data.lesson.courseId}/kanji-lessons` : '/admin/courses?kind=Kanji'}>Về danh sách bài học</Link></nav>
+    <div className="content-heading"><div><h1>{data?.lesson.title ?? 'Nội dung bài kanji'}</h1><p>Từ ghép và ví dụ theo từng chữ; từ vựng dùng chung trong thư viện.</p></div><div className="content-actions"><Link className="button secondary" to="/admin/vocabulary">Mở thư viện từ vựng</Link><Link className="button secondary" to={`/admin/kanji-lessons/${lessonId}/media`}>PDF của bài</Link></div></div>
+    <Button disabled={r.loading} onClick={() => { setEditor(null); setEditingItems(false); setBlocked(false); r.reload() }}>Tải lại nội dung</Button>
     {notice && <Feedback>{notice}</Feedback>}{blocked && <Feedback kind="error">Hãy tải lại nội dung trước khi sửa tiếp.</Feedback>}
     {r.loading && <LoadingState />}{r.error && <Feedback kind="error">{r.error}</Feedback>}
     {data && <p>{data.lesson.status === 'Published' ? 'Đã xuất bản' : 'Bản nháp'} · {data.groups.reduce((sum, g) => sum + g.vocabulary.length, 0)} từ ghép · {data.groups.reduce((sum, g) => sum + g.examples.length, 0)} ví dụ</p>}
-    {data && !data.items.length && <EmptyState title="Chưa chọn chữ cho bài">Về danh sách bài, chọn và sắp chữ trước khi thêm nội dung.</EmptyState>}
+    {data && <div className="content-heading"><h2>Chữ trong bài ({data.items.length})</h2><Button disabled={!editable || blocked} onClick={() => setEditingItems(true)}>Chọn và sắp chữ</Button></div>}
+    {data && !data.items.length && <EmptyState title="Chưa chọn chữ cho bài">Chọn và sắp chữ trước khi thêm từ ghép và ví dụ.</EmptyState>}
     <nav className="kanji-group-nav" aria-label="Chọn chữ để biên soạn">{data?.items.map(i => <Button key={i.entry.id} aria-pressed={i.entry.id === selected?.entry.id} onClick={() => setParams({ kanji: i.entry.id })}><span lang="ja">{i.entry.character}</span> {i.entry.hanViet}</Button>)}</nav>
     {selected && <section aria-label={`Nội dung chữ ${selected.entry.character}`}><div className="content-heading kanji-character-heading"><h2><span className="kanji-glyph" lang="ja">{selected.entry.character}</span> {selected.entry.hanViet}</h2><KanjiMemoryIllustration character={selected.entry.character} /><Button variant="primary" disabled={!editable || blocked} onClick={() => setEditor(selected.entry.id)}>Sửa từ ghép và ví dụ</Button></div>
       {!editable && <Feedback>Chỉ Admin có thể sửa bài đã xuất bản. Nội dung lưu trữ không thể sửa.</Feedback>}
@@ -43,6 +47,7 @@ export function KanjiContentAdminPage() {
       {!group?.examples.length && <p>Chưa có ví dụ trong nhóm này.</p>}
     </section>}
     {editor && data && <GroupEditor key={editor} content={data} kanjiId={editor} onClose={() => setEditor(null)} onUncertain={() => setBlocked(true)} onSaved={() => { setEditor(null); setNotice('Đã lưu từ ghép và ví dụ.'); r.reload() }} />}
+    {editingItems && data && <KanjiItemsEditor content={data} onClose={() => setEditingItems(false)} onUncertain={() => setBlocked(true)} onSaved={() => { setEditingItems(false); setNotice('Đã lưu chữ trong bài.'); r.reload() }} />}
   </section>
 }
 

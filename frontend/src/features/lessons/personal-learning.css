@@ -1,0 +1,49 @@
+.personal-learning { margin-block: 1.25rem; padding: 1rem 1.25rem; border: 1px solid #d7e3da; border-radius: 16px; background: #fffefa; color: #203550; }
+.personal-progress { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; }
+.personal-progress-meter { flex: 1; max-width: 30rem; min-width: 0; }
+.personal-progress-meter p { margin: .4rem 0 0; font-size: .85rem; color: #556b7e; }
+.personal-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.personal-actions .button { min-height: 42px; padding: .6rem .9rem; font-size: .85rem; }
+.learning-percent { display: grid; grid-template-columns: 1fr auto; gap: .45rem 1rem; margin-block: 0; font-size: .95rem; font-weight: 800; }
+.learning-percent strong { color: #14675e; font-variant-numeric: tabular-nums; }
+.learning-percent progress { grid-column: 1 / -1; width: 100%; height: 6px; border: 0; border-radius: 999px; overflow: hidden; accent-color: #14675e; background: #e4ebe6; }
+.learning-percent progress::-webkit-progress-bar { background: #e4ebe6; border-radius: 999px; }
+.learning-percent progress::-webkit-progress-value { background: #14675e; border-radius: 999px; }
+.learning-percent progress::-moz-progress-bar { background: #14675e; border-radius: 999px; }
+.course-progress-summary { padding: 1rem 1.25rem; margin-block: 1rem; background: #fffefa; border: 1px solid #d7e3da; border-radius: 16px; }
+.course-progress-summary p { margin: .5rem 0 0; font-size: .9rem; color: #556b7e; }
+.lesson-section-progress { padding: .75rem 0 0; margin: .75rem 0 0; border: 0; border-top: 1px solid #edf0ea; min-width: 0; }
+.lesson-section-progress > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.lesson-section-progress label { position: relative; display: flex; align-items: center; gap: .5rem; min-height: 44px; padding: .45rem .85rem; border: 1px solid #d7e3da; border-radius: 999px; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.lesson-section-progress label:has(input:checked) { color: #135d54; border-color: #9dc8b8; background: #eaf5ee; }
+.lesson-section-progress input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.section-tick { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border: 1px solid #9fb7ab; border-radius: 50%; font-size: .75rem; }
+.lesson-section-progress label:has(input:checked) .section-tick { background: #14675e; color: white; border-color: #14675e; }
+.lesson-section-progress label:has(input:focus-visible) { outline: 3px solid #157c73; outline-offset: 3px; }
+.lesson-section-progress:disabled label { cursor: wait; opacity: .65; }
+.note-fab { position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); z-index: 70; display: grid; place-items: center; width: 56px; height: 56px; border: 1px solid #0b554e; border-radius: 50%; background: #14675e; color: white; box-shadow: 0 6px 20px #193d3030; cursor: pointer; }
+.note-fab:hover { background: #0d554e; }
+.note-fab:focus-visible, .note-panel-close:focus-visible { outline: 3px solid #e9aa47; outline-offset: 4px; }
+.note-fab-dot { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; background: #e9aa47; border: 2px solid #fffefa; border-radius: 50%; }
+.note-fab.has-error .note-fab-dot { background: #c54b37; }
+.personal-note { position: fixed; inset: auto 24px 94px auto; z-index: 71; box-sizing: border-box; width: 390px; max-width: calc(100vw - 32px); max-height: calc(100dvh - 120px); margin: 0; padding: 1.25rem; overflow: auto; border: 1px solid #d0dfd4; border-radius: 20px; background: #fffefa; color: #203550; box-shadow: 0 12px 48px #20355024; font: inherit; }
+.note-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding-bottom: .9rem; border-bottom: 1px solid #e6eae1; }
+.note-panel-heading h2 { margin: 0; font-size: 1.1rem; }
+.note-panel-heading p { margin: .25rem 0 0; color: #556b7e; font-size: .8rem; }
+.note-panel-close { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; margin: -.5rem -.5rem 0 0; border: 0; border-radius: 50%; background: transparent; color: #556b7e; font-size: 1.6rem; cursor: pointer; }
+.note-panel-close:hover { background: #eff4ec; }
+.personal-note label { display: block; font-weight: 700; font-size: .85rem; margin-block: .9rem .5rem; }
+.personal-note textarea { box-sizing: border-box; width: 100%; min-height: 180px; padding: .85rem; border: 1px solid #c4d5ca; border-radius: 12px; background: white; color: inherit; font: inherit; line-height: 1.65; resize: vertical; }
+.personal-note textarea:focus-visible { outline: 2px solid #157c73; outline-offset: 2px; }
+.personal-note #personal-note-status { font-size: .8rem; color: #556b7e; margin: .7rem 0; }
+.personal-note [role=alert] { color: #a83328; font-size: .85rem; }
+@media (max-width: 680px) {
+ .personal-learning { padding: 1rem; }
+ .personal-progress { align-items: stretch; flex-direction: column; gap: .75rem; }
+ .personal-progress-meter { max-width: none; }
+ .personal-actions .button { flex: 1; }
+ .note-fab { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); }
+ .personal-note { right: 16px; bottom: 84px; }
+}
+
+.personal-learning .sr-only, .note-hidden-status { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }

@@ -430,9 +430,10 @@ Table user_lesson_progress {
   id uuid [pk]
   user_id uuid [not null, ref: > users.id]
   lesson_id uuid [not null, ref: > lessons.id]
+  completed_sections text[] [not null, note: 'Learner-confirmed section keys; equal weight per available section']
   started_at timestamptz [not null]
   last_studied_at timestamptz [not null]
-  last_section varchar(30)
+  last_section varchar(30) [note: 'words, grammar, media; nullable']
   completed_at timestamptz
   version uuid [not null]
   indexes {
@@ -445,6 +446,7 @@ Table user_kanji_lesson_progress {
   id uuid [pk]
   user_id uuid [not null, ref: > users.id]
   kanji_lesson_id uuid [not null, ref: > kanji_lessons.id]
+  completed_sections text[] [not null, note: 'Learner-confirmed section keys; equal weight per available section']
   started_at timestamptz [not null]
   last_studied_at timestamptz [not null]
   completed_at timestamptz
@@ -464,6 +466,17 @@ Table user_lesson_notes {
   updated_at timestamptz [not null]
   version uuid [not null]
   indexes { (user_id, lesson_id) [unique] }
+}
+
+Table user_kanji_lesson_notes {
+  id uuid [pk]
+  user_id uuid [not null, ref: > users.id]
+  kanji_lesson_id uuid [not null, ref: > kanji_lessons.id]
+  body text [not null]
+  created_at timestamptz [not null]
+  updated_at timestamptz [not null]
+  version uuid [not null]
+  indexes { (user_id, kanji_lesson_id) [unique] }
 }
 
 Table review_cards {

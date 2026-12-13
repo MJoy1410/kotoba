@@ -25,7 +25,7 @@ async function api(page: Page, role: 'Moderator' | 'Learner' = 'Moderator', opti
     if (path === `/api/admin/kanji/${id}`) return options.conflict ? send({ code: 'curriculum.changed' }, 409) : send(kanji)
     if (path === `/api/admin/courses/${courseId}`) return send(course)
     if (path === `/api/admin/courses/${courseId}/kanji-lessons`) return send(write ? lesson : pageOf([ { ...lesson, status: published ? 'Published' : 'Draft' } ]), write ? 201 : 200)
-    if (path === `/api/admin/kanji-lessons/${lessonId}`) return send({ lesson, items: selected.map((entry, sortOrder) => ({ entry, sortOrder })) })
+    if (path === `/api/admin/kanji-lessons/${lessonId}`) return send({ lesson: { ...lesson, status: published ? 'Published' : 'Draft' }, items: selected.map((entry, sortOrder) => ({ entry, sortOrder })) })
     if (path.endsWith(`/kanji-lessons/${lessonId}/items`)) { selected = [kanji]; return send({ lesson, items: [{ entry: kanji, sortOrder: 0 }] }) }
     if (path.endsWith(`/kanji-lessons/${lessonId}/publish`)) { published = true; return send({ ...lesson, status: 'Published' }) }
     if (path === '/api/admin/vocabulary') return send(pageOf([entries[0]]))
@@ -60,14 +60,18 @@ test('Moderator creates a character with authored readings', async ({ page }) =>
 test('Moderator selects ordered items and publishes kanji lesson', async ({ page }) => {
   const calls = await api(page)
   await page.goto(`/admin/courses/${courseId}/kanji-lessons`)
+  await page.getByRole('link', { name: 'Nội dung bài', exact: true }).click()
   await page.getByRole('button', { name: 'Chọn và sắp chữ' }).click()
   await page.getByRole('button', { name: 'Thêm 私 — Tư', exact: true }).click()
   await page.getByRole('button', { name: 'Lưu nội dung', exact: true }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   expect(calls[0].body).toMatchObject({ version, items: [{ kanjiId: id, sortOrder: 0 }] })
+  await page.getByRole('link', { name: 'Về danh sách bài học', exact: true }).click()
   await page.getByRole('button', { name: 'Xuất bản', exact: true }).click()
   await page.getByRole('button', { name: 'Lưu nội dung', exact: true }).click()
   await expect(page.getByText('Đã xuất bản', { exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Chỉnh sửa', exact: true })).toBeDisabled()
+  await page.getByRole('link', { name: 'Nội dung bài', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Chọn và sắp chữ' })).toBeDisabled()
 })
 
@@ -86,8 +90,8 @@ for (const width of [375, 1440]) test(`Learner browses independent kanji and rev
   await page.setViewportSize({ width, height: 900 })
   await page.goto('/learn/kanji')
   await page.getByRole('link', { name: 'Tiếng Nhật N5', exact: true }).click()
-  await page.getByRole('link', { name: 'Kanji đầu tiên', exact: true }).click()
-  await page.getByRole('link', { name: '私 Tư', exact: true }).click()
+  await page.getByRole('link', { name: 'Học Kanji đầu tiên', exact: true }).click()
+  await page.getByRole('link', { name: 'Tra chữ và từ liên quan ↗', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Kanji 私 · Tư' })).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations).toEqual([])
