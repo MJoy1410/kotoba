@@ -1,161 +1,113 @@
-import { useEffect, useState } from 'react'
+import { useEffect, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '../auth/use-auth'
 import { LoadingState } from '../../shared/ui/Feedback'
 import { LearningDenied, LearningError } from '../lessons/LearningFeedback'
-import { authSession } from '../auth/auth-session'
+import { useLearningRead } from '../lessons/learning-api'
+import { readJlptSummaries, type JlptLevelSummary } from './jlpt-api'
 import '../lessons/learning.css'
 import './jlpt.css'
 
-interface JlptLevelSummary {
-  level: string
-  vocabCount: number
-  kanjiCount: number
-  grammarCount: number
-  courseId: string | null
-  kanjiCourseId: string | null
-}
-
 const levelInfo: Record<string, { name: string; color: string; description: string }> = {
-  N5: { name: 'So cap 1', color: '#4ade80', description: 'Nhung kien thuc co ban nhat, danh cho nguoi moi bat dau.' },
-  N4: { name: 'So cap 2', color: '#22d3ee', description: 'Mo rong von tu va ngu phap co ban trong giao tiep hang ngay.' },
-  N3: { name: 'Trung cap 1', color: '#60a5fa', description: 'Hieu tieng Nhat trong nhieu tinh huong hang ngay da dang hon.' },
-  N2: { name: 'Trung cap 2', color: '#a78bfa', description: 'Hieu tieng Nhat trong nhieu ngu canh, ke ca bao chi va bai giang.' },
-  N1: { name: 'Cao cap', color: '#f472b6', description: 'Hieu tieng Nhat sau rong trong moi ngu canh xa hoi va hoc thuat.' },
+  N5: { name: 'Sơ cấp 1', color: '#a7e8c3', description: 'Những kiến thức cơ bản nhất, dành cho người mới bắt đầu.' },
+  N4: { name: 'Sơ cấp 2', color: '#a5e4ef', description: 'Mở rộng vốn từ và ngữ pháp cơ bản trong giao tiếp hằng ngày.' },
+  N3: { name: 'Trung cấp 1', color: '#bcd5fb', description: 'Hiểu tiếng Nhật trong nhiều tình huống hằng ngày đa dạng hơn.' },
+  N2: { name: 'Trung cấp 2', color: '#d6cafc', description: 'Hiểu tiếng Nhật trong nhiều ngữ cảnh, kể cả báo chí và bài giảng.' },
+  N1: { name: 'Cao cấp', color: '#f9c6de', description: 'Hiểu tiếng Nhật sâu rộng trong mọi ngữ cảnh xã hội và học thuật.' },
 }
 
 function JlptLevelCard({ summary }: { summary: JlptLevelSummary }) {
-  const info = levelInfo[summary.level] ?? { name: summary.level, color: '#94a3b8', description: '' }
+  const info = levelInfo[summary.level] ?? { name: summary.level, color: '#d7dee3', description: '' }
+  const empty = !summary.courseId && !summary.kanjiCourseId
 
   return (
-    <article className="jlpt-level-card" style={{ '--jlpt-color': info.color } as React.CSSProperties}>
+    <article className="jlpt-level-card" aria-labelledby={`jlpt-${summary.level}`} style={{ '--jlpt-color': info.color } as CSSProperties}>
       <div className="jlpt-level-header">
-        <span className="jlpt-level-badge" style={{ background: info.color }}>{summary.level}</span>
-        <span className="jlpt-level-name">{info.name}</span>
+        <span className="jlpt-level-badge">{summary.level}</span>
+        <h2 className="jlpt-level-name" id={`jlpt-${summary.level}`}>{info.name}</h2>
       </div>
       <p className="jlpt-level-desc">{info.description}</p>
-      <div className="jlpt-stats">
-        <div className="jlpt-stat">
-          <span className="jlpt-stat-value">{summary.vocabCount}</span>
-          <span className="jlpt-stat-label">Tu vung</span>
-        </div>
-        <div className="jlpt-stat">
-          <span className="jlpt-stat-value">{summary.kanjiCount}</span>
-          <span className="jlpt-stat-label">Kanji</span>
-        </div>
-        <div className="jlpt-stat">
-          <span className="jlpt-stat-value">{summary.grammarCount}</span>
-          <span className="jlpt-stat-label">Ngu phap</span>
-        </div>
-      </div>
+      <dl className="jlpt-stats">
+        <div className="jlpt-stat"><dt className="jlpt-stat-label">Từ vựng</dt><dd className="jlpt-stat-value">{summary.vocabCount}</dd></div>
+        <div className="jlpt-stat"><dt className="jlpt-stat-label">Kanji</dt><dd className="jlpt-stat-value">{summary.kanjiCount}</dd></div>
+        <div className="jlpt-stat"><dt className="jlpt-stat-label">Ngữ pháp</dt><dd className="jlpt-stat-value">{summary.grammarCount}</dd></div>
+      </dl>
       <div className="jlpt-actions">
         {summary.courseId && (
           <Link className="button primary" to={`/learn/courses/${summary.courseId}`}>
-            Hoc tu vung & ngu phap <span aria-hidden="true">{'→'}</span>
+            Học từ vựng & ngữ pháp <span aria-hidden="true">→</span>
           </Link>
         )}
         {summary.kanjiCourseId && (
           <Link className="button secondary" to={`/learn/kanji/courses/${summary.kanjiCourseId}`}>
-            Hoc kanji <span aria-hidden="true">{'→'}</span>
+            Học kanji <span aria-hidden="true">→</span>
           </Link>
         )}
+        {empty && <p className="jlpt-level-desc">Nội dung cấp độ này đang được chuẩn bị.</p>}
       </div>
     </article>
   )
 }
 
 export function JlptPage() {
-  const { user } = useAuth()
-  const [data, setData] = useState<JlptLevelSummary[] | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
+  const r = useLearningRead('jlpt', readJlptSummaries)
 
   useEffect(() => {
-    document.title = 'Luyen thi JLPT · Kotoba'
+    document.title = 'Luyện thi JLPT · Kotoba'
   }, [])
 
-  useEffect(() => {
-    let current = true
-    setLoading(true)
-    setError(null)
+  if (!r.allowed) return <LearningDenied />
 
-    authSession.curriculumRequest('jlpt')
-      .then((result) => {
-        if (current) {
-          const items = result as JlptLevelSummary[]
-          if (Array.isArray(items)) {
-            setData(items)
-          } else {
-            setError('Du lieu khong hop le.')
-          }
-        }
-      })
-      .catch((err) => {
-        if (current) {
-          setError(err instanceof Error ? err.message : 'Chua tai duoc du lieu.')
-        }
-      })
-      .finally(() => {
-        if (current) setLoading(false)
-      })
-
-    return () => { current = false }
-  }, [])
-
-  if (!user?.permissions.includes('learning.use')) return <LearningDenied />
+  const data = r.data ?? []
+  const total = (pick: (s: JlptLevelSummary) => number) => data.reduce((sum, s) => sum + pick(s), 0)
+  const hasContent = data.some((s) => s.courseId || s.kanjiCourseId)
 
   return (
     <section className="jlpt-page" aria-labelledby="jlpt-heading">
       <div className="jlpt-hero">
-        <div className="jlpt-hero-copy">
-          <p className="jlpt-kicker" lang="ja">Nihongo Noryoku Shiken</p>
-          <h1 id="jlpt-heading">Luyen thi JLPT</h1>
-          <p>
-            On luyen toan dien tu vung, kanji va ngu phap cho ky thi
-            Nang luc Nhat ngu (JLPT) tu cap do N5 den N1.
-          </p>
-        </div>
+        <p className="jlpt-kicker" lang="ja">日本語能力試験</p>
+        <h1 id="jlpt-heading">Luyện thi JLPT</h1>
+        <p>
+          Ôn luyện toàn diện từ vựng, kanji và ngữ pháp cho kỳ thi
+          Năng lực Nhật ngữ (JLPT) từ cấp độ N5 đến N1.
+        </p>
       </div>
 
-      {loading && <LoadingState>Dang tai du lieu JLPT...</LoadingState>}
-      {error && <LearningError error={error} retry={() => window.location.reload()} />}
+      {r.loading && <LoadingState>Đang tải dữ liệu JLPT...</LoadingState>}
+      {r.error && <LearningError error={r.error} status={r.status} retry={r.reload} />}
 
-      {data && (
-        <div className="jlpt-levels">
-          {data.length === 0 && (
-            <p className="jlpt-empty">
-              Du lieu JLPT dang duoc chuan bi. Vui long chay lenh seed:
-              <code className="jlpt-code">--SeedJlptData</code>
-            </p>
-          )}
-          {data.map((summary) => (
-            <JlptLevelCard key={summary.level} summary={summary} />
-          ))}
-        </div>
+      {r.data && !hasContent && (
+        <p className="jlpt-empty">Dữ liệu JLPT đang được chuẩn bị. Vui lòng quay lại sau.</p>
       )}
 
-      {data && data.length > 0 && (
-        <section className="jlpt-about">
-          <h2>Ve ky thi JLPT</h2>
-          <div className="jlpt-about-grid">
-            <div className="jlpt-about-card">
-              <h3>Tu vung</h3>
-              <p>Tong cong <strong>{data.reduce((s, d) => s + d.vocabCount, 0)}</strong> tu vung duoc phan bo theo 5 cap do, moi tu co cach doc, nghia va vi du kem furigana.</p>
-            </div>
-            <div className="jlpt-about-card">
-              <h3>Kanji</h3>
-              <p>Tong cong <strong>{data.reduce((s, d) => s + d.kanjiCount, 0)}</strong> chu Han voi am On, am Kun, nghia va cac tu ghep thong dung.</p>
-            </div>
-            <div className="jlpt-about-card">
-              <h3>Ngu phap</h3>
-              <p>Tong cong <strong>{data.reduce((s, d) => s + d.grammarCount, 0)}</strong> diem ngu phap kem cau truc, giai thich va vi du minh hoa.</p>
-            </div>
+      {r.data && hasContent && (
+        <>
+          <div className="jlpt-levels">
+            {data.map((summary) => <JlptLevelCard key={summary.level} summary={summary} />)}
           </div>
-          <p className="jlpt-source">
-            Du lieu duoc cung cap boi <a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noopener noreferrer">OpenJLPT</a> &
-            mdash; bo du lieu JLPT ma nguon mo voi giay phep CC BY-SA 4.0.
-          </p>
-        </section>
+
+          <section className="jlpt-about" aria-labelledby="jlpt-about-heading">
+            <h2 id="jlpt-about-heading">Về bộ dữ liệu</h2>
+            <div className="jlpt-about-grid">
+              <div className="jlpt-about-card">
+                <h3>Từ vựng</h3>
+                <p>Tổng cộng <strong>{total((s) => s.vocabCount)}</strong> từ vựng theo 5 cấp độ, mỗi từ có cách đọc, nghĩa và câu ví dụ kèm furigana.</p>
+              </div>
+              <div className="jlpt-about-card">
+                <h3>Kanji</h3>
+                <p>Tổng cộng <strong>{total((s) => s.kanjiCount)}</strong> chữ Hán với âm On, âm Kun, nghĩa và các từ ghép thông dụng.</p>
+              </div>
+              <div className="jlpt-about-card">
+                <h3>Ngữ pháp</h3>
+                <p>Tổng cộng <strong>{total((s) => s.grammarCount)}</strong> điểm ngữ pháp kèm cấu trúc, giải thích và ví dụ minh họa.</p>
+              </div>
+            </div>
+            <p className="jlpt-source">
+              Dữ liệu được cung cấp bởi{' '}
+              <a href="https://github.com/evanclan/OpenJLPT" target="_blank" rel="noopener noreferrer">OpenJLPT</a>
+              {' '}— bộ dữ liệu JLPT mã nguồn mở theo giấy phép CC BY-SA 4.0. Nghĩa và giải thích hiện bằng tiếng Anh.
+            </p>
+          </section>
+        </>
       )}
     </section>
   )
