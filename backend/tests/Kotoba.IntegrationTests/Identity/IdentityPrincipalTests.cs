@@ -22,10 +22,10 @@ public class IdentityPrincipalTests : IClassFixture<KotobaApiFactory>
 
     [Theory]
     [InlineData(RoleNames.Learner, null, 2, false, false)]
-    [InlineData(RoleNames.Moderator, null, 6, true, false)]
-    [InlineData(RoleNames.Admin, null, 11, true, true)]
-    [InlineData(RoleNames.Learner, RoleNames.Moderator, 6, true, false)]
-    [InlineData(RoleNames.Moderator, RoleNames.Admin, 11, true, true)]
+    [InlineData(RoleNames.Moderator, null, 7, true, false)]
+    [InlineData(RoleNames.Admin, null, 12, true, true)]
+    [InlineData(RoleNames.Learner, RoleNames.Moderator, 7, true, false)]
+    [InlineData(RoleNames.Moderator, RoleNames.Admin, 12, true, true)]
     public async Task CreatesPrincipalWithExpectedPermissions(string roleName, string? secondRoleName, int expectedPermissionCount, bool canPublish, bool canManageUsers)
     {
         await using var scope = _factory.Services.CreateAsyncScope();
