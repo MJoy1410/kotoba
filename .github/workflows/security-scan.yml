@@ -51,7 +51,7 @@ jobs:
         # "the scan broke", so the exit code alone cannot gate the job. The
         # reporter step below owns the gating decision instead.
         continue-on-error: true
-        uses: google/osv-scanner-action/osv-scanner-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
         env:
           GOTOOLCHAIN: auto
         with:
@@ -74,7 +74,7 @@ jobs:
             exit 1
           fi
       - name: Convert the findings to SARIF and decide the gate
-        uses: google/osv-scanner-action/osv-reporter-action@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+        uses: google/osv-scanner-action/osv-reporter-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
         with:
           # On push and schedule a vulnerable dependency on main is a real
           # regression and fails the run. On a pull request the finding is
@@ -92,7 +92,7 @@ jobs:
         # before writing anything, which would otherwise add a second,
         # misleading failure.
         if: always() && hashFiles('osv-results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           sarif_file: osv-results.sarif
           category: osv-scanner
@@ -128,7 +128,7 @@ jobs:
           hide-progress: 'true'
       - name: Upload the Trivy SARIF
         if: always() && hashFiles('trivy-results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           sarif_file: trivy-results.sarif
           category: trivy-filesystem
@@ -189,7 +189,7 @@ jobs:
         # The step above exits non-zero on a leak, which is the gate; the SARIF
         # still has to reach code scanning so the finding is triageable.
         if: always() && hashFiles('results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           sarif_file: results.sarif
           category: gitleaks
@@ -248,7 +248,7 @@ jobs:
         # touched. Triage happens in the Security tab; only Semgrep crashing
         # (handled above) fails this job.
         if: always() && hashFiles('semgrep-results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           sarif_file: semgrep-results.sarif
           category: semgrep
@@ -349,7 +349,7 @@ jobs:
           publish_results: true
       - name: Upload the Scorecard SARIF
         if: always() && hashFiles('scorecard-results.sarif') != ''
-        uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
         with:
           sarif_file: scorecard-results.sarif
           category: scorecard
