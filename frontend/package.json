@@ -13,11 +13,11 @@
   },
   "dependencies": {
     "@fontsource-variable/nunito": "^5.3.1",
-    "motion": "15.0.1",
+    "motion": "15.0.3",
     "pdfjs-dist": "6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
